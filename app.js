@@ -278,17 +278,19 @@
     const KAHF_RECITER_KEY = 'tv_kahf_reciter';
     const KAHF_NOTICE_KEY = 'tv_kahf_notice';
     const KAHF_RECITERS = [
-      { name: 'مشاري العفاسي', url: 'https://server8.mp3quran.net/afs/018.mp3' },
-      { name: 'عبد الرحمن السديس', url: 'https://server11.mp3quran.net/sds/018.mp3' },
-      { name: 'سعود الشريم', url: 'https://server7.mp3quran.net/shur/018.mp3' },
-      { name: 'سعد الغامدي', url: 'https://server7.mp3quran.net/s_gmd/018.mp3' },
-      { name: 'ماهر المعيقلي', url: 'https://server12.mp3quran.net/maher/018.mp3' },
-      { name: 'ياسر الدوسري', url: 'https://server11.mp3quran.net/yasser/018.mp3' },
-      { name: 'ناصر القطامي', url: 'https://server6.mp3quran.net/qtm/018.mp3' },
-      { name: 'علي الحذيفي', url: 'https://server9.mp3quran.net/hthfi/018.mp3' },
       { name: 'أحمد العجمي', url: 'https://server10.mp3quran.net/ajm/128/018.mp3' },
-      { name: 'محمود خليل الحصري', url: 'https://server13.mp3quran.net/husr/018.mp3' }
+      { name: 'سعد الغامدي', url: 'https://server7.mp3quran.net/s_gmd/018.mp3' },
+      { name: 'سعود الشريم', url: 'https://server7.mp3quran.net/shur/018.mp3' },
+      { name: 'عبد الرحمن السديس', url: 'https://server11.mp3quran.net/sds/018.mp3' },
+      { name: 'علي الحذيفي', url: 'https://server9.mp3quran.net/hthfi/018.mp3' },
+      { name: 'ماهر المعيقلي', url: 'https://server12.mp3quran.net/maher/018.mp3' },
+      { name: 'محمود خليل الحصري', url: 'https://server13.mp3quran.net/husr/018.mp3' },
+      { name: 'مشاري العفاسي', url: 'https://server8.mp3quran.net/afs/018.mp3' },
+      { name: 'ناصر القطامي', url: 'https://server6.mp3quran.net/qtm/018.mp3' },
+      { name: 'ياسر الدوسري', url: 'https://server11.mp3quran.net/yasser/018.mp3' }
     ];
+    const KAHF_POS_KEY = 'tv_kahf_pos';
+    let lastSavedKahfSec = -1;
     let kahfCfg = { on: true, always: false };
     let kahfAudio = null;
     let kahfIdx = -1;
@@ -333,6 +335,15 @@
         const dur = $('kahfDur'); if (dur) dur.textContent = fmtAudioTime(kahfAudio.duration);
         const seek = $('kahfSeek');
         if (seek && !kahfSeeking && kahfAudio.duration > 0) seek.value = String(Math.round((kahfAudio.currentTime / kahfAudio.duration) * 1000));
+
+        // حفظ موضع القراءة والاستماع تلقائياً عند إغلاق التبويب أو كل ثانيتين
+        if (!kahfSeeking && kahfAudio.currentTime > 0) {
+          const sec = Math.floor(kahfAudio.currentTime);
+          if (Math.abs(sec - lastSavedKahfSec) >= 2) {
+            lastSavedKahfSec = sec;
+            store.set(KAHF_POS_KEY, String(sec));
+          }
+        }
       }
     }
 
@@ -340,8 +351,12 @@
       const btn = $('kahfBtn');
       if (!btn) return;
       const playing = Boolean(kahfAudio && !kahfAudio.paused);
-      const show = playing || (kahfCfg.on && (kahfCfg.always || isFridayInCity()));
+      const friday = isFridayInCity();
+      const show = playing || (kahfCfg.on && (kahfCfg.always || friday));
       btn.classList.toggle('hidden', !show);
+      btn.classList.toggle('flex', show);
+      const pulse = $('kahfPulse');
+      if (pulse) pulse.classList.toggle('hidden', !friday);
       if (show) positionKahfBtn();
       // تذكير لطيف مرة واحدة كل جمعة
       if (kahfCfg.on && isFridayInCity()) {
@@ -380,7 +395,12 @@
       store.set(KAHF_RECITER_KEY, String(i));
       audio.src = KAHF_RECITERS[i].url;
       audio.volume = (Number($('kahfVolume') ? $('kahfVolume').value : 80) || 80) / 100;
-      setKahfStatus('جارٍ التحميل...');
+      // استعادة موضع القراءة المحفوظ إن وجد
+      const savedPos = parseFloat(store.get(KAHF_POS_KEY, '0')) || 0;
+      if (savedPos > 0) {
+        audio.currentTime = savedPos;
+      }
+      setKahfStatus(savedPos > 0 ? `استئناف من الموضع المحفوظ (${fmtAudioTime(savedPos)})` : 'جارٍ التحميل...');
       renderKahf();
       audio.play().catch(() => setKahfStatus('تعذّر التشغيل التلقائي، اضغط زر التشغيل.'));
     }
@@ -421,6 +441,24 @@
       window.addEventListener('resize', positionKahfBtn);
       document.addEventListener('tv-lang-change', () => setTimeout(positionKahfBtn, 50));
       setInterval(updateKahfVisibility, 60000);
+      // حفظ موضع القراءة عند إغلاق التبويب
+      const saveKahfPlaybackPos = () => {
+        if (kahfAudio && kahfAudio.currentTime > 0) {
+          store.set(KAHF_POS_KEY, String(Math.floor(kahfAudio.currentTime)));
+        }
+      };
+      window.addEventListener('beforeunload', saveKahfPlaybackPos);
+      window.addEventListener('pagehide', saveKahfPlaybackPos);
+
+      // استعادة القارئ والموضع المحفوظين
+      const savedReciterIdx = Number(store.get(KAHF_RECITER_KEY, '-1'));
+      if (savedReciterIdx >= 0 && savedReciterIdx < KAHF_RECITERS.length) {
+        kahfIdx = savedReciterIdx;
+        const savedPos = parseFloat(store.get(KAHF_POS_KEY, '0')) || 0;
+        const nowEl = $('kahfNow');
+        if (nowEl) nowEl.textContent = `${KAHF_RECITERS[kahfIdx].name}${savedPos > 0 ? ` (الموضع: ${fmtAudioTime(savedPos)})` : ''}`;
+      }
+
       updateKahfVisibility();
       renderKahf();
     }
@@ -881,7 +919,7 @@ const tadabburDatabase = [
 
     // --- 2. CITIES DATABASE (مواقيت الصلاة تُحسب فلكياً من الإحداثيات والمنطقة الزمنية وطريقة الحساب) ---
     const SAUDI_TZ = 'Asia/Riyadh';
-    const DEFAULT_CITY = 'buraidah';
+    const DEFAULT_CITY = 'makkah';
 
     const citiesDatabase = {
       buraidah: { name: 'بريدة', region: 'منطقة القصيم • توقيت أم القرى', lat: 26.3592, lon: 43.9818, tz: SAUDI_TZ, method: 'ummalqura' },
@@ -930,25 +968,37 @@ const tadabburDatabase = [
     // 2) مزامنة غير متزامنة مع chrome.storage.local (لخدمة الـ Service Worker في الخلفية).
     // 3) مزامنة سحابية عبر chrome.storage.sync للمهام والإعدادات بين أجهزة المستخدم.
     const SYNCABLE_KEYS = new Set([
-      'tv_active_city', 'tv_custom_city', 'tv_prayer_adv', 'tv_theme', 'tv_ui_scale',
-      'tv_lang', 'tv_clock_24h', 'tv_clock_style', 'tv_date_emphasis', 'tv_tasks',
-      'tv_scratchpad', 'tv_tasbih_goal', 'tv_tasbih_zikr', 'tv_adhan_enabled',
+      'tv_active_city', 'tv_custom_city', 'tv_prayer_adv', 'tv_theme_preset', 'tv_custom_color',
+      'tv_ui_scale', 'tv_lang', 'tv_clock_24h', 'tv_clock_style', 'tv_clock_numerals',
+      'tv_clock_lite_marks', 'tv_date_focus', 'tv_tasks_data', 'tv_scratchpad',
+      'tv_tasbih_target', 'tv_tasbih_alert', 'tv_tasbih_reset_mode', 'tv_adhan_enabled',
       'tv_adhan_volume', 'tv_adhan_source', 'tv_adhan_notify', 'tv_remind_before',
       'tv_remind_after', 'tv_remind_hourly', 'tv_remind_tone', 'tv_remind_hourly_tone',
-      'tv_remind_volume', 'tv_burn_in'
+      'tv_remind_volume', 'tv_burn_in', 'tv_open_links_mode', 'tv_shortcut_hints'
     ]);
     const ALARM_KEYS = new Set([
       'tv_active_city', 'tv_custom_city', 'tv_prayer_adv', 'tv_adhan_enabled',
-      'tv_adhan_notify', 'tv_remind_before', 'tv_remind_after', 'tv_remind_hourly', 'tv_focus_v2'
+      'tv_adhan_notify', 'tv_remind_before', 'tv_remind_after', 'tv_remind_hourly',
+      'tv_focus_v2', 'tv_lang', 'tv_clock_24h'
     ]);
     const hasChromeStorage = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
     const memStoreCache = new Map();
+    const syncDebounceTimers = new Map();
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k) memStoreCache.set(k, localStorage.getItem(k));
       }
     } catch (e) { /* localStorage غير متاح */ }
+
+    function scheduleCloudSync(key, strVal) {
+      if (!hasChromeStorage || !chrome.storage.sync || !SYNCABLE_KEYS.has(key) || strVal.length >= 7000) return;
+      if (syncDebounceTimers.has(key)) clearTimeout(syncDebounceTimers.get(key));
+      syncDebounceTimers.set(key, setTimeout(() => {
+        syncDebounceTimers.delete(key);
+        try { chrome.storage.sync.set({ [key]: strVal }); } catch (e) {}
+      }, 1200));
+    }
 
     const store = {
       get(key, fallback = null) {
@@ -969,9 +1019,7 @@ const tadabburDatabase = [
         if (hasChromeStorage) {
           try {
             chrome.storage.local.set({ [key]: strVal });
-            if (SYNCABLE_KEYS.has(key) && strVal.length < 7000 && chrome.storage.sync) {
-              chrome.storage.sync.set({ [key]: strVal });
-            }
+            scheduleCloudSync(key, strVal);
             if (ALARM_KEYS.has(key) && chrome.runtime && chrome.runtime.sendMessage) {
               chrome.runtime.sendMessage({ action: 'SYNC_ALARMS' }).catch(() => {});
             }
@@ -980,6 +1028,10 @@ const tadabburDatabase = [
       },
       remove(key) {
         memStoreCache.delete(key);
+        if (syncDebounceTimers.has(key)) {
+          clearTimeout(syncDebounceTimers.get(key));
+          syncDebounceTimers.delete(key);
+        }
         try { localStorage.removeItem(key); } catch (e) { /* التخزين غير متاح */ }
         if (hasChromeStorage) {
           try {
@@ -1000,41 +1052,48 @@ const tadabburDatabase = [
       syncAllToBackground() {
         if (!hasChromeStorage) return;
         try {
-          const payload = {};
-          memStoreCache.forEach((v, k) => {
-            if (k.startsWith('tv_')) payload[k] = v;
-          });
-          chrome.storage.local.get(null, (localData) => {
-            const merged = Object.assign({}, localData || {}, payload);
-            // استعادة أي مفاتيح مفقودة في localStorage من chrome.storage.local
-            let restored = false;
-            Object.keys(localData || {}).forEach((k) => {
-              if (k.startsWith('tv_') && !memStoreCache.has(k) && typeof localData[k] === 'string') {
-                memStoreCache.set(k, localData[k]);
-                try { localStorage.setItem(k, localData[k]); } catch (e) {}
-                restored = true;
-              }
-            });
-            chrome.storage.local.set(merged, () => {
-              if (chrome.runtime && chrome.runtime.sendMessage) {
-                chrome.runtime.sendMessage({ action: 'SYNC_ALARMS' }).catch(() => {});
-              }
-            });
-            if (restored) {
-              try { loadTasks(); renderPrayers(new Date()); } catch (e) {}
-            }
-          });
-          // استعادة المزامنة السحابية إن وجدت
-          if (chrome.storage.sync) {
-            chrome.storage.sync.get(null, (syncData) => {
-              if (!syncData) return;
-              Object.keys(syncData).forEach((k) => {
-                if (k.startsWith('tv_') && !memStoreCache.has(k) && typeof syncData[k] === 'string') {
-                  memStoreCache.set(k, syncData[k]);
-                  try { localStorage.setItem(k, syncData[k]); } catch (e) {}
+          const mergeAndPush = (cloudData) => {
+            chrome.storage.local.get(null, (localData) => {
+              let restored = false;
+              const sources = [cloudData || {}, localData || {}];
+              sources.forEach((src) => {
+                Object.keys(src).forEach((k) => {
+                  if (k.startsWith('tv_') && !memStoreCache.has(k) && typeof src[k] === 'string') {
+                    memStoreCache.set(k, src[k]);
+                    try { localStorage.setItem(k, src[k]); } catch (e) {}
+                    restored = true;
+                  }
+                });
+              });
+              const payload = {};
+              memStoreCache.forEach((v, k) => {
+                if (k.startsWith('tv_')) payload[k] = v;
+              });
+              const merged = Object.assign({}, localData || {}, payload);
+              chrome.storage.local.set(merged, () => {
+                if (chrome.runtime && chrome.runtime.sendMessage) {
+                  chrome.runtime.sendMessage({ action: 'SYNC_ALARMS' }).catch(() => {});
                 }
               });
+              if (restored) {
+                try {
+                  loadSavedTheme();
+                  loadUiScale();
+                  loadTasks();
+                  setupScratchpad();
+                  const savedCustomCity = store.getJSON('tv_custom_city', null);
+                  if (isValidCustomCity(savedCustomCity)) citiesDatabase.user_custom = savedCustomCity;
+                  const savedCity = store.get('tv_active_city');
+                  if (savedCity && citiesDatabase[savedCity]) selectCity(savedCity, { persist: false });
+                  renderPrayers(new Date());
+                } catch (e) {}
+              }
             });
+          };
+          if (chrome.storage.sync) {
+            chrome.storage.sync.get(null, (syncData) => mergeAndPush(syncData || {}));
+          } else {
+            mergeAndPush({});
           }
         } catch (e) {}
       }
@@ -1590,6 +1649,23 @@ const tadabburDatabase = [
         data.scale[id] = Number.isFinite(savedScale) ? Math.min(200, Math.max(50, savedScale)) : 100;
       });
 
+      if (saved.preset) data.preset = saved.preset;
+      if (saved.relativeToHeight || (saved.preset && saved.preset !== 'classic')) {
+        data.relativeToHeight = true;
+      }
+      if (saved.preset && saved.preset !== 'classic' && !saved.relativeToHeight) {
+        const upgraded = generateSmartPresetGeometry(saved.preset);
+        if (upgraded) {
+          LAYOUT_WIDGETS.forEach(({ id }) => {
+            if (upgraded[id]) {
+              data.widgets[id] = { ...upgraded[id] };
+              data.base[id] = { ...upgraded[id] };
+            }
+          });
+          data.relativeToHeight = true;
+        }
+      }
+
       if (Object.keys(data.widgets).length) layoutData = data;
     }
 
@@ -1638,9 +1714,9 @@ const tadabburDatabase = [
         const rect = el.getBoundingClientRect();
         const normalized = {
           x: (rect.left - origin.left) / width,
-          y: (rect.top - origin.top) / width, // نفس مقياس العرض لتبقى النسب ثابتة عند تغيير المقاس
+          y: (rect.top - origin.top) / (dash.clientHeight || width),
           w: rect.width / width,
-          h: rect.height / width
+          h: rect.height / (dash.clientHeight || width)
         };
         widgets[id] = normalized;
         base[id] = { ...normalized };
@@ -1649,7 +1725,7 @@ const tadabburDatabase = [
 
       hidden.forEach((el) => el.classList.add('widget-hidden'));
 
-      layoutData = { v: 1, widgets, base, scale };
+      layoutData = { v: 1, widgets, base, scale, relativeToHeight: true };
       saveLayoutData();
       syncScaleControls();
       return layoutData;
@@ -1671,7 +1747,10 @@ const tadabburDatabase = [
       if (!layoutData || !dash || !dash.classList.contains('custom-layout')) return;
 
       const width = dash.clientWidth;
+      const height = dash.clientHeight || 800;
       if (!width) return;
+
+      const useHeight = !!layoutData.relativeToHeight;
 
       let maxBottom = 0;
       LAYOUT_WIDGETS.forEach(({ id }) => {
@@ -1680,12 +1759,16 @@ const tadabburDatabase = [
         if (!el || !rect) return;
 
         el.style.left = `${rect.x * width}px`;
-        el.style.top = `${rect.y * width}px`;
         el.style.width = `${Math.max(0, rect.w * width)}px`;
-        el.style.height = `${Math.max(0, rect.h * width)}px`;
+
+        const topPx = rect.y * (useHeight ? height : width);
+        const heightPx = rect.h * (useHeight ? height : width);
+
+        el.style.top = `${topPx}px`;
+        el.style.height = `${Math.max(0, heightPx)}px`;
 
         if (!el.classList.contains('widget-hidden')) {
-          maxBottom = Math.max(maxBottom, (rect.y + rect.h) * width);
+          maxBottom = Math.max(maxBottom, topPx + heightPx);
         }
       });
 
@@ -1975,58 +2058,107 @@ const tadabburDatabase = [
       if (tab === 'prayer') renderPrayerAdvUI();
     }
 
-    // تقسيمات جاهزة (تُطبّق كنسب من عرض اللوحة)
+    // تقسيمات جاهزة هندسية متناسقة (تُطبّق كنسب من عرض اللوحة)
     const LAYOUT_PRESETS = {
+      // 1) نمط التوازن والتركيز الروحي
       focus: {
-        widgetCityHeader: { x: 0.006, y: 0.055, w: 0.24, h: 0.045 },
-        widgetRamadanCountdown: { x: 0.252, y: 0.055, w: 0.24, h: 0.045 },
-        widgetDatesCalendar: { x: 0.498, y: 0.055, w: 0.496, h: 0.045 },
-        widgetDigitalClock: { x: 0.006, y: 0.106, w: 0.62, h: 0.15 },
-        widgetPrayerStatusCards: { x: 0.632, y: 0.106, w: 0.362, h: 0.15 },
-        widgetPrayerRowBar: { x: 0.006, y: 0.262, w: 0.988, h: 0.055 },
-        widgetAyahCard: { x: 0.006, y: 0.323, w: 0.5, h: 0.17 },
-        widgetDhikrCard: { x: 0.512, y: 0.323, w: 0.2, h: 0.17 },
-        widgetWeatherCard: { x: 0.718, y: 0.323, w: 0.276, h: 0.17 }
+        widgetCityHeader: { x: 0.006, y: 0.008, w: 0.28, h: 0.038 },
+        widgetRamadanCountdown: { x: 0.292, y: 0.008, w: 0.28, h: 0.038 },
+        widgetDatesCalendar: { x: 0.578, y: 0.008, w: 0.416, h: 0.038 },
+        widgetDigitalClock: { x: 0.006, y: 0.052, w: 0.58, h: 0.125 },
+        widgetPrayerStatusCards: { x: 0.592, y: 0.052, w: 0.402, h: 0.125 },
+        widgetPrayerRowBar: { x: 0.006, y: 0.183, w: 0.988, h: 0.058 },
+        widgetAyahCard: { x: 0.006, y: 0.247, w: 0.454, h: 0.155 },
+        widgetDhikrCard: { x: 0.466, y: 0.247, w: 0.264, h: 0.155 },
+        widgetWeatherCard: { x: 0.736, y: 0.247, w: 0.258, h: 0.155 }
       },
-      grid: {}
+      // 2) النمط الشبكي المنظم بأبعاد متوازنة ومتساوية
+      grid: {
+        widgetCityHeader: { x: 0.006, y: 0.008, w: 0.24, h: 0.038 },
+        widgetRamadanCountdown: { x: 0.252, y: 0.008, w: 0.24, h: 0.038 },
+        widgetDatesCalendar: { x: 0.498, y: 0.008, w: 0.496, h: 0.038 },
+        widgetDigitalClock: { x: 0.006, y: 0.052, w: 0.49, h: 0.13 },
+        widgetPrayerStatusCards: { x: 0.504, y: 0.052, w: 0.49, h: 0.13 },
+        widgetPrayerRowBar: { x: 0.006, y: 0.188, w: 0.988, h: 0.058 },
+        widgetAyahCard: { x: 0.006, y: 0.252, w: 0.325, h: 0.155 },
+        widgetDhikrCard: { x: 0.337, y: 0.252, w: 0.325, h: 0.155 },
+        widgetWeatherCard: { x: 0.668, y: 0.252, w: 0.326, h: 0.155 }
+      },
+      // 3) نمط المصحف والتدبر (مساحة فسيحة بارزة للآية الكريمة)
+      quran: {
+        widgetCityHeader: { x: 0.006, y: 0.008, w: 0.28, h: 0.038 },
+        widgetRamadanCountdown: { x: 0.292, y: 0.008, w: 0.28, h: 0.038 },
+        widgetDatesCalendar: { x: 0.578, y: 0.008, w: 0.416, h: 0.038 },
+        widgetAyahCard: { x: 0.006, y: 0.052, w: 0.52, h: 0.21 },
+        widgetDigitalClock: { x: 0.532, y: 0.052, w: 0.462, h: 0.10 },
+        widgetPrayerStatusCards: { x: 0.532, y: 0.158, w: 0.462, h: 0.104 },
+        widgetPrayerRowBar: { x: 0.006, y: 0.268, w: 0.988, h: 0.058 },
+        widgetDhikrCard: { x: 0.006, y: 0.332, w: 0.49, h: 0.135 },
+        widgetWeatherCard: { x: 0.504, y: 0.332, w: 0.49, h: 0.135 }
+      }
     };
 
-    (function buildGridPreset() {
-      const gap = 0.006;
-      const colW = (1 - gap * 4) / 3;
-      const rowH = 0.15;
-      const startY = 0.055;
-      const order = [
-        'widgetCityHeader', 'widgetRamadanCountdown', 'widgetDatesCalendar',
-        'widgetDigitalClock', 'widgetPrayerStatusCards', 'widgetPrayerRowBar',
-        'widgetAyahCard', 'widgetDhikrCard', 'widgetWeatherCard'
-      ];
-      order.forEach((id, index) => {
-        const col = index % 3;
-        const row = Math.floor(index / 3);
-        LAYOUT_PRESETS.grid[id] = {
-          x: gap + col * (colW + gap),
-          y: startY + row * (rowH + gap),
-          w: colW,
-          h: rowH
+    // بناء إحداثيات هندسية ذكية تملأ كامل ارتفاع الشاشة بدون أي تداخل إطلاقاً
+    function generateSmartPresetGeometry(presetName) {
+      // Proportions relative to Width (x, w) and Height (y, h).
+      // This ensures widgets expand proportionally across all aspect ratios
+      // (especially square 1:1, 4:3, or widescreen) without crowding in the top half.
+      if (presetName === 'focus') {
+        return {
+          widgetCityHeader: { x: 0.008, w: 0.28, y: 0.012, h: 0.055 },
+          widgetRamadanCountdown: { x: 0.298, w: 0.28, y: 0.012, h: 0.055 },
+          widgetDatesCalendar: { x: 0.588, w: 0.404, y: 0.012, h: 0.055 },
+          widgetDigitalClock: { x: 0.008, w: 0.58, y: 0.078, h: 0.24 },
+          widgetPrayerStatusCards: { x: 0.598, w: 0.394, y: 0.078, h: 0.24 },
+          widgetPrayerRowBar: { x: 0.008, w: 0.984, y: 0.33, h: 0.165 },
+          widgetAyahCard: { x: 0.008, w: 0.46, y: 0.51, h: 0.47 },
+          widgetDhikrCard: { x: 0.478, w: 0.255, y: 0.51, h: 0.47 },
+          widgetWeatherCard: { x: 0.743, w: 0.249, y: 0.51, h: 0.47 }
         };
-      });
-    })();
+      } else if (presetName === 'grid') {
+        return {
+          widgetCityHeader: { x: 0.008, w: 0.24, y: 0.012, h: 0.055 },
+          widgetRamadanCountdown: { x: 0.258, w: 0.24, y: 0.012, h: 0.055 },
+          widgetDatesCalendar: { x: 0.508, w: 0.484, y: 0.012, h: 0.055 },
+          widgetDigitalClock: { x: 0.008, w: 0.49, y: 0.078, h: 0.23 },
+          widgetPrayerStatusCards: { x: 0.508, w: 0.484, y: 0.078, h: 0.23 },
+          widgetPrayerRowBar: { x: 0.008, w: 0.984, y: 0.32, h: 0.165 },
+          widgetAyahCard: { x: 0.008, w: 0.32, y: 0.50, h: 0.48 },
+          widgetDhikrCard: { x: 0.338, w: 0.32, y: 0.50, h: 0.48 },
+          widgetWeatherCard: { x: 0.668, w: 0.324, y: 0.50, h: 0.48 }
+        };
+      } else if (presetName === 'quran') {
+        return {
+          widgetCityHeader: { x: 0.008, w: 0.28, y: 0.012, h: 0.055 },
+          widgetRamadanCountdown: { x: 0.298, w: 0.28, y: 0.012, h: 0.055 },
+          widgetDatesCalendar: { x: 0.588, w: 0.404, y: 0.012, h: 0.055 },
+          widgetAyahCard: { x: 0.008, w: 0.54, y: 0.078, h: 0.35 },
+          widgetDigitalClock: { x: 0.558, w: 0.434, y: 0.078, h: 0.17 },
+          widgetPrayerStatusCards: { x: 0.558, w: 0.434, y: 0.258, h: 0.17 },
+          widgetPrayerRowBar: { x: 0.008, w: 0.984, y: 0.44, h: 0.165 },
+          widgetDhikrCard: { x: 0.008, w: 0.488, y: 0.615, h: 0.365 },
+          widgetWeatherCard: { x: 0.506, w: 0.486, y: 0.615, h: 0.365 }
+        };
+      }
+      return null;
+    }
 
     function applyLayoutPreset(preset) {
       if (!layoutIsAllowed()) return;
       if (preset === 'classic') {
         resetCustomLayout();
         closeAllPopovers();
+        displayRandomAyah();
+        fetchWeather();
         return;
       }
-      if (!LAYOUT_PRESETS[preset]) return;
 
-      if (!layoutData) captureResponsiveLayout();
-      if (!layoutData) return;
+      const generated = generateSmartPresetGeometry(preset);
+      if (!generated) return;
 
+      layoutData = { v: 1, widgets: {}, base: {}, scale: {}, preset, relativeToHeight: true };
       LAYOUT_WIDGETS.forEach(({ id }) => {
-        const rect = LAYOUT_PRESETS[preset][id];
+        const rect = generated[id];
         if (!rect) return;
         layoutData.widgets[id] = { ...rect };
         layoutData.base[id] = { ...rect };
@@ -2039,6 +2171,10 @@ const tadabburDatabase = [
       const dash = layoutDashboard();
       if (dash) dash.scrollTop = 0;
       closeAllPopovers();
+      setTimeout(() => {
+        displayRandomAyah();
+        fetchWeather();
+      }, 50);
     }
 
     function renderWidgetControlRow(item) {
@@ -2250,8 +2386,10 @@ const tadabburDatabase = [
       if (!dash) return;
 
       const width = dash.clientWidth || layoutDrag.width;
+      const height = dash.clientHeight || (layoutData && layoutData.relativeToHeight ? 800 : width);
+      const useHeight = !!(layoutData && layoutData.relativeToHeight);
       const dx = (event.clientX - layoutDrag.startX) / width;
-      const dy = (event.clientY - layoutDrag.startY) / width;
+      const dy = (event.clientY - layoutDrag.startY) / (useHeight ? height : width);
 
       if (Math.abs(dx) > 0.0005 || Math.abs(dy) > 0.0005) layoutDrag.moved = true;
 
@@ -2349,10 +2487,13 @@ const tadabburDatabase = [
       const dash = layoutDashboard();
       if (dash && window.ResizeObserver) {
         let lastWidth = Math.round(dash.clientWidth);
+        let lastHeight = Math.round(dash.clientHeight);
         new ResizeObserver(() => {
           const width = Math.round(dash.clientWidth);
-          if (width === lastWidth) return;
+          const height = Math.round(dash.clientHeight);
+          if (width === lastWidth && height === lastHeight) return;
           lastWidth = width;
+          lastHeight = height;
           syncLayoutState();
         }).observe(dash);
       }
@@ -2366,16 +2507,22 @@ const tadabburDatabase = [
 
     // --- 6. POPOVERS ---
     function closeAllPopovers() {
-      document.querySelectorAll('.popover-card').forEach((el) => el.classList.add('hidden'));
+      document.querySelectorAll('.popover-card').forEach((el) => {
+        el.classList.add('hidden');
+      });
       $('popoverBackdrop').classList.add('hidden');
     }
 
     function togglePopover(id) {
       const target = $(id);
+      if (!target) return;
       const wasOpen = !target.classList.contains('hidden');
       closeAllPopovers();
       if (!wasOpen) {
         target.classList.remove('hidden');
+        if (id === 'prayerScheduleModal') {
+          try { renderPrayerSchedule(); } catch (e) {}
+        }
         $('popoverBackdrop').classList.remove('hidden');
       }
     }
@@ -2628,6 +2775,10 @@ const tadabburDatabase = [
       fetchWeather();
       renderPrayers(new Date());
       renderPrayerAdvUI();
+      const schedModal = $('prayerScheduleModal');
+      if (schedModal && !schedModal.classList.contains('hidden')) {
+        try { renderPrayerSchedule(); } catch (e) {}
+      }
     }
 
     function isValidCustomCity(c) {
@@ -3054,6 +3205,161 @@ const tadabburDatabase = [
       });
     }
 
+
+    // --- 11b. PRAYER SCHEDULE MODAL (30 Days / Past-Future / Monthly) ---
+    let prayerScheduleMode = 'next30'; // 'next30' | 'past15_next15' | 'month'
+    let prayerScheduleYear = new Date().getFullYear();
+    let prayerScheduleMonth = new Date().getMonth() + 1; // 1-12
+
+    const ARABIC_MONTHS = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
+
+    function setupPrayerSchedule() {
+      const modal = $('prayerScheduleModal');
+      if (!modal) return;
+
+      modal.querySelectorAll('[data-schedule-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          prayerScheduleMode = btn.dataset.scheduleMode;
+          modal.querySelectorAll('[data-schedule-mode]').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-accent', active);
+            b.classList.toggle('text-slate-950', active);
+            b.classList.toggle('bg-[var(--dock-pill-bg)]', !active);
+            b.classList.toggle('text-[var(--text-main)]', !active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-[var(--dock-pill-border)]', !active);
+          });
+          const monthPicker = $('scheduleMonthPicker');
+          if (monthPicker) {
+            monthPicker.classList.toggle('hidden', prayerScheduleMode !== 'month');
+            monthPicker.classList.toggle('flex', prayerScheduleMode === 'month');
+          }
+          renderPrayerSchedule();
+        });
+      });
+
+      const monthSel = $('scheduleMonthSelect');
+      const yearSel = $('scheduleYearSelect');
+      if (monthSel && yearSel) {
+        monthSel.innerHTML = ARABIC_MONTHS.map((m, idx) => `<option value="${idx + 1}">${m}</option>`).join('');
+        monthSel.value = String(prayerScheduleMonth);
+
+        const curYear = new Date().getFullYear();
+        yearSel.innerHTML = [curYear - 1, curYear, curYear + 1].map((y) => `<option value="${y}">${y}</option>`).join('');
+        yearSel.value = String(curYear);
+
+        monthSel.addEventListener('change', () => {
+          prayerScheduleMonth = Number(monthSel.value);
+          renderPrayerSchedule();
+        });
+        yearSel.addEventListener('change', () => {
+          prayerScheduleYear = Number(yearSel.value);
+          renderPrayerSchedule();
+        });
+      }
+
+      const printBtn = $('prayerSchedulePrintBtn');
+      if (printBtn) {
+        printBtn.addEventListener('click', () => {
+          window.print();
+        });
+      }
+
+      // فتح النافذة يتم عبر نظام data-action="togglePopover" الموحد بدون تعارض
+    }
+
+    function renderPrayerSchedule() {
+      const city = citiesDatabase[activeCityKey];
+      if (!city) return;
+
+      const badge = $('scheduleCityBadge');
+      if (badge) badge.textContent = city.name;
+      const barCity = $('prayerBarCityName');
+      if (barCity) barCity.textContent = `— ${city.name}`;
+
+      const tbody = $('prayerScheduleTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const now = new Date();
+      const { year: curYear, month: curMonth, day: curDay } = zonedDate(city.tz, now.getTime());
+      const todayStr = `${curYear}-${pad2(curMonth)}-${pad2(curDay)}`;
+
+      const daysList = [];
+
+      if (prayerScheduleMode === 'next30') {
+        for (let i = 0; i < 30; i++) {
+          const d = new Date(Date.UTC(curYear, curMonth - 1, curDay + i));
+          daysList.push({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() });
+        }
+      } else if (prayerScheduleMode === 'past15_next15') {
+        for (let i = -15; i <= 15; i++) {
+          const d = new Date(Date.UTC(curYear, curMonth - 1, curDay + i));
+          daysList.push({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() });
+        }
+      } else if (prayerScheduleMode === 'month') {
+        const y = prayerScheduleYear;
+        const m = prayerScheduleMonth;
+        const totalDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        for (let day = 1; day <= totalDays; day++) {
+          daysList.push({ year: y, month: m, day });
+        }
+      }
+
+      const totalDaysNote = $('scheduleTotalDaysNote');
+      if (totalDaysNote) totalDaysNote.textContent = `${daysList.length} يوماً`;
+
+      const hijriLocale = (window.I18N && window.I18N.hijriLocale) ? window.I18N.hijriLocale() : 'ar-SA';
+      const hijriFmt = new Intl.DateTimeFormat(`${hijriLocale}-u-ca-islamic-umalqura`, {
+        day: 'numeric', month: 'short', year: 'numeric'
+      });
+
+      let todayRowElement = null;
+
+      daysList.forEach(({ year, month, day }) => {
+        const dateUtc = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+        const dayOfWeek = ARABIC_DAYS[dateUtc.getUTCDay()];
+        const dateStr = `${year}-${pad2(month)}-${pad2(day)}`;
+        const isToday = dateStr === todayStr;
+
+        let hijriStr = '';
+        try { hijriStr = hijriFmt.format(dateUtc); } catch (e) { hijriStr = '--'; }
+
+        const times = computePrayerTimes(year, month, day, city);
+
+        const tr = document.createElement('tr');
+        tr.className = `transition ${isToday ? 'is-today-row bg-accent/20 border-y-2 border-accent text-accent font-bold' : 'hover:bg-[var(--card-subtle-bg)]'}`;
+        if (isToday) todayRowElement = tr;
+
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-bold whitespace-nowrap">
+            ${dayOfWeek} ${isToday ? '<span class="text-[9px] bg-accent text-slate-950 px-1.5 py-0.5 rounded-full mr-1">اليوم</span>' : ''}
+          </td>
+          <td class="py-2 px-3 font-mono opacity-80 whitespace-nowrap" dir="ltr">${year}/${pad2(month)}/${pad2(day)}</td>
+          <td class="py-2 px-3 opacity-90 whitespace-nowrap font-tajawal">${hijriStr}</td>
+          <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.fajr, city.tz)}</td>
+          <td class="py-2 px-3 font-mono opacity-70" dir="ltr">${formatClockTime(times.sunrise, city.tz)}</td>
+          <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.dhuhr, city.tz)}</td>
+          <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.asr, city.tz)}</td>
+          <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.maghrib, city.tz)}</td>
+          <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.isha, city.tz)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (todayRowElement) {
+        setTimeout(() => {
+          const pModal = $('prayerScheduleModal');
+          if (pModal && !pModal.classList.contains('hidden') && pModal.style.display !== 'none') {
+            try { todayRowElement.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+          }
+        }, 120);
+      }
+    }
+
     // --- 12. DIGITAL & ANALOG CLOCK ---
     function renderClock(now) {
       const h24 = now.getHours();
@@ -3256,18 +3562,29 @@ const tadabburDatabase = [
         applyAyahTranslation(item);
         verseEl.style.opacity = '1';
         tadabburEl.style.opacity = '1';
-        // ملاءمة تلقائية: إن كانت الآية أطول من منطقة العرض ندرج حجم الخط خطوة خطوة
-        const wrapEl = verseEl.parentElement;
-        verseEl.style.setProperty('--ayah-fit', '1');
-        for (let f = 0.94; f >= 0.74; f -= 0.06) {
-          if (wrapEl.scrollHeight <= wrapEl.clientHeight + 1) break;
+        // ملاءمة تلقائية ذكية: الاستفادة من المساحة الفارغة الشاغرة فوق وتحت (بدون أي سكرول)
+        const wrapEl = $('ayahTextContainer') || verseEl.parentElement;
+        wrapEl.style.overflow = 'hidden';
+        const availH = Math.max(120, wrapEl.clientHeight);
+        const availW = Math.max(200, wrapEl.clientWidth);
+
+        // التدرج من حجم خط فسيح (1.80x) إلى أصغر حجم حتى يلائم الارتفاع والعرض الفعليين تماماً
+        let bestFit = 0.75;
+        for (let f = 1.80; f >= 0.70; f -= 0.04) {
           verseEl.style.setProperty('--ayah-fit', f.toFixed(2));
+          if (verseEl.scrollHeight <= availH && verseEl.scrollWidth <= availW) {
+            bestFit = f;
+            break;
+          }
         }
+        verseEl.style.setProperty('--ayah-fit', bestFit.toFixed(2));
       }, 250);
     }
 
-    // --- 15. WEATHER ---
+    // --- 15. WEATHER (Multi-Source Resilient Engine with Intelligent Cache) ---
     let weatherRequest = null;
+    const WEATHER_CACHE_PREFIX = 'tv_weather_cache_v2_';
+    const WEATHER_CACHE_TTL_MS = 30 * 60 * 1000; // 30 دقيقة: لا نزعج السيرفرات عند كل تبويب جديد
 
     function getWeatherDetails(code) {
       if (code === 0) return { desc: 'صافٍ ومشمس', icon: 'fa-sun text-yellow-400' };
@@ -3282,11 +3599,54 @@ const tadabburDatabase = [
       return { desc: 'معتدل ولطيف', icon: 'fa-sun text-yellow-400' };
     }
 
-    async function fetchWeather() {
-      const city = citiesDatabase[activeCityKey];
-      if (weatherRequest) weatherRequest.abort();
-      weatherRequest = new AbortController();
+    function metSymbolToWmo(sym) {
+      const s = String(sym || '').toLowerCase();
+      if (s.includes('clearsky') || s.includes('fair')) return 0;
+      if (s.includes('partlycloudy')) return 2;
+      if (s.includes('cloudy')) return 3;
+      if (s.includes('fog')) return 45;
+      if (s.includes('drizzle')) return 51;
+      if (s.includes('heavyrain') || s.includes('heavyshowers')) return 80;
+      if (s.includes('rain') || s.includes('showers')) return 61;
+      if (s.includes('snow') || s.includes('sleet')) return 71;
+      if (s.includes('thunder') || s.includes('lightning')) return 95;
+      return 1;
+    }
 
+    function wttrCodeToWmo(c) {
+      const code = parseInt(c, 10);
+      if (code === 113) return 0;
+      if (code === 116) return 2;
+      if (code === 119 || code === 122) return 3;
+      if (code === 143 || code === 248 || code === 260) return 45;
+      if (code === 176 || code === 263 || code === 266 || code === 293 || code === 296) return 51;
+      if ([299, 302, 305, 308, 311, 314, 353, 356, 359].includes(code)) return 61;
+      if ([200, 386, 389, 392, 395].includes(code)) return 95;
+      if ([179, 182, 185, 227, 230, 320, 323, 326, 329, 332, 335, 338, 350, 368, 371].includes(code)) return 71;
+      return 1;
+    }
+
+    function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const parentSignal = options.signal;
+      let timer = null;
+
+      if (parentSignal) {
+        if (parentSignal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
+        parentSignal.addEventListener('abort', () => {
+          clearTimeout(timer);
+          controller.abort();
+        }, { once: true });
+      }
+
+      timer = setTimeout(() => controller.abort(), timeoutMs);
+
+      return fetch(url, Object.assign({}, options, { signal: controller.signal }))
+        .finally(() => clearTimeout(timer));
+    }
+
+    // المصدر 1: Open-Meteo
+    async function fetchFromOpenMeteo(city, signal) {
       const params = new URLSearchParams({
         latitude: city.lat,
         longitude: city.lon,
@@ -3295,13 +3655,194 @@ const tadabburDatabase = [
         forecast_days: 7,
         timezone: 'auto'
       });
+      const res = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?${params}`, { signal }, 5000);
+      if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || !data.current || !data.daily || !Array.isArray(data.daily.time)) {
+        throw new Error('Invalid Open-Meteo structure');
+      }
+      return data;
+    }
 
+    // المصدر 2: MET Norway (المعهد النرويجي للأرصاد الجوية - خدمة حكومية عالمية)
+    async function fetchFromMetNorway(city, signal) {
+      const lat = Number(city.lat).toFixed(4);
+      const lon = Number(city.lon).toFixed(4);
+      const res = await fetchWithTimeout(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`, { signal }, 6000);
+      if (!res.ok) throw new Error(`MET Norway HTTP ${res.status}`);
+      const raw = await res.json();
+      const series = raw && raw.properties && raw.properties.timeseries;
+      if (!Array.isArray(series) || series.length === 0) throw new Error('Invalid MET Norway payload');
+
+      const first = series[0];
+      const inst = (first.data && first.data.instant && first.data.instant.details) || {};
+      const next1 = first.data && first.data.next_1_hours && first.data.next_1_hours.summary && first.data.next_1_hours.summary.symbol_code;
+      const next12 = first.data && first.data.next_12_hours && first.data.next_12_hours.summary && first.data.next_12_hours.summary.symbol_code;
+      const currentSym = next1 || next12 || 'clearsky_day';
+
+      const byDay = {};
+      series.forEach((pt) => {
+        const d = String(pt.time || '').slice(0, 10);
+        if (!d) return;
+        if (!byDay[d]) byDay[d] = { temps: [], hums: [], winds: [], symbols: [] };
+        const dt = (pt.data && pt.data.instant && pt.data.instant.details) || {};
+        if (typeof dt.air_temperature === 'number') byDay[d].temps.push(dt.air_temperature);
+        if (typeof dt.relative_humidity === 'number') byDay[d].hums.push(dt.relative_humidity);
+        if (typeof dt.wind_speed === 'number') byDay[d].winds.push(dt.wind_speed * 3.6);
+        const sym = (pt.data && pt.data.next_6_hours && pt.data.next_6_hours.summary && pt.data.next_6_hours.summary.symbol_code) ||
+                    (pt.data && pt.data.next_1_hours && pt.data.next_1_hours.summary && pt.data.next_1_hours.summary.symbol_code);
+        if (sym) byDay[d].symbols.push(sym);
+      });
+
+      const dayKeys = Object.keys(byDay).sort().slice(0, 7);
+      const times = [];
+      const codes = [];
+      const maxs = [];
+      const mins = [];
+      const hums = [];
+      const winds = [];
+
+      dayKeys.forEach((d) => {
+        const v = byDay[d];
+        times.push(d);
+        maxs.push(v.temps.length ? Math.max.apply(null, v.temps) : (inst.air_temperature || 25));
+        mins.push(v.temps.length ? Math.min.apply(null, v.temps) : (inst.air_temperature || 18));
+        const avgHum = v.hums.length ? (v.hums.reduce((a, b) => a + b, 0) / v.hums.length) : (inst.relative_humidity || 50);
+        hums.push(avgHum);
+        winds.push(v.winds.length ? Math.max.apply(null, v.winds) : ((inst.wind_speed || 2.8) * 3.6));
+        codes.push(metSymbolToWmo(v.symbols[0] || currentSym));
+      });
+
+      return {
+        current: {
+          temperature_2m: Number(inst.air_temperature != null ? inst.air_temperature : 25),
+          relative_humidity_2m: Number(inst.relative_humidity != null ? inst.relative_humidity : 50),
+          wind_speed_10m: Number((inst.wind_speed != null ? inst.wind_speed : 2.8) * 3.6),
+          weather_code: metSymbolToWmo(currentSym)
+        },
+        daily: {
+          time: times,
+          weather_code: codes,
+          temperature_2m_max: maxs,
+          temperature_2m_min: mins,
+          relative_humidity_2m_mean: hums,
+          wind_speed_10m_max: winds,
+          sunrise: [],
+          sunset: []
+        }
+      };
+    }
+
+    // المصدر 3: wttr.in
+    async function fetchFromWttrIn(city, signal) {
+      const res = await fetchWithTimeout(`https://wttr.in/${city.lat},${city.lon}?format=j1`, { signal }, 6000);
+      if (!res.ok) throw new Error(`wttr.in HTTP ${res.status}`);
+      const raw = await res.json();
+      const curr = raw && raw.current_condition && raw.current_condition[0];
+      const days = raw && raw.weather;
+      if (!curr || !Array.isArray(days) || days.length === 0) throw new Error('Invalid wttr.in payload');
+
+      const times = [];
+      const codes = [];
+      const maxs = [];
+      const mins = [];
+      const hums = [];
+      const winds = [];
+      const sunrises = [];
+      const sunsets = [];
+
+      days.forEach((d) => {
+        times.push(d.date);
+        const midH = Array.isArray(d.hourly) ? (d.hourly[Math.floor(d.hourly.length / 2)] || {}) : {};
+        codes.push(wttrCodeToWmo(midH.weatherCode || curr.weatherCode || 113));
+        maxs.push(parseFloat(d.maxtempC || 25));
+        mins.push(parseFloat(d.mintempC || 18));
+        hums.push(parseFloat(midH.humidity || curr.humidity || 50));
+        winds.push(parseFloat(midH.windspeedKmph || curr.windspeedKmph || 10));
+        const ast = Array.isArray(d.astronomy) ? d.astronomy[0] : null;
+        sunrises.push(ast && ast.sunrise ? `${d.date}T${ast.sunrise}` : '');
+        sunsets.push(ast && ast.sunset ? `${d.date}T${ast.sunset}` : '');
+      });
+
+      return {
+        current: {
+          temperature_2m: parseFloat(curr.temp_C != null ? curr.temp_C : 25),
+          relative_humidity_2m: parseFloat(curr.humidity != null ? curr.humidity : 50),
+          wind_speed_10m: parseFloat(curr.windspeedKmph != null ? curr.windspeedKmph : 10),
+          weather_code: wttrCodeToWmo(curr.weatherCode || 113)
+        },
+        daily: {
+          time: times,
+          weather_code: codes,
+          temperature_2m_max: maxs,
+          temperature_2m_min: mins,
+          relative_humidity_2m_mean: hums,
+          wind_speed_10m_max: winds,
+          sunrise: sunrises,
+          sunset: sunsets
+        }
+      };
+    }
+
+    async function fetchWeather(options = {}) {
+      const city = citiesDatabase[activeCityKey];
+      if (!city) return;
+
+      const cacheKey = WEATHER_CACHE_PREFIX + activeCityKey;
+      const cached = store.getJSON(cacheKey, null);
+      const now = Date.now();
+      let hasRenderedCache = false;
+
+      // 1) قراءة وعرض الكاش فوراً وبدون أي تأخير (0ms) لمنع وميض الشاشة أو ظهور "الطقس غير متاح"
+      if (cached && cached.data && cached.cityKey === activeCityKey) {
+        renderWeather(cached.data);
+        hasRenderedCache = true;
+        // إذا كان الكاش حديثاً (أقل من 30 دقيقة) ولم يُطلب فرض التحديث، نكتفي به
+        if (!options.force && (now - (cached.timestamp || 0)) < WEATHER_CACHE_TTL_MS) {
+          return;
+        }
+      }
+
+      if (weatherRequest) {
+        try { weatherRequest.abort(); } catch (e) {}
+      }
+      weatherRequest = new AbortController();
+      const signal = weatherRequest.signal;
+
+      let data = null;
+
+      // 2) محاولة الجلب بالسلسلة المتتالية: Open-Meteo -> MET Norway -> wttr.in
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: weatherRequest.signal });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        renderWeather(await res.json());
-      } catch (e) {
-        if (e.name !== 'AbortError') renderWeatherUnavailable();
+        data = await fetchFromOpenMeteo(city, signal);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+
+      if (!data) {
+        try {
+          data = await fetchFromMetNorway(city, signal);
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      if (!data) {
+        try {
+          data = await fetchFromWttrIn(city, signal);
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      // 3) المعالجة وحفظ الكاش
+      if (data) {
+        store.setJSON(cacheKey, { timestamp: Date.now(), cityKey: activeCityKey, data });
+        renderWeather(data);
+      } else {
+        // إذا فشلت جميع المحاولات وكان لدينا كاش سابق، نبقي عليه ولا نمسح الواجهة
+        if (!hasRenderedCache && (!cached || !cached.data)) {
+          renderWeatherUnavailable();
+        }
       }
     }
 
@@ -3329,16 +3870,32 @@ const tadabburDatabase = [
         today: {
           humidity: current.relative_humidity_2m,
           wind: current.wind_speed_10m,
-          sunrise: Array.isArray(data.daily.sunrise) ? data.daily.sunrise[0] : '',
-          sunset: Array.isArray(data.daily.sunset) ? data.daily.sunset[0] : ''
+          sunrise: Array.isArray(data.daily.sunrise) && data.daily.sunrise.length ? data.daily.sunrise[0] : '',
+          sunset: Array.isArray(data.daily.sunset) && data.daily.sunset.length ? data.daily.sunset[0] : ''
         },
         days: []
       };
 
       const grid = $('weatherSevenDaysGrid');
       grid.innerHTML = '';
+      const dayCount = Math.min(7, data.daily.time.length);
+      const card = $('widgetWeatherCard');
+      const isTall = Boolean(card && card.clientHeight >= 180);
 
-      for (let i = 0; i < 7 && i < data.daily.time.length; i++) {
+      grid.style.display = 'grid';
+      grid.style.gap = '0.375rem';
+      grid.style.width = '100%';
+
+      if (isTall && dayCount >= 5) {
+        // توزيع في صفين عند اتساع المساحة الرأسية
+        grid.className = 'grid grid-cols-4 gap-1.5 my-1.5 w-full items-stretch';
+        grid.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+      } else {
+        grid.className = 'grid grid-flow-col auto-cols-fr gap-1.5 my-1.5 w-full items-stretch';
+        grid.style.gridTemplateColumns = `repeat(${dayCount}, minmax(0, 1fr))`;
+      }
+
+      for (let i = 0; i < dayCount; i++) {
         const date = new Date(`${data.daily.time[i]}T12:00:00`);
         const dayLabel = i === 0 ? 'اليوم' : ARABIC_DAYS[date.getDay()];
         const max = Math.round(data.daily.temperature_2m_max[i]);
@@ -3352,29 +3909,29 @@ const tadabburDatabase = [
           min,
           humidity: data.daily.relative_humidity_2m_mean ? data.daily.relative_humidity_2m_mean[i] : null,
           wind: data.daily.wind_speed_10m_max ? data.daily.wind_speed_10m_max[i] : null,
-          sunrise: data.daily.sunrise ? data.daily.sunrise[i] : '',
-          sunset: data.daily.sunset ? data.daily.sunset[i] : ''
+          sunrise: data.daily.sunrise && data.daily.sunrise[i] ? data.daily.sunrise[i] : '',
+          sunset: data.daily.sunset && data.daily.sunset[i] ? data.daily.sunset[i] : ''
         });
 
         const col = document.createElement('div');
         col.dataset.weatherDay = String(i);
         col.title = 'مرّر المؤشر لعرض التفاصيل';
-        col.className = `p-1 rounded-xl flex flex-col items-center justify-between text-center ${
-          i === 0 ? 'bg-accent-subtle border border-accent/40' : 'bg-white/5 border border-white/10'
+        col.className = `p-1.5 rounded-xl flex flex-col items-center justify-between text-center flex-1 h-full min-w-0 transition-all hover:scale-105 cursor-pointer ${
+          i === 0 ? 'bg-accent-subtle border border-accent/40 shadow-sm' : 'bg-white/5 border border-white/10 hover:bg-white/10'
         }`;
         col.innerHTML = `
-          <span class="text-[10px] font-bold ${i === 0 ? 'text-accent' : 'opacity-70'} font-tajawal">${dayLabel}</span>
+          <span class="text-[10px] font-bold ${i === 0 ? 'text-accent' : 'opacity-75'} font-tajawal truncate w-full">${dayLabel}</span>
           <div class="my-1 text-sm">
             <i class="fa-solid ${info.icon}"></i>
           </div>
-          <span class="text-[11px] font-black font-mono" dir="ltr">${max}°</span>
-          <span class="text-[9px] opacity-60 font-mono" dir="ltr">${min}°</span>
+          <span class="text-[11px] font-black font-mono leading-none" dir="ltr">${max}°</span>
+          <span class="text-[9px] opacity-60 font-mono mt-0.5 leading-none" dir="ltr">${min}°</span>
         `;
         grid.appendChild(col);
       }
     }
 
-    // عند فشل الاتصال لا نعرض أرقاماً وهمية
+    // عند فشل الاتصال وعدم وجود كاش محفوظ مسبقاً
     function renderWeatherUnavailable() {
       $('currentTemp').textContent = '--°';
       $('currentWeatherDesc').textContent = 'الطقس غير متاح حالياً';
@@ -3408,6 +3965,20 @@ const tadabburDatabase = [
       const card = $('widgetWeatherCard');
       const tip = $('weatherTooltip');
       if (!card || !tip) return;
+
+      const iconWrap = $('currentWeatherIcon');
+      if (iconWrap && !iconWrap.dataset.hasRefreshListener) {
+        iconWrap.dataset.hasRefreshListener = 'true';
+        iconWrap.style.cursor = 'pointer';
+        iconWrap.title = 'انقر للتحديث الفوري للطقس';
+        iconWrap.addEventListener('click', (e) => {
+          e.stopPropagation();
+          iconWrap.classList.add('animate-spin');
+          fetchWeather({ force: true }).finally(() => {
+            setTimeout(() => iconWrap.classList.remove('animate-spin'), 600);
+          });
+        });
+      }
 
       card.addEventListener('mousemove', (e) => {
         const cell = e.target.closest('[data-weather-day]');
@@ -3789,7 +4360,7 @@ const tadabburDatabase = [
     const REMIND_HOURLY_TONES = ['salawat', 'hourly-ding', 'chime1', 'chime2', 'chime3', 'adhan-short'];
 
     let remindBeforeEnabled = false;
-    let remindAfterEnabled = false;
+    let remindAfterEnabled = true;
     let remindHourlyEnabled = false;
     let remindTone = 'salawat';
     let remindVolume = 70;
@@ -4172,7 +4743,7 @@ const tadabburDatabase = [
 
     function setupReminders() {
       remindBeforeEnabled = store.get(REMIND_ENABLED_BEFORE_KEY, '1') === '1'; // مفعّل افتراضياً
-      remindAfterEnabled = store.get(REMIND_ENABLED_AFTER_KEY, '0') === '1';
+      remindAfterEnabled = store.get(REMIND_ENABLED_AFTER_KEY, '1') === '1';
       remindHourlyEnabled = store.get(REMIND_HOURLY_KEY, '0') === '1'; // متوقف افتراضياً
       const savedTone = store.get(REMIND_TONE_KEY, 'salawat');
       remindTone = ['salawat', 'chime1', 'chime2', 'chime3', 'adhan-short', 'hourly-ding', 'custom'].includes(savedTone) ? savedTone : 'salawat';
@@ -4310,6 +4881,7 @@ const tadabburDatabase = [
       LAYOUT_STORAGE_KEY, FONT_SCALES_KEY, DOCK_SETTINGS_KEY, 'tv_widget_visibility',
       'tv_theme_preset', 'tv_custom_color', 'tv_burn_in', 'tv_tasbih_reset_mode',
       'tv_active_city', 'tv_custom_city', 'tv_tasks_expanded', 'tv_tasks_height',
+      'tv_tasks_data', 'tv_scratchpad', 'tv_daily_tasbih', 'tv_big_tasbih', 'tv_ui_scale',
       CLOCK_STYLE_KEY, CLOCK_NUMERALS_KEY, DATE_FOCUS_KEY, CLOCK_24H_KEY, CLOCK_LITE_MARKS_KEY,
       ADHAN_ENABLED_KEY, ADHAN_VOLUME_KEY, ADHAN_SOURCE_KEY,
       REMIND_ENABLED_BEFORE_KEY, REMIND_ENABLED_AFTER_KEY, REMIND_TONE_KEY, REMIND_VOLUME_KEY,
@@ -4440,7 +5012,8 @@ const tadabburDatabase = [
         e.preventDefault();
         const query = input.value.trim();
         if (!query) { input.focus(); return; }
-        const url = `https://www.google.com/search?q=${encodeURIComponent(query)}&hl=ar`;
+        const hl = (window.I18N && window.I18N.apiLang) ? window.I18N.apiLang() : 'ar';
+        const url = `https://www.google.com/search?q=${encodeURIComponent(query)}&hl=${hl}`;
         if (openLinksMode === 'same') location.href = url;
         else window.open(url, '_blank', 'noopener');
         input.value = '';
@@ -5246,6 +5819,7 @@ const tadabburDatabase = [
       runStep(setupShortcutHints);
       runStep(setupKeyboardShortcuts);
       runStep(setupWeatherTooltips);
+      runStep(setupPrayerSchedule);
       runStep(setupPomodoro);
       runStep(setupSocialDockFit);
       runStep(setupLanguage);

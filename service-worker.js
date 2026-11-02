@@ -1,15 +1,15 @@
 /**
- * New Tab Smart v2.0.0 — Background Service Worker (Manifest V3)
+ * New Tab Smart v2.1.0 — Background Service Worker (Manifest V3)
  * ---------------------------------------------------------------
- * يعالج العيب القاتل الأول في الإصدارات السابقة:
- * 1) جدولة مواقيت الصلاة فلكياً في الخلفية عبر chrome.alarms حتى عند إغلاق جميع تبويبات الصفحة الجديدة.
- * 2) إرسال إشعارات سطح المكتب الرسمية (chrome.notifications) عند الأذان وقبله بـ 5 دقائق وعند انتهاء جلسة بومودورو.
- * 3) تشغيل صوت الأذان والتنبيهات في الخلفية عبر Offscreen Document API مع منع التكرار إذا كان التبويب مفتوحاً.
- * 4) تحديث شارة أيقونة الإضافة (Extension Badge) بالوقت المتبقي للصلاة القادمة في شريط المتصفح.
+ * 1) محرك فلكي موحّد تماماً مع الواجهة الأمامية (10 طرق حساب عالمية، تقريب لأقرب دقيقة، دعم الزوايا والدقائق المخصصة).
+ * 2) جدولة مواقيت الصلاة والتنبيهات ومؤقت بومودورو عبر chrome.alarms حتى عند إغلاق جميع تبويبات الصفحة الجديدة.
+ * 3) إشعارات سطح مكتب متعددة اللغات (العربية / English / Français) متزامنة مع لغة الواجهة المختارة.
+ * 4) تشغيل صوت الأذان والتنبيهات في الخلفية عبر Offscreen Document API مع منع الازدواجية إذا كان التبويب مرئياً.
+ * 5) تحديث شارة أيقونة الإضافة (Extension Badge) بالوقت المتبقي للصلاة القادمة، وفتح اللوحة عند النقر على الأيقونة.
  */
 
 const SAUDI_TZ = 'Asia/Riyadh';
-const DEFAULT_CITY = 'buraidah';
+const DEFAULT_CITY = 'makkah';
 
 const BASE_CITIES = {
   buraidah: { name: 'بريدة', lat: 26.3592, lon: 43.9818, tz: SAUDI_TZ, method: 'ummalqura' },
@@ -41,28 +41,31 @@ const BASE_CITIES = {
 };
 
 const PRAYERS = [
-  { key: 'fajr', name: 'الفجر' },
-  { key: 'sunrise', name: 'الشروق' },
-  { key: 'dhuhr', name: 'الظهر' },
-  { key: 'asr', name: 'العصر' },
-  { key: 'maghrib', name: 'المغرب' },
-  { key: 'isha', name: 'العشاء' }
+  { key: 'fajr', name: 'الفجر', en: 'Fajr', fr: 'Fajr' },
+  { key: 'sunrise', name: 'الشروق', en: 'Sunrise', fr: 'Chourouk' },
+  { key: 'dhuhr', name: 'الظهر', en: 'Dhuhr', fr: 'Dhuhr' },
+  { key: 'asr', name: 'العصر', en: 'Asr', fr: 'Asr' },
+  { key: 'maghrib', name: 'المغرب', en: 'Maghrib', fr: 'Maghrib' },
+  { key: 'isha', name: 'العشاء', en: 'Isha', fr: 'Isha' }
 ];
 
+// مطابق 100% لجدول PRAYER_METHODS في app.js
 const PRAYER_METHODS = {
   ummalqura: { fajr: 18.5, ishaMinutes: 90, ramadanIshaMinutes: 120 },
-  mwl:       { fajr: 18,   isha: 17 },
-  egypt:     { fajr: 19.5, isha: 17.5 },
-  karachi:   { fajr: 18,   isha: 18 },
-  isna:      { fajr: 15,   isha: 15 },
-  tehran:    { fajr: 17.7, isha: 14 },
+  qatar:     { fajr: 18,   ishaMinutes: 90 },
   uae:       { fajr: 18.2, isha: 18.2 },
   kuwait:    { fajr: 18,   isha: 17.5 },
-  qatar:     { fajr: 18,   ishaMinutes: 90 }
+  egypt:     { fajr: 19.5, isha: 17.5 },
+  mwl:       { fajr: 18,   isha: 17 },
+  karachi:   { fajr: 18,   isha: 18 },
+  isna:      { fajr: 15,   isha: 15 },
+  turkey:    { fajr: 18,   isha: 17 },
+  singapore: { fajr: 20,   isha: 18 },
+  tehran:    { fajr: 17.7, isha: 14 }
 };
 
 const PRAYER_ADV_DEFAULTS = {
-  method: 'auto', fajrAngle: 18.5, ishaMode: 'angle', ishaAngle: 17, ishaMinutes: 90,
+  method: 'auto', fajrAngle: 18, ishaAngle: 17, ishaMinutes: 0,
   asr: 'standard', highLat: 'auto', ramadanOffset: 0,
   adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
 };
@@ -103,14 +106,16 @@ function solarPosition(julianDay) {
 function prayerMethodParams(city, adv) {
   const a = adv || PRAYER_ADV_DEFAULTS;
   if (a.method === 'custom') {
-    return a.ishaMode === 'interval'
-      ? { fajr: a.fajrAngle, ishaMinutes: a.ishaMinutes }
-      : { fajr: a.fajrAngle, isha: a.ishaAngle };
+    const mins = Number(a.ishaMinutes) || 0;
+    return mins > 0
+      ? { fajr: Number(a.fajrAngle) || 18, ishaMinutes: mins }
+      : { fajr: Number(a.fajrAngle) || 18, isha: Number(a.ishaAngle) || 17 };
   }
   const key = a.method === 'auto' ? city.method : a.method;
   return PRAYER_METHODS[key] || PRAYER_METHODS.mwl;
 }
 
+// مطابق تماماً لـ computePrayerTimes في app.js لضمان تطابق الثانية والدقيقة
 function computePrayerTimes(year, month, day, city, adv) {
   const { lat, lon } = city;
   const a = adv || PRAYER_ADV_DEFAULTS;
@@ -135,28 +140,30 @@ function computePrayerTimes(year, month, day, city, adv) {
   const night = sunrise + 24 - sunset;
   const portion = (angle) => (rule === 'middle' ? 0.5 : rule === 'seventh' ? 1 / 7 : angle / 60);
 
-  let fajr = noon - hoursFromNoon(-method.fajr, rule !== 'none');
-  if (Number.isNaN(fajr) || (rule !== 'none' && sunrise - fajr > portion(method.fajr) * night)) {
-    fajr = sunrise - portion(method.fajr) * night;
+  let fajr = rule === 'none' ? noon - hoursFromNoon(-method.fajr) : noon - hoursFromNoon(-method.fajr, true);
+  if (rule !== 'none') {
+    const diff = portion(method.fajr) * night;
+    if (Number.isNaN(fajr) || sunrise - fajr > diff) fajr = sunrise - diff;
   }
 
-  let isha;
   const ishaMinutes = isRamadanDay(dayStartUtc + 12 * 3600000, a.ramadanOffset) && method.ramadanIshaMinutes
     ? method.ramadanIshaMinutes
     : method.ishaMinutes;
+  let isha;
   if (ishaMinutes !== undefined) {
     isha = sunset + ishaMinutes / 60;
+  } else if (rule === 'none') {
+    isha = noon + hoursFromNoon(-method.isha);
   } else {
-    isha = noon + hoursFromNoon(-method.isha, rule !== 'none');
-    if (Number.isNaN(isha) || (rule !== 'none' && isha - sunset > portion(method.isha) * night)) {
-      isha = sunset + portion(method.isha) * night;
-    }
+    isha = noon + hoursFromNoon(-method.isha, true);
+    const diff = portion(method.isha) * night;
+    if (Number.isNaN(isha) || isha - sunset > diff) isha = sunset + diff;
   }
 
   const hours = {
     fajr,
     sunrise,
-    dhuhr: noon + 2 / 60,
+    dhuhr: noon,
     asr: noon + hoursFromNoon(asrAltitude),
     maghrib: sunset,
     isha
@@ -165,7 +172,7 @@ function computePrayerTimes(year, month, day, city, adv) {
   const result = {};
   for (const p of PRAYERS) {
     const shift = (a.adj && Number(a.adj[p.key])) || 0;
-    result[p.key] = Math.round(dayStartUtc + (hours[p.key] * 60 + shift) * 60000);
+    result[p.key] = Math.round((dayStartUtc + (hours[p.key] + shift / 60) * 3600000) / 60000) * 60000;
   }
   return result;
 }
@@ -182,10 +189,14 @@ function zonedDate(timeZone, timestamp) {
   }
 }
 
-function formatClockTime(timestamp, timeZone) {
+function formatClockTime(timestamp, timeZone, use24h = false, lang = 'ar') {
   try {
-    const fmt = new Intl.DateTimeFormat('ar-SA', { timeZone, hour: '2-digit', minute: '2-digit' });
-    return fmt.format(new Date(timestamp));
+    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const [h, m] = fmt.format(new Date(timestamp)).split(':').map(Number);
+    const pad2 = (n) => String(n).padStart(2, '0');
+    if (use24h) return `${pad2(h)}:${pad2(m)}`;
+    const suffix = lang === 'ar' ? (h >= 12 ? 'م' : 'ص') : (h >= 12 ? 'PM' : 'AM');
+    return `${h % 12 || 12}:${pad2(m)} ${suffix}`;
   } catch (e) {
     const d = new Date(timestamp);
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -222,13 +233,19 @@ function buildTimeline(city, adv, nowTs) {
   for (let offset = -1; offset <= 1; offset++) {
     const times = computePrayerTimes(year, month, day + offset, city, adv);
     PRAYERS.forEach((p, index) => {
-      timeline.push({ index, key: p.key, name: p.name, ts: times[p.key] });
+      timeline.push({ index, key: p.key, name: p.name, en: p.en, fr: p.fr, ts: times[p.key] });
     });
   }
   return timeline;
 }
 
-// فحص ما إذا كان هناك تبويب New Tab مرئي ونشط حالياً لتجنب تشغيل الصوت مرتين
+function localizedPrayerName(prayerObj, lang) {
+  if (!prayerObj) return '';
+  if (lang === 'en') return prayerObj.en || prayerObj.name;
+  if (lang === 'fr') return prayerObj.fr || prayerObj.name;
+  return prayerObj.name;
+}
+
 async function hasVisibleNewTabClient() {
   try {
     const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -250,9 +267,7 @@ async function playViaOffscreen(payload) {
       });
     }
     await chrome.runtime.sendMessage({ target: 'offscreen-audio', payload });
-  } catch (e) {
-    // في حال تعذر إنشاء مستند خفي في بعض المتصفحات الفرعية
-  }
+  } catch (e) {}
 }
 
 function showSystemNotification(id, title, message) {
@@ -267,15 +282,15 @@ function showSystemNotification(id, title, message) {
   } catch (e) {}
 }
 
-// تحديث شارة الأيقونة في شريط المتصفح بالوقت المتبقي للصلاة القادمة
 async function updateExtensionBadge(stateInput) {
   try {
     const state = stateInput || await getStateFromStorage();
+    const lang = ['ar', 'en', 'fr'].includes(state.tv_lang) ? state.tv_lang : 'ar';
+    const use24h = state.tv_clock_24h === '1';
     const { city } = resolveActiveCity(state);
     const adv = Object.assign({}, PRAYER_ADV_DEFAULTS, parseJsonSafe(state.tv_prayer_adv, {}));
     const nowTs = Date.now();
     const timeline = buildTimeline(city, adv, nowTs);
-    // البحث عن الصلاة القادمة (مع استثناء الشروق من العد التنازلي للصلوات المفروضة إن لزم، أو إظهار الأقرب)
     const next = timeline.find((p) => p.ts > nowTs);
     if (!next) {
       chrome.action.setBadgeText({ text: '' });
@@ -283,15 +298,20 @@ async function updateExtensionBadge(stateInput) {
     }
     const diffMins = Math.max(1, Math.ceil((next.ts - nowTs) / 60000));
     const badgeText = diffMins >= 60 ? `${Math.floor(diffMins / 60)}h` : `${diffMins}m`;
+    const pName = localizedPrayerName(next, lang);
+    const tFormatted = formatClockTime(next.ts, city.tz, use24h, lang);
+
     chrome.action.setBadgeBackgroundColor({ color: '#d97706' });
     chrome.action.setBadgeText({ text: badgeText });
-    chrome.action.setTitle({
-      title: `القادمة: ${next.name} (${formatClockTime(next.ts, city.tz)}) — بعد ${diffMins} دقيقة`
-    });
+
+    let titleText = `القادمة: ${pName} (${tFormatted}) — بعد ${diffMins} دقيقة`;
+    if (lang === 'en') titleText = `Next: ${pName} (${tFormatted}) — in ${diffMins} min`;
+    else if (lang === 'fr') titleText = `Prochaine: ${pName} (${tFormatted}) — dans ${diffMins} min`;
+
+    chrome.action.setTitle({ title: titleText });
   } catch (e) {}
 }
 
-// جدولة جميع المنبهات في الخلفية
 async function scheduleAllAlarms() {
   const state = await getStateFromStorage();
   const { key: cityKey, city } = resolveActiveCity(state);
@@ -304,37 +324,32 @@ async function scheduleAllAlarms() {
   const adhanEnabled = (state.tv_adhan_enabled ?? '1') === '1';
   const notify5mEnabled = state.tv_adhan_notify === '1';
   const remindBeforeEnabled = (state.tv_remind_before ?? '1') === '1';
-  const remindAfterEnabled = state.tv_remind_after === '1';
+  const remindAfterEnabled = state.tv_remind_after == null ? true : state.tv_remind_after === '1';
   const remindHourlyEnabled = state.tv_remind_hourly === '1';
 
   for (const item of timeline) {
     if (item.key === 'sunrise') continue;
 
-    // 1. منبه وقت الأذان نفسه
     if (item.ts > nowTs && (adhanEnabled || notify5mEnabled)) {
       chrome.alarms.create(`PRAYER|${cityKey}|${item.key}|${item.ts}`, { when: item.ts });
     }
 
-    // 2. منبه قبل الصلاة بـ 5 دقائق
     const pre5Ts = item.ts - 5 * 60 * 1000;
     if (notify5mEnabled && pre5Ts > nowTs) {
       chrome.alarms.create(`PRE5|${cityKey}|${item.key}|${item.ts}`, { when: pre5Ts });
     }
 
-    // 3. منبه قبل الصلاة بـ 15 دقيقة
     const before15Ts = item.ts - REMIND_LEAD_MS;
     if (remindBeforeEnabled && before15Ts > nowTs) {
       chrome.alarms.create(`REMIND_BEFORE|${cityKey}|${item.key}|${item.ts}`, { when: before15Ts });
     }
 
-    // 4. منبه بعد الصلاة بـ 15 دقيقة
     const after15Ts = item.ts + REMIND_LEAD_MS;
     if (remindAfterEnabled && after15Ts > nowTs) {
       chrome.alarms.create(`REMIND_AFTER|${cityKey}|${item.key}|${item.ts}`, { when: after15Ts });
     }
   }
 
-  // 5. منبه رأس الساعة
   if (remindHourlyEnabled) {
     const nextHour = new Date(nowTs);
     nextHour.setMinutes(0, 2, 0);
@@ -345,7 +360,6 @@ async function scheduleAllAlarms() {
     });
   }
 
-  // 6. منبه جلسة التركيز (Pomodoro) إذا كانت قيد التشغيل
   const focusData = parseJsonSafe(state.tv_focus_v2, null);
   if (focusData && focusData.run && focusData.run.status === 'running' && focusData.run.endTs > nowTs) {
     chrome.alarms.create(`POMODORO_DONE|${focusData.run.mode}|${focusData.run.endTs}`, {
@@ -353,13 +367,10 @@ async function scheduleAllAlarms() {
     });
   }
 
-  // 7. منبه دوري كل دقيقة لتحديث شارة الأيقونة وإعادة الجدولة اليومية
   chrome.alarms.create('BADGE_TICK', { periodInMinutes: 1 });
-
   await updateExtensionBadge(state);
 }
 
-// الاستماع لانطلاق المنبهات في الخلفية
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   const name = alarm.name || '';
   const state = await getStateFromStorage();
@@ -369,22 +380,25 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     return;
   }
 
+  const lang = ['ar', 'en', 'fr'].includes(state.tv_lang) ? state.tv_lang : 'ar';
+  const use24h = state.tv_clock_24h === '1';
   const visibleTab = await hasVisibleNewTabClient();
   const { city } = resolveActiveCity(state);
 
-  // أذان الصلاة
   if (name.startsWith('PRAYER|')) {
     const [, , prayerKey, tsStr] = name.split('|');
     const prayerObj = PRAYERS.find((p) => p.key === prayerKey);
-    const prayerName = prayerObj ? prayerObj.name : prayerKey;
+    const pName = localizedPrayerName(prayerObj, lang) || prayerKey;
+    const tStr = formatClockTime(Number(tsStr), city.tz, use24h, lang);
 
     if (state.tv_adhan_last !== tsStr) {
       await chrome.storage.local.set({ tv_adhan_last: tsStr });
-      showSystemNotification(
-        `adhan-${tsStr}`,
-        `حان الآن وقت صلاة ${prayerName} 🕋`,
-        `حي على الصلاة — توقيت ${city.name} (${formatClockTime(Number(tsStr), city.tz)})`
-      );
+      const title = lang === 'en' ? `It is time for ${pName} prayer 🕋`
+        : (lang === 'fr' ? `C’est l’heure de la prière d’${pName} 🕋` : `حان الآن وقت صلاة ${pName} 🕋`);
+      const body = lang === 'en' ? `Hayya 'ala-s-Salah — ${city.name} (${tStr})`
+        : (lang === 'fr' ? `Hayya 'ala-s-Salah — ${city.name} (${tStr})` : `حي على الصلاة — توقيت ${city.name} (${tStr})`);
+
+      showSystemNotification(`adhan-${tsStr}`, title, body);
       if (!visibleTab && (state.tv_adhan_enabled ?? '1') === '1') {
         await playViaOffscreen({
           kind: 'ADHAN',
@@ -397,39 +411,46 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     return;
   }
 
-  // تنبيه قبل الأذان بـ 5 دقائق
   if (name.startsWith('PRE5|')) {
     const [, cityKey, prayerKey, tsStr] = name.split('|');
     const marker = `${cityKey}|n5|${tsStr}`;
     const prayerObj = PRAYERS.find((p) => p.key === prayerKey);
-    const prayerName = prayerObj ? prayerObj.name : prayerKey;
+    const pName = localizedPrayerName(prayerObj, lang) || prayerKey;
+    const tStr = formatClockTime(Number(tsStr), city.tz, use24h, lang);
 
     if (state.tv_notify_before_5m_last !== marker) {
       await chrome.storage.local.set({ tv_notify_before_5m_last: marker });
-      showSystemNotification(
-        `pre5-${tsStr}`,
-        `بقيت 5 دقائق لصلاة ${prayerName}`,
-        `الأذان عند ${formatClockTime(Number(tsStr), city.tz)} — استعد للصلاة.`
-      );
+      const title = lang === 'en' ? `5 minutes left for ${pName} prayer`
+        : (lang === 'fr' ? `Plus que 5 minutes avant la prière d’${pName}` : `بقيت 5 دقائق لصلاة ${pName}`);
+      const body = lang === 'en' ? `Adhan at ${tStr} — Prepare for prayer.`
+        : (lang === 'fr' ? `Adhan à ${tStr} — Préparez-vous pour la prière.` : `الأذان عند ${tStr} — استعد للصلاة.`);
+      showSystemNotification(`pre5-${tsStr}`, title, body);
     }
     return;
   }
 
-  // تنبيه قبل أو بعد الأذان بـ 15 دقيقة
   if (name.startsWith('REMIND_BEFORE|') || name.startsWith('REMIND_AFTER|')) {
     const isBefore = name.startsWith('REMIND_BEFORE|');
     const [, cityKey, prayerKey, tsStr] = name.split('|');
     const marker = `${cityKey}|${tsStr}`;
     const storageKey = isBefore ? 'tv_remind_before_last' : 'tv_remind_after_last';
     const prayerObj = PRAYERS.find((p) => p.key === prayerKey);
-    const prayerName = prayerObj ? prayerObj.name : prayerKey;
+    const pName = localizedPrayerName(prayerObj, lang) || prayerKey;
 
     if (state[storageKey] !== marker) {
       await chrome.storage.local.set({ [storageKey]: marker });
-      const title = isBefore
-        ? `اقترب وقت صلاة ${prayerName} (ربع ساعة)`
-        : `مرّت ربع ساعة على أذان ${prayerName}`;
-      showSystemNotification(`rem-${name}`, title, 'اللهم صلِّ وسلِّم على نبينا محمد ﷺ');
+      let title;
+      if (lang === 'en') {
+        title = isBefore ? `${pName} prayer is in 15 minutes` : `15 minutes passed since ${pName} Adhan`;
+      } else if (lang === 'fr') {
+        title = isBefore ? `15 minutes avant la prière d’${pName}` : `15 minutes après l’Adhan d’${pName}`;
+      } else {
+        title = isBefore ? `اقترب وقت صلاة ${pName} (ربع ساعة)` : `مرّت ربع ساعة على أذان ${pName}`;
+      }
+      const msg = lang === 'en' ? 'Peace and blessings be upon Prophet Muhammad ﷺ'
+        : (lang === 'fr' ? 'Paix et bénédictions sur le Prophète Mohammed ﷺ' : 'اللهم صلِّ وسلِّم على نبينا محمد ﷺ');
+
+      showSystemNotification(`rem-${name}`, title, msg);
 
       if (!visibleTab) {
         await playViaOffscreen({
@@ -442,7 +463,6 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     return;
   }
 
-  // تنبيه رأس الساعة
   if (name === 'HOURLY_REMIND') {
     if (state.tv_remind_hourly === '1' && !visibleTab) {
       const now = new Date();
@@ -459,15 +479,21 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     return;
   }
 
-  // انتهاء جلسة بومودورو في الخلفية
   if (name.startsWith('POMODORO_DONE|')) {
     const [, mode] = name.split('|');
     const isFocus = mode === 'focus';
-    showSystemNotification(
-      `pomo-${Date.now()}`,
-      isFocus ? 'انتهت جلسة التركيز بنجاح! 🎯' : 'انتهت فترة الاستراحة ⏱️',
-      isFocus ? 'أحسنت الإنجاز! خذ قسطاً من الراحة الآن.' : 'استعد لبدء جلسة تركيز جديدة.'
-    );
+    let title, body;
+    if (lang === 'en') {
+      title = isFocus ? 'Focus session complete! 🎯' : 'Break finished ⏱️';
+      body = isFocus ? 'Great job! Take a well-deserved break now.' : 'Ready to start a new focus session!';
+    } else if (lang === 'fr') {
+      title = isFocus ? 'Session de concentration terminée ! 🎯' : 'Pause terminée ⏱️';
+      body = isFocus ? 'Excellent travail ! Prenez une pause maintenant.' : 'Prêt pour une nouvelle session de concentration !';
+    } else {
+      title = isFocus ? 'انتهت جلسة التركيز بنجاح! 🎯' : 'انتهت فترة الاستراحة ⏱️';
+      body = isFocus ? 'أحسنت الإنجاز! خذ قسطاً من الراحة الآن.' : 'استعد لبدء جلسة تركيز جديدة.';
+    }
+    showSystemNotification(`pomo-${Date.now()}`, title, body);
     if (!visibleTab) {
       const focusData = parseJsonSafe(state.tv_focus_v2, null);
       const soundOn = !focusData || !focusData.cfg || focusData.cfg.sound !== false;
@@ -478,7 +504,13 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
 });
 
-// إعادة الجدولة تلقائياً عند التثبيت أو بدء المتصفح أو تغيّر بيانات التخزين المهمة
+// فتح اللوحة الذكية عند النقر على أيقونة الإضافة في شريط المتصفح
+if (chrome.action && chrome.action.onClicked) {
+  chrome.action.onClicked.addListener(() => {
+    chrome.tabs.create({ url: chrome.runtime.getURL('index.html') });
+  });
+}
+
 chrome.runtime.onInstalled.addListener(() => { scheduleAllAlarms(); });
 chrome.runtime.onStartup.addListener(() => { scheduleAllAlarms(); });
 
@@ -486,7 +518,7 @@ const ALARM_TRIGGER_KEYS = new Set([
   'tv_active_city', 'tv_custom_city', 'tv_prayer_adv',
   'tv_adhan_enabled', 'tv_adhan_notify',
   'tv_remind_before', 'tv_remind_after', 'tv_remind_hourly',
-  'tv_focus_v2'
+  'tv_focus_v2', 'tv_lang', 'tv_clock_24h'
 ]);
 
 chrome.storage.onChanged.addListener((changes, areaName) => {

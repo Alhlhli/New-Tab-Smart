@@ -1,5 +1,5 @@
 /**
- * New Tab Smart v2.0.0 — Offscreen Audio Engine (Manifest V3)
+ * New Tab Smart v2.1.0 — Offscreen Audio Engine (Manifest V3)
  * يشغّل الأذان والتنبيهات ومؤقت التركيز في الخلفية حتى عند إغلاق جميع تبويبات الصفحة الجديدة.
  * يدعم:
  * 1) الملفات الصوتية المخصصة المحفوظة محلياً في IndexedDB (adhan-audio / remind-audio)

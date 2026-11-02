@@ -646,7 +646,25 @@
     ['مسافة', 'Space', 'Espace'],
     ['اللهم صلِّ وسلِّم على نبينا محمد ﷺ', 'O Allah, send peace and blessings upon our Prophet Muhammad ﷺ', 'Ô Allah, accorde paix et bénédictions à notre Prophète Muhammad ﷺ'],
     ['تقليل عناصر الساعة التناظرية', 'Reduce analog clock elements', 'Réduire les éléments de l’horloge analogique'],
-    ['عرض 12 علامة للساعات بدلاً من 60 لتخفيف استهلاك الموارد', 'Show 12 hour marks instead of 60 to reduce resource usage', 'Afficher 12 repères d’heures au lieu de 60 pour économiser les ressources']
+    ['عرض 12 علامة للساعات بدلاً من 60 لتخفيف استهلاك الموارد', 'Show 12 hour marks instead of 60 to reduce resource usage', 'Afficher 12 repères d’heures au lieu de 60 pour économiser les ressources'],
+    ['مصحف وتدبر', 'Quran & Focus', 'Coran & Méditation'],
+    ['إظهار زر سورة الكهف يوم الجمعة', 'Show Surah Al-Kahf button on Fridays', 'Afficher le bouton Sourate Al-Kahf le vendredi'],
+    ['إظهار الزر طوال أيام الأسبوع', 'Show button all week long', 'Afficher le bouton toute la semaine'],
+    ['جدول المواقيت', 'Prayer Schedule', 'Calendrier des prières'],
+    ['عرض جدول مواقيت الصلاة (30 يوماً / شهري)', 'View prayer timetable (30 days / monthly)', 'Voir le calendrier des prières (30 jours / mensuel)'],
+    ['جدول مواقيت الصلاة', 'Prayer Times Schedule', 'Calendrier des horaires de prière'],
+    ['حساب فلكي دقيق مبني على إحداثيات المدينة وطريقة الحساب المعتمدة', 'Accurate astronomical calculation based on city coordinates and calculation method', 'Calcul astronomique précis basé sur les coordonnées de la ville et la méthode choisie'],
+    ['طباعة', 'Print', 'Imprimer'],
+    ['طباعة الجدول', 'Print schedule', 'Imprimer le calendrier'],
+    ['30 يوماً قادمة', 'Next 30 Days', '30 prochains jours'],
+    ['15 سابقة و15 لاحقة', '15 Past & 15 Next', '15 passés et 15 suivants'],
+    ['شهر محدد', 'Specific Month', 'Mois spécifique'],
+    ['التاريخ الميلادي', 'Gregorian Date', 'Date grégorienne'],
+    ['التاريخ الهجري', 'Hijri Date', 'Date hégirienne'],
+    ['* يتم تمييز اليوم الحالي بإطار وخلفية ذهبية بارزة', '* Today is highlighted with a prominent golden border and background', '* Le jour actuel est mis en évidence par une bordure et un fond dorés'],
+    ['انقر لتغيير المدينة أو البحث عن أي مدينة في العالم (اختصار: C)', 'Click to change city or search any city worldwide (Shortcut: C)', 'Cliquez pour changer de ville ou rechercher une ville dans le monde (Raccourci : C)'],
+    ['يُستحب قراءة سورة الكهف يوم الجمعة. اختر القارئ لتبدأ التلاوة، وتستمر حتى لو أغلقت هذه النافذة.', 'Reading Surah Al-Kahf on Friday is recommended. Choose a reciter to start; playback continues even if you close this window.', 'La lecture de Sourate Al-Kahf le vendredi est recommandée. Choisissez un récitateur ; la lecture continue même après fermeture.'],
+    ['اختر قارئاً', 'Select a reciter', 'Choisir un récitateur']
   ];
 
   // ---------- أسماء السور (تُستخدم في «سورة X : n») ----------
@@ -908,6 +926,12 @@
     if (!LANGS[next] || next === lang) { syncPicker(); return; }
     lang = next;
     try { localStorage.setItem(KEY, lang); } catch (e) { /* التخزين غير متاح */ }
+    try {
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+        chrome.storage.local.set({ [KEY]: lang });
+        if (chrome.storage.sync) chrome.storage.sync.set({ [KEY]: lang });
+      }
+    } catch (e) {}
     applyDocumentAttrs();
     applyAll(true);
     syncPicker();

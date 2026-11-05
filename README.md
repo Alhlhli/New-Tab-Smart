@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-3.0.0-gold?style=for-the-badge&logo=googlechrome&logoColor=white)
+![Version](https://img.shields.io/badge/version-3.0.1-gold?style=for-the-badge&logo=googlechrome&logoColor=white)
 ![Manifest](https://img.shields.io/badge/Manifest-V3-success?style=for-the-badge&logo=w3c&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%7C%20Edge%20%7C%20Brave%20%7C%20Opera-blue?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/Languages-العربية%20%7C%20English%20%7C%20Français-indigo?style=for-the-badge)
@@ -19,6 +19,15 @@
 ---
 
 </div>
+
+## 🌐 روابط التحميل الرسمية (للمتصفحات وتطبيق الأندرويد)
+
+- **متصفح Google Chrome:** [تحميل من Chrome Web Store](https://chromewebstore.google.com/detail/ignfobommhkomkpbkapkkdeiagonncnl)
+- **متصفح Microsoft Edge:** [تحميل من Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/kokmcciagfmldaminnbmnmmookeipdkn)
+- **متصفح Mozilla Firefox:** [تحميل من Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/new-tab-smart/)
+- **تطبيق الأندرويد وشاشة التوقف (APK):** [تنزيل مباشر Smart-Dashboard-Screensaver-v2_1_2.apk](https://github.com/Alhlhli/New-Tab-Smart/blob/main/Smart-Dashboard-Screensaver-v2_1_2.apk?raw=true)
+
+---
 
 ## 📖 عن المشروع
 
@@ -66,7 +75,7 @@
 - **عدّاد تنازلي لأيام شهر رمضان المبارك**.
 
 ### 7. 🤖 منصات الذكاء الاصطناعي وشريط التطبيقات
-- رصيف (Dock) عائم وسريع لأبرز منصات الذكاء الاصطناعي: ChatGPT, Claude, Gemini, DeepSeek, Perplexity, وغيرها.
+- شريط اختصارات عائم وسريع للوصول الفوري إلى منصات المساعدة الذكية المفضلة لديك مع إمكانية إخفاء أو إظهار أي أداة.
 - شريط للمواقع الاجتماعية والمفضلة الأكثر زيارة مع إمكانية التخصيص وإضافة روابطك الخاصة.
 - نافذة بحث جوجل المنبثقة للوصول السريع إلى أي استفسار بدون مغادرة الصفحة.
 
@@ -133,6 +142,20 @@ flowchart LR
 5. افتح علامة تبويب جديدة ووافق على تعيين الإضافة كصفحة رئيسية للتبويب الجديد.
 </details>
 
+<details open>
+<summary><b>🦊 التثبيت على Mozilla Firefox (نسخة فايرفوكس)</b></summary>
+
+#### الطريقة الأولى: التثبيت السريع (عبر وضع المطور / الفحص)
+1. افتح متصفح فايرفوكس واكتب في شريط العنوان: `about:debugging#/runtime/this-firefox` واضغط Enter.
+2. اضغط على زر **Load Temporary Add-on... (تحميل إضافة مؤقتة...)**.
+3. اختر ملف الإضافة المضغوط `New-Tab-Smart-Firefox-v2.1.1.zip` مباشرةً (أو اختر ملف `manifest.json` من داخل المجلد بعد فك الضغط).
+4. افتح تبويباً جديداً (`Ctrl + T`) لتعمل اللوحة الذكية فوراً!
+
+#### الطريقة الثانية: التثبيت الدائم على Firefox Developer Edition / Nightly أو بعد التوقيع من Mozilla AMO
+1. افتح `about:addons` واضغط على أيقونة الترس ⚙️ في الأعلى.
+2. اختر **Install Add-on From File... (تثبيت إضافة من ملف...)** واختر ملف الإضافة.
+</details>
+
 <details>
 <summary><b>🔴 التثبيت على Opera / Opera GX</b></summary>
 
@@ -186,7 +209,7 @@ flowchart LR
 - 🍅 **Pomodoro Timer & Fullscreen Focus Mode**: Productivity boost with minimalist distraction-free focus workspace.
 - 🌤️ **7-Day Weather Forecast**: Live temperature, wind, humidity, and global city search.
 - 🕰️ **Dual Clock & Hijri/Gregorian Calendars**: Customizable analog/digital clock, burn-in protection, and Ramadan countdown.
-- 🤖 **AI Tools & App Docks**: Quick launchpad for ChatGPT, Claude, Gemini, DeepSeek, Perplexity, and popular web apps.
+- 🤖 **AI Tools & App Docks**: Customizable quick launchpad for your favorite web tools, productivity apps, and daily bookmarks.
 - 📝 **To-Do List & Scratchpad**: Instant note taking and daily task organizer.
 - 🎨 **7 Luxury Themes**: Gold, Emerald, Sapphire, Amethyst, OLED Dark, Light, and Beige.
 - 🌐 **Multilingual Support**: Arabic, English, and French.

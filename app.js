@@ -418,7 +418,7 @@
 
       const list = $('kahfList');
       if (list) {
-        list.innerHTML = KAHF_RECITERS.map((r, i) => `<button type="button" data-action="kahfPlayReciter" data-arg="${i}" class="kahf-reciter">${r.name}</button>`).join('');
+        setSafeHtml(list, KAHF_RECITERS.map((r, i) => `<button type="button" data-action="kahfPlayReciter" data-arg="${i}" class="kahf-reciter">${r.name}</button>`).join(''));
       }
       const on = $('kahfEnabledToggle'); if (on) on.checked = kahfCfg.on;
       const always = $('kahfAlwaysToggle'); if (always) always.checked = kahfCfg.always;
@@ -963,6 +963,36 @@ const tadabburDatabase = [
       ));
     }
 
+    const domParser = new DOMParser();
+    function setSafeHtml(el, htmlStr) {
+      if (!el) return;
+      if (!htmlStr) {
+        el.replaceChildren();
+        return;
+      }
+      const tag = (el.tagName || '').toUpperCase();
+      if (tag === 'TR') {
+        const doc = domParser.parseFromString(`<table><tbody><tr>${htmlStr}</tr></tbody></table>`, 'text/html');
+        const tr = doc.querySelector('tr');
+        el.replaceChildren(...(tr ? Array.from(tr.childNodes) : []));
+        return;
+      }
+      if (tag === 'TBODY' || tag === 'THEAD') {
+        const doc = domParser.parseFromString(`<table><tbody>${htmlStr}</tbody></table>`, 'text/html');
+        const tb = doc.querySelector('tbody');
+        el.replaceChildren(...(tb ? Array.from(tb.childNodes) : []));
+        return;
+      }
+      if (tag === 'SELECT') {
+        const doc = domParser.parseFromString(`<select>${htmlStr}</select>`, 'text/html');
+        const sel = doc.querySelector('select');
+        el.replaceChildren(...(sel ? Array.from(sel.childNodes) : []));
+        return;
+      }
+      const doc = domParser.parseFromString(String(htmlStr), 'text/html');
+      el.replaceChildren(...Array.from(doc.body.childNodes));
+    }
+
     // محرك التخزين الهجين فائق السرعة (v2.0.0):
     // 1) قراءة فورية (0ms) من ذاكرة الكاش لتجنب حجز الـ Main Thread عبر localStorage في كل ثانية.
     // 2) مزامنة غير متزامنة مع chrome.storage.local (لخدمة الـ Service Worker في الخلفية).
@@ -1021,7 +1051,8 @@ const tadabburDatabase = [
             chrome.storage.local.set({ [key]: strVal });
             scheduleCloudSync(key, strVal);
             if (ALARM_KEYS.has(key) && chrome.runtime && chrome.runtime.sendMessage) {
-              chrome.runtime.sendMessage({ action: 'SYNC_ALARMS' }).catch(() => {});
+              const p = chrome.runtime.sendMessage({ action: 'SYNC_ALARMS' });
+              if (p && typeof p.catch === 'function') p.catch(() => {});
             }
           } catch (e) { /* خارج سياق الإضافة */ }
         }
@@ -1054,6 +1085,7 @@ const tadabburDatabase = [
         try {
           const mergeAndPush = (cloudData) => {
             chrome.storage.local.get(null, (localData) => {
+              if (chrome.runtime && chrome.runtime.lastError) { /* تجاهل خطأ القراءة غير الحرج */ }
               let restored = false;
               const sources = [cloudData || {}, localData || {}];
               sources.forEach((src) => {
@@ -1072,7 +1104,8 @@ const tadabburDatabase = [
               const merged = Object.assign({}, localData || {}, payload);
               chrome.storage.local.set(merged, () => {
                 if (chrome.runtime && chrome.runtime.sendMessage) {
-                  chrome.runtime.sendMessage({ action: 'SYNC_ALARMS' }).catch(() => {});
+                  const p = chrome.runtime.sendMessage({ action: 'SYNC_ALARMS' });
+                  if (p && typeof p.catch === 'function') p.catch(() => {});
                 }
               });
               if (restored) {
@@ -1091,7 +1124,10 @@ const tadabburDatabase = [
             });
           };
           if (chrome.storage.sync) {
-            chrome.storage.sync.get(null, (syncData) => mergeAndPush(syncData || {}));
+            chrome.storage.sync.get(null, (syncData) => {
+              if (chrome.runtime && chrome.runtime.lastError) { mergeAndPush({}); return; }
+              mergeAndPush(syncData || {});
+            });
           } else {
             mergeAndPush({});
           }
@@ -1197,9 +1233,29 @@ const tadabburDatabase = [
       setQuickDhikr(quickDhikrIdx + 1);
     }
 
+    function triggerHaptic(pattern = 35) {
+      if (store.get('tv_vibrate_enabled', '1') !== '1') return;
+      try {
+        callAndroidBridge('VIBRATE', String(Array.isArray(pattern) ? 60 : pattern));
+        if (navigator.vibrate) {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    function pulseTasbihButton(btnId) {
+      const btn = $(btnId);
+      if (!btn) return;
+      btn.classList.add('is-pulsing');
+      setTimeout(() => btn.classList.remove('is-pulsing'), 140);
+    }
+
     function incrementDhikrCounter() {
       quickDhikrCountVal++;
       $('quickDhikrCount').textContent = quickDhikrCountVal;
+      pulseTasbihButton('tasbihCenterBtn');
+      const isMilestone = quickDhikrCountVal % 33 === 0 || quickDhikrCountVal % 100 === 0;
+      triggerHaptic(isMilestone ? [75, 45, 120] : 35);
       incrementTotalDailyTasbih();
       checkTasbihAlert('dhikr', quickDhikrCountVal);
     }
@@ -1215,6 +1271,8 @@ const tadabburDatabase = [
     function incrementTasbih() {
       bigTasbihCountVal++;
       $('bigTasbihDisplay').textContent = bigTasbihCountVal;
+      const isMilestone = bigTasbihCountVal % 33 === 0 || bigTasbihCountVal % 100 === 0;
+      triggerHaptic(isMilestone ? [75, 45, 120] : 35);
       saveBigTasbih();
       incrementTotalDailyTasbih();
       checkTasbihAlert('dhikr', bigTasbihCountVal);
@@ -1413,14 +1471,14 @@ const tadabburDatabase = [
 
     function renderTasks() {
       const container = $('tasksListContainer');
-      container.innerHTML = '';
+      container.replaceChildren();
       let pendingCount = 0;
 
       myTasks.forEach((task) => {
         if (!task.done) pendingCount++;
         const item = document.createElement('div');
         item.className = 'flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10 transition hover:border-accent/40';
-        item.innerHTML = `
+        setSafeHtml(item, `
           <div class="flex items-center gap-2 cursor-pointer" data-action="toggleTask" data-arg="${task.id}">
             <div class="w-4 h-4 rounded-md border ${task.done ? 'bg-emerald-500 border-emerald-400 text-white' : 'border-slate-500'} flex items-center justify-center text-[10px]">
               ${task.done ? '<i class="fa-solid fa-check"></i>' : ''}
@@ -1430,7 +1488,7 @@ const tadabburDatabase = [
           <button data-action="deleteTask" data-arg="${task.id}" title="حذف المهمة" class="opacity-50 hover:opacity-100 hover:text-red-400 p-1 text-xs">
             <i class="fa-solid fa-trash-can"></i>
           </button>
-        `;
+        `);
         container.appendChild(item);
       });
 
@@ -1576,25 +1634,28 @@ const tadabburDatabase = [
       { id: 'widgetRamadanCountdown', name: 'عدّاد رمضان', icon: 'fa-moon' },
       { id: 'widgetDatesCalendar', name: 'التاريخ واليوم', icon: 'fa-calendar-check' },
       { id: 'widgetDigitalClock', name: 'الساعة الرقمية', icon: 'fa-clock' },
+      { id: 'widgetAnalogClockCard', name: 'الساعة التناظرية', icon: 'fa-clock-rotate-left' },
+      { id: 'widgetPomodoroCard', name: 'مؤقت التركيز', icon: 'fa-hourglass-half' },
       { id: 'widgetPrayerStatusCards', name: 'الصلاة القادمة والسابقة', icon: 'fa-kaaba' },
-      { id: 'widgetPrayerRowBar', name: 'شريط مواقيت الصلاة', icon: 'fa-mosque' },
       { id: 'widgetAyahCard', name: 'تدبّر آية', icon: 'fa-book-open-reader' },
-      { id: 'widgetDhikrCard', name: 'ذكر الساعة', icon: 'fa-star-and-crescent' },
-      { id: 'widgetWeatherCard', name: 'توقعات الطقس', icon: 'fa-cloud-sun' }
+      { id: 'widgetDhikrCard', name: 'المسبحة وذكر الساعة', icon: 'fa-fingerprint' },
+      { id: 'widgetWeatherCard', name: 'توقعات الطقس', icon: 'fa-cloud-sun' },
+      { id: 'widgetPrayerRowBar', name: 'شريط مواقيت الصلاة', icon: 'fa-mosque' }
     ];
 
-    // عناصر تبويب «العناصر»: الإظهار + السحب + حجم البطاقة + حجم الخط
+    // عناصر تبويب «العناصر»: الإظهار + السحب + حجم البطاقة + حجم الخط (كل بطاقة مستقلة تماماً)
     const WIDGET_CONTROLS = [
       { id: 'widgetCityHeader', name: 'بطاقة المدينة', icon: 'fa-location-dot', size: true, font: true },
       { id: 'widgetRamadanCountdown', name: 'عدّاد رمضان', icon: 'fa-moon', size: true, font: true },
       { id: 'widgetDatesCalendar', name: 'التاريخ واليوم', icon: 'fa-calendar-check', size: true, font: true },
       { id: 'widgetDigitalClock', name: 'الساعة الرقمية', icon: 'fa-clock', size: true, font: true },
-      { id: 'widgetAnalogClock', name: 'الساعة التناظرية', icon: 'fa-clock-rotate-left', size: false, font: false, nested: true },
+      { id: 'widgetAnalogClockCard', name: 'الساعة التناظرية', icon: 'fa-clock-rotate-left', size: true, font: true },
+      { id: 'widgetPomodoroCard', name: 'مؤقت التركيز', icon: 'fa-hourglass-half', size: true, font: true },
       { id: 'widgetPrayerStatusCards', name: 'الصلاة القادمة والسابقة', icon: 'fa-kaaba', size: true, font: true },
-      { id: 'widgetPrayerRowBar', name: 'شريط مواقيت الصلاة', icon: 'fa-mosque', size: true, font: true },
       { id: 'widgetAyahCard', name: 'تدبّر آية', icon: 'fa-book-open-reader', size: true, font: true },
-      { id: 'widgetDhikrCard', name: 'ذكر الساعة', icon: 'fa-star-and-crescent', size: true, font: true },
-      { id: 'widgetWeatherCard', name: 'توقعات الطقس', icon: 'fa-cloud-sun', size: true, font: true }
+      { id: 'widgetDhikrCard', name: 'المسبحة وذكر الساعة (الوسط)', icon: 'fa-fingerprint', size: true, font: true },
+      { id: 'widgetWeatherCard', name: 'توقعات الطقس', icon: 'fa-cloud-sun', size: true, font: true },
+      { id: 'widgetPrayerRowBar', name: 'شريط مواقيت الصلاة', icon: 'fa-mosque', size: true, font: true }
     ];
 
     const DOCK_CONTROLS = [
@@ -1964,7 +2025,7 @@ const tadabburDatabase = [
       const list = $('dockItemsList');
       if (!list) return;
       const dockLabels = { ai: 'أدوات', social: 'تواصل' };
-      list.innerHTML = dockItems.map((item) => {
+      setSafeHtml(list, dockItems.map((item) => {
         const hidden = Boolean(dockHiddenItems[item.key]);
         return `<label class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition">
           <span class="flex items-center gap-1.5 min-w-0 ${hidden ? 'opacity-45' : ''}">
@@ -1976,7 +2037,7 @@ const tadabburDatabase = [
             <input type="checkbox" data-dock-item-key="${escapeHtml(item.key)}" class="w-3.5 h-3.5 accent-accent" ${hidden ? '' : 'checked'}>
           </span>
         </label>`;
-      }).join('');
+      }).join(''));
     }
 
     function setupDockItemsManager() {
@@ -2100,44 +2161,33 @@ const tadabburDatabase = [
 
     // بناء إحداثيات هندسية ذكية تملأ كامل ارتفاع الشاشة بدون أي تداخل إطلاقاً
     function generateSmartPresetGeometry(presetName) {
-      // Proportions relative to Width (x, w) and Height (y, h).
-      // This ensures widgets expand proportionally across all aspect ratios
-      // (especially square 1:1, 4:3, or widescreen) without crowding in the top half.
-      if (presetName === 'focus') {
+      if (presetName === 'focus' || presetName === 'grid') {
         return {
-          widgetCityHeader: { x: 0.008, w: 0.28, y: 0.012, h: 0.055 },
-          widgetRamadanCountdown: { x: 0.298, w: 0.28, y: 0.012, h: 0.055 },
-          widgetDatesCalendar: { x: 0.588, w: 0.404, y: 0.012, h: 0.055 },
-          widgetDigitalClock: { x: 0.008, w: 0.58, y: 0.078, h: 0.24 },
-          widgetPrayerStatusCards: { x: 0.598, w: 0.394, y: 0.078, h: 0.24 },
-          widgetPrayerRowBar: { x: 0.008, w: 0.984, y: 0.33, h: 0.165 },
-          widgetAyahCard: { x: 0.008, w: 0.46, y: 0.51, h: 0.47 },
-          widgetDhikrCard: { x: 0.478, w: 0.255, y: 0.51, h: 0.47 },
-          widgetWeatherCard: { x: 0.743, w: 0.249, y: 0.51, h: 0.47 }
-        };
-      } else if (presetName === 'grid') {
-        return {
-          widgetCityHeader: { x: 0.008, w: 0.24, y: 0.012, h: 0.055 },
-          widgetRamadanCountdown: { x: 0.258, w: 0.24, y: 0.012, h: 0.055 },
-          widgetDatesCalendar: { x: 0.508, w: 0.484, y: 0.012, h: 0.055 },
-          widgetDigitalClock: { x: 0.008, w: 0.49, y: 0.078, h: 0.23 },
-          widgetPrayerStatusCards: { x: 0.508, w: 0.484, y: 0.078, h: 0.23 },
-          widgetPrayerRowBar: { x: 0.008, w: 0.984, y: 0.32, h: 0.165 },
-          widgetAyahCard: { x: 0.008, w: 0.32, y: 0.50, h: 0.48 },
-          widgetDhikrCard: { x: 0.338, w: 0.32, y: 0.50, h: 0.48 },
-          widgetWeatherCard: { x: 0.668, w: 0.324, y: 0.50, h: 0.48 }
+          widgetCityHeader: { x: 0.008, w: 0.24, y: 0.012, h: 0.07 },
+          widgetRamadanCountdown: { x: 0.258, w: 0.32, y: 0.012, h: 0.07 },
+          widgetDatesCalendar: { x: 0.588, w: 0.404, y: 0.012, h: 0.07 },
+          widgetDigitalClock: { x: 0.008, w: 0.32, y: 0.095, h: 0.23 },
+          widgetAnalogClockCard: { x: 0.338, w: 0.17, y: 0.095, h: 0.23 },
+          widgetPomodoroCard: { x: 0.518, w: 0.23, y: 0.095, h: 0.23 },
+          widgetPrayerStatusCards: { x: 0.758, w: 0.234, y: 0.095, h: 0.23 },
+          widgetAyahCard: { x: 0.008, w: 0.32, y: 0.34, h: 0.46 },
+          widgetDhikrCard: { x: 0.338, w: 0.324, y: 0.34, h: 0.46 },
+          widgetWeatherCard: { x: 0.672, w: 0.32, y: 0.34, h: 0.46 },
+          widgetPrayerRowBar: { x: 0.008, w: 0.984, y: 0.815, h: 0.17 }
         };
       } else if (presetName === 'quran') {
         return {
-          widgetCityHeader: { x: 0.008, w: 0.28, y: 0.012, h: 0.055 },
-          widgetRamadanCountdown: { x: 0.298, w: 0.28, y: 0.012, h: 0.055 },
-          widgetDatesCalendar: { x: 0.588, w: 0.404, y: 0.012, h: 0.055 },
-          widgetAyahCard: { x: 0.008, w: 0.54, y: 0.078, h: 0.35 },
-          widgetDigitalClock: { x: 0.558, w: 0.434, y: 0.078, h: 0.17 },
-          widgetPrayerStatusCards: { x: 0.558, w: 0.434, y: 0.258, h: 0.17 },
-          widgetPrayerRowBar: { x: 0.008, w: 0.984, y: 0.44, h: 0.165 },
-          widgetDhikrCard: { x: 0.008, w: 0.488, y: 0.615, h: 0.365 },
-          widgetWeatherCard: { x: 0.506, w: 0.486, y: 0.615, h: 0.365 }
+          widgetCityHeader: { x: 0.008, w: 0.24, y: 0.012, h: 0.07 },
+          widgetRamadanCountdown: { x: 0.258, w: 0.32, y: 0.012, h: 0.07 },
+          widgetDatesCalendar: { x: 0.588, w: 0.404, y: 0.012, h: 0.07 },
+          widgetDigitalClock: { x: 0.008, w: 0.32, y: 0.095, h: 0.22 },
+          widgetAnalogClockCard: { x: 0.338, w: 0.17, y: 0.095, h: 0.22 },
+          widgetPomodoroCard: { x: 0.518, w: 0.23, y: 0.095, h: 0.22 },
+          widgetPrayerStatusCards: { x: 0.758, w: 0.234, y: 0.095, h: 0.22 },
+          widgetAyahCard: { x: 0.008, w: 0.42, y: 0.33, h: 0.47 },
+          widgetDhikrCard: { x: 0.438, w: 0.28, y: 0.33, h: 0.47 },
+          widgetWeatherCard: { x: 0.728, w: 0.264, y: 0.33, h: 0.47 },
+          widgetPrayerRowBar: { x: 0.008, w: 0.984, y: 0.815, h: 0.17 }
         };
       }
       return null;
@@ -2253,8 +2303,8 @@ const tadabburDatabase = [
     function buildCustomizationControls() {
       const widgetList = $('widgetCustomizationList');
       const dockList = $('dockCustomizationList');
-      if (widgetList) widgetList.innerHTML = WIDGET_CONTROLS.map(renderWidgetControlRow).join('');
-      if (dockList) dockList.innerHTML = DOCK_CONTROLS.map(renderDockControlRow).join('');
+      if (widgetList) setSafeHtml(widgetList, WIDGET_CONTROLS.map(renderWidgetControlRow).join(''));
+      if (dockList) setSafeHtml(dockList, DOCK_CONTROLS.map(renderDockControlRow).join(''));
 
       loadFontScales();
       loadDockSettings();
@@ -2309,14 +2359,14 @@ const tadabburDatabase = [
       dragHandle.className = 'layout-handle layout-drag-handle';
       dragHandle.title = 'اسحب لتحريك البطاقة';
       dragHandle.setAttribute('aria-label', 'تحريك البطاقة');
-      dragHandle.innerHTML = '<i class="fa-solid fa-up-down-left-right"></i>';
+      setSafeHtml(dragHandle, '<i class="fa-solid fa-up-down-left-right"></i>');
 
       const resizeHandle = document.createElement('button');
       resizeHandle.type = 'button';
       resizeHandle.className = 'layout-handle layout-resize-handle';
       resizeHandle.title = 'اسحب من الزاوية لتكبير أو تصغير البطاقة';
       resizeHandle.setAttribute('aria-label', 'تغيير حجم البطاقة');
-      resizeHandle.innerHTML = '<i class="fa-solid fa-maximize"></i>';
+      setSafeHtml(resizeHandle, '<i class="fa-solid fa-maximize"></i>');
 
       dragHandle.addEventListener('pointerdown', (event) => startLayoutPointer(event, widget, 'move'));
       resizeHandle.addEventListener('pointerdown', (event) => startLayoutPointer(event, widget, 'resize'));
@@ -2510,6 +2560,12 @@ const tadabburDatabase = [
       document.querySelectorAll('.popover-card').forEach((el) => {
         el.classList.add('hidden');
       });
+      const shareModal = $('shareCardModal');
+      if (shareModal) shareModal.classList.add('hidden');
+      const ssModal = $('screensaverModal');
+      if (ssModal) ssModal.classList.add('hidden');
+      const stModal = $('smartStoreModal');
+      if (stModal) stModal.classList.add('hidden');
       $('popoverBackdrop').classList.add('hidden');
     }
 
@@ -2580,19 +2636,91 @@ const tadabburDatabase = [
 
     // --- 8. CITY SELECTION & GPS ---
     const METHOD_BY_COUNTRY = {
-      sa: 'ummalqura', qa: 'qatar', ae: 'uae', kw: 'kuwait', eg: 'egypt',
+      sa: 'ummalqura', ye: 'ummalqura', bh: 'ummalqura', om: 'ummalqura',
+      qa: 'qatar', ae: 'uae', kw: 'kuwait',
+      eg: 'egypt', sd: 'egypt', ly: 'egypt',
       pk: 'karachi', in: 'karachi', bd: 'karachi', af: 'karachi',
-      us: 'isna', ca: 'isna', tr: 'turkey', sg: 'singapore', my: 'singapore', id: 'singapore', bn: 'singapore'
+      us: 'isna', ca: 'isna', tr: 'turkey',
+      sg: 'singapore', my: 'singapore', id: 'singapore', bn: 'singapore',
+      ir: 'tehran',
+      jo: 'mwl', ps: 'mwl', sy: 'mwl', lb: 'mwl', iq: 'mwl',
+      dz: 'mwl', ma: 'mwl', tn: 'mwl', mr: 'mwl',
+      gb: 'mwl', fr: 'mwl', de: 'mwl', es: 'mwl', it: 'mwl', nl: 'mwl', se: 'mwl'
     };
+
+    const COUNTRY_DEFAULT_TZ = {
+      sa: 'Asia/Riyadh', qa: 'Asia/Qatar', ae: 'Asia/Dubai', kw: 'Asia/Kuwait',
+      bh: 'Asia/Bahrain', om: 'Asia/Muscat', ye: 'Asia/Aden', eg: 'Africa/Cairo',
+      jo: 'Asia/Amman', ps: 'Asia/Jerusalem', sy: 'Asia/Damascus', lb: 'Asia/Beirut',
+      iq: 'Asia/Baghdad', sd: 'Africa/Khartoum', ly: 'Africa/Tripoli', tn: 'Africa/Tunis',
+      dz: 'Africa/Algiers', ma: 'Africa/Casablanca', mr: 'Africa/Nouakchott',
+      tr: 'Europe/Istanbul', ir: 'Asia/Tehran', pk: 'Asia/Karachi', in: 'Asia/Kolkata',
+      bd: 'Asia/Dhaka', af: 'Asia/Kabul', my: 'Asia/Kuala_Lumpur', sg: 'Asia/Singapore',
+      bn: 'Asia/Brunei', gb: 'Europe/London', fr: 'Europe/Paris', de: 'Europe/Berlin',
+      it: 'Europe/Rome', es: 'Europe/Madrid', nl: 'Europe/Amsterdam', se: 'Europe/Stockholm',
+      no: 'Europe/Oslo', ch: 'Europe/Zurich', at: 'Europe/Vienna', be: 'Europe/Brussels',
+      jp: 'Asia/Tokyo', kr: 'Asia/Seoul', cn: 'Asia/Shanghai'
+    };
+
+    // توسيع قاعدة المدن المرجعية المدمجة (إحداثيات WGS84 رسمية دقيقة)
+    Object.assign(citiesDatabase, {
+      rass: { name: 'الرس', region: 'منطقة القصيم • توقيت أم القرى', lat: 25.8694, lon: 43.4973, tz: SAUDI_TZ, method: 'ummalqura' },
+      bukayriyah: { name: 'البكيرية', region: 'منطقة القصيم • توقيت أم القرى', lat: 26.1442, lon: 43.6593, tz: SAUDI_TZ, method: 'ummalqura' },
+      badaya: { name: 'البدائع', region: 'منطقة القصيم • توقيت أم القرى', lat: 25.9936, lon: 43.7221, tz: SAUDI_TZ, method: 'ummalqura' },
+      mithnab: { name: 'المذنب', region: 'منطقة القصيم • توقيت أم القرى', lat: 25.8601, lon: 44.2223, tz: SAUDI_TZ, method: 'ummalqura' },
+      zulfi: { name: 'الزلفي', region: 'منطقة الرياض • توقيت أم القرى', lat: 26.2995, lon: 44.8154, tz: SAUDI_TZ, method: 'ummalqura' },
+      majmaah: { name: 'المجمعة', region: 'منطقة الرياض • توقيت أم القرى', lat: 25.9038, lon: 45.3437, tz: SAUDI_TZ, method: 'ummalqura' },
+      kharj: { name: 'الخرج', region: 'منطقة الرياض • توقيت أم القرى', lat: 24.1556, lon: 47.3120, tz: SAUDI_TZ, method: 'ummalqura' },
+      dawadmi: { name: 'الدوادمي', region: 'منطقة الرياض • توقيت أم القرى', lat: 24.5077, lon: 44.3924, tz: SAUDI_TZ, method: 'ummalqura' },
+      hafar: { name: 'حفر الباطن', region: 'المنطقة الشرقية • توقيت أم القرى', lat: 28.4328, lon: 45.9708, tz: SAUDI_TZ, method: 'ummalqura' },
+      jubail: { name: 'الجبيل', region: 'المنطقة الشرقية • توقيت أم القرى', lat: 27.0174, lon: 49.6225, tz: SAUDI_TZ, method: 'ummalqura' },
+      khamis: { name: 'خميس مشيط', region: 'منطقة عسير • توقيت أم القرى', lat: 18.3060, lon: 42.7289, tz: SAUDI_TZ, method: 'ummalqura' },
+      bisha: { name: 'بيشة', region: 'منطقة عسير • توقيت أم القرى', lat: 20.0005, lon: 42.6052, tz: SAUDI_TZ, method: 'ummalqura' },
+      baha: { name: 'الباحة', region: 'منطقة الباحة • توقيت أم القرى', lat: 20.0129, lon: 41.4677, tz: SAUDI_TZ, method: 'ummalqura' },
+      arar: { name: 'عرعر', region: 'الحدود الشمالية • توقيت أم القرى', lat: 30.9753, lon: 41.0381, tz: SAUDI_TZ, method: 'ummalqura' },
+      qurayyat: { name: 'القريات', region: 'منطقة الجوف • توقيت أم القرى', lat: 31.3318, lon: 37.3428, tz: SAUDI_TZ, method: 'ummalqura' },
+      ula: { name: 'العلا', region: 'منطقة المدينة المنورة • توقيت أم القرى', lat: 26.6085, lon: 37.9232, tz: SAUDI_TZ, method: 'ummalqura' },
+      alexandria: { name: 'الإسكندرية', region: 'مصر • الهيئة المصرية العامة', lat: 31.2001, lon: 29.9187, tz: 'Africa/Cairo', method: 'egypt' },
+      sanaa: { name: 'صنعاء', region: 'اليمن • توقيت أم القرى', lat: 15.3694, lon: 44.1910, tz: 'Asia/Aden', method: 'ummalqura' },
+      aden: { name: 'عدن', region: 'اليمن • توقيت أم القرى', lat: 12.7855, lon: 45.0187, tz: 'Asia/Aden', method: 'ummalqura' },
+      damascus: { name: 'دمشق', region: 'سوريا • رابطة العالم الإسلامي', lat: 33.5138, lon: 36.2765, tz: 'Asia/Damascus', method: 'mwl' },
+      beirut: { name: 'بيروت', region: 'لبنان • رابطة العالم الإسلامي', lat: 33.8938, lon: 35.5018, tz: 'Asia/Beirut', method: 'mwl' },
+      khartoum: { name: 'الخرطوم', region: 'السودان • الهيئة المصرية', lat: 15.5007, lon: 32.5599, tz: 'Africa/Khartoum', method: 'egypt' },
+      tripoli: { name: 'طرابلس', region: 'ليبيا • الهيئة المصرية', lat: 32.8872, lon: 13.1913, tz: 'Africa/Tripoli', method: 'egypt' },
+      tunis: { name: 'تونس العاصمة', region: 'تونس • رابطة العالم الإسلامي', lat: 36.8065, lon: 10.1815, tz: 'Africa/Tunis', method: 'mwl' },
+      algiers: { name: 'الجزائر العاصمة', region: 'الجزائر • رابطة العالم الإسلامي', lat: 36.7538, lon: 3.0588, tz: 'Africa/Algiers', method: 'mwl' },
+      casablanca: { name: 'الدار البيضاء', region: 'المغرب • رابطة العالم الإسلامي', lat: 33.5731, lon: -7.5898, tz: 'Africa/Casablanca', method: 'mwl' },
+      rabat: { name: 'الرباط', region: 'المغرب • رابطة العالم الإسلامي', lat: 34.0209, lon: -6.8416, tz: 'Africa/Casablanca', method: 'mwl' },
+      istanbul: { name: 'إسطنبول', region: 'تركيا • رئاسة الشؤون الدينية', lat: 41.0082, lon: 28.9784, tz: 'Europe/Istanbul', method: 'turkey' },
+      ankara: { name: 'أنقرة', region: 'تركيا • رئاسة الشؤون الدينية', lat: 39.9334, lon: 32.8597, tz: 'Europe/Istanbul', method: 'turkey' },
+      kualalumpur: { name: 'كوالالمبور', region: 'ماليزيا • معيار ماليزيا وسنغافورة', lat: 3.1390, lon: 101.6869, tz: 'Asia/Kuala_Lumpur', method: 'singapore' },
+      jakarta: { name: 'جاكرتا', region: 'إندونيسيا • معيار جنوب شرق آسيا', lat: -6.2088, lon: 106.8456, tz: 'Asia/Jakarta', method: 'singapore' },
+      london: { name: 'لندن (London)', region: 'المملكة المتحدة • رابطة العالم الإسلامي', lat: 51.5074, lon: -0.1278, tz: 'Europe/London', method: 'mwl' },
+      paris: { name: 'باريس (Paris)', region: 'فرنسا • رابطة العالم الإسلامي', lat: 48.8566, lon: 2.3522, tz: 'Europe/Paris', method: 'mwl' },
+      berlin: { name: 'برلين (Berlin)', region: 'ألمانيا • رابطة العالم الإسلامي', lat: 52.5200, lon: 13.4050, tz: 'Europe/Berlin', method: 'mwl' },
+      newyork: { name: 'نيويورك (New York)', region: 'الولايات المتحدة • ISNA', lat: 40.7128, lon: -74.0060, tz: 'America/New_York', method: 'isna' },
+      toronto: { name: 'تورنتو (Toronto)', region: 'كندا • ISNA', lat: 43.6532, lon: -79.3832, tz: 'America/Toronto', method: 'isna' }
+    });
+
+    function normalizeArabicQuery(str) {
+      return String(str || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[ً-ٰٟ]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي');
+    }
 
     function setupCityPicker(filterText = '') {
       const container = $('cityButtonsGrid');
-      container.innerHTML = '';
+      container.replaceChildren();
 
+      const normQ = normalizeArabicQuery(filterText);
       const keys = Object.keys(citiesDatabase).filter((key) => {
-        if (!filterText) return true;
+        if (!normQ) return true;
         const c = citiesDatabase[key];
-        return c.name.includes(filterText) || c.region.includes(filterText);
+        return normalizeArabicQuery(c.name).includes(normQ) || normalizeArabicQuery(c.region).includes(normQ) || key.includes(normQ);
       });
 
       keys.forEach((key) => {
@@ -2604,23 +2732,23 @@ const tadabburDatabase = [
             ? 'bg-accent-subtle border-accent text-accent font-bold'
             : 'bg-white/5 border-white/10 opacity-90 hover:border-accent/40'
         }`;
-        btn.innerHTML = `
+        setSafeHtml(btn, `
           <div class="flex items-center justify-between">
             <span class="text-xs font-black">${escapeHtml(c.name)}</span>
             <i class="fa-solid ${isActive ? 'fa-circle-check text-accent' : 'fa-circle opacity-20'} text-[10px]"></i>
           </div>
           <span class="text-[10px] opacity-60 block mt-0.5 truncate">${escapeHtml(c.region)}</span>
-        `;
+        `);
         btn.onclick = () => selectCity(key);
         container.appendChild(btn);
       });
 
       if (keys.length === 0) {
-        container.innerHTML = `
+        setSafeHtml(container, `
           <div class="col-span-2 text-center py-4 opacity-70">
             <span>لم يتم العثور على مدينة مطابقة في القائمة.</span>
           </div>
-        `;
+        `);
       }
     }
 
@@ -2630,12 +2758,79 @@ const tadabburDatabase = [
 
     function clearCitySearchResults() {
       const results = $('citySearchResults');
-      if (results) results.innerHTML = '';
+      if (results) results.replaceChildren();
     }
 
     function setCitySearchHint(text) {
       const hint = $('citySearchHint');
       if (hint) hint.textContent = text;
+    }
+
+    async function resolveTimezoneForCoords(lat, lon, countryCode) {
+      const cc = String(countryCode || '').toLowerCase();
+      if (COUNTRY_DEFAULT_TZ[cc] && isValidTimeZone(COUNTRY_DEFAULT_TZ[cc])) {
+        return COUNTRY_DEFAULT_TZ[cc];
+      }
+      try {
+        const res = await fetchWithTimeout(
+          `https://api.open-meteo.com/v1/forecast?latitude=${Number(lat).toFixed(4)}&longitude=${Number(lon).toFixed(4)}&current=temperature_2m&timezone=auto`,
+          {},
+          3500
+        );
+        if (res.ok) {
+          const d = await res.json();
+          if (d && isValidTimeZone(d.timezone)) return d.timezone;
+        }
+      } catch (e) {}
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || SAUDI_TZ;
+    }
+
+    async function fetchFromNominatim(query, lang) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=10&accept-language=${lang},ar,en`;
+        const res = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 5000);
+        if (!res.ok) return [];
+        const items = await res.json();
+        if (!Array.isArray(items)) return [];
+        const mapped = [];
+        for (const item of items) {
+          const lat = Number(item.lat);
+          const lon = Number(item.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+          const addr = item.address || {};
+          const cc = String(addr.country_code || '').toUpperCase();
+          const name = addr.city || addr.town || addr.village || addr.municipality || addr.county || addr.state || item.name || String(item.display_name || '').split(',')[0].trim();
+          const admin1 = addr.state || addr.region || addr.province || '';
+          const country = addr.country || '';
+          const tz = await resolveTimezoneForCoords(lat, lon, cc);
+          mapped.push({
+            name,
+            admin1,
+            country,
+            country_code: cc,
+            latitude: lat,
+            longitude: lon,
+            timezone: tz,
+            feature_code: 'PPL',
+            population: Number(item.importance ? Math.round(item.importance * 100000) : 0)
+          });
+        }
+        return mapped;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function fetchFromOpenMeteoGeo(query, lang) {
+      try {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=12&language=${lang}&format=json`;
+        const res = await fetchWithTimeout(url, {}, 4500);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data.results) ? data.results : [];
+      } catch (e) {
+        return [];
+      }
     }
 
     async function searchCityOnline() {
@@ -2648,35 +2843,90 @@ const tadabburDatabase = [
         return;
       }
 
+      // تحديث التصفية الفورية في القائمة المدمجة أولاً
+      setupCityPicker(query);
+
       const btn = $('citySearchBtn');
-      const original = btn ? btn.innerHTML : '';
+      const originalNodes = btn ? Array.from(btn.childNodes).map((n) => n.cloneNode(true)) : [];
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جارٍ...</span>';
+        setSafeHtml(btn, '<i class="fa-solid fa-spinner fa-spin"></i><span>جارٍ...</span>');
       }
       clearCitySearchResults();
-      setCitySearchHint('جارٍ البحث في قاعدة مدن العالم...');
+      setCitySearchHint('جارٍ البحث في المرجع الجغرافي العالمي (OpenStreetMap & GeoNames)...');
 
       try {
-        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=15&language=${I18N.apiLang()}&format=json`;
-        const response = await fetch(url);
-        if (!response.ok) throw new Error('search-failed');
-        const data = await response.json();
-        const list = cleanGeocodeResults(Array.isArray(data.results) ? data.results : []);
+        const lang = (window.I18N && I18N.apiLang) ? I18N.apiLang() : 'ar';
+        const altQuery = query.replace(/ة/g, 'ه');
+        const [omResults, nomResults, omAlt] = await Promise.all([
+          fetchFromOpenMeteoGeo(query, lang),
+          fetchFromNominatim(query, lang),
+          altQuery !== query ? fetchFromOpenMeteoGeo(altQuery, lang) : Promise.resolve([])
+        ]);
+
+        const combined = [...nomResults, ...omResults, ...omAlt];
+        const list = cleanGeocodeResults(combined);
         if (!list.length) {
-          setCitySearchHint(`لم يتم العثور على مدينة باسم «${query}». جرّب كتابة الاسم بطريقة أخرى.`);
+          setCitySearchHint(`لم يُعثر على نتائج إضافية عبر الإنترنت لـ «${query}» — يمكنك الاختيار من المدن المدمجة أدناه.`);
           return;
         }
-        setCitySearchHint(`اختر المدينة المطابقة (${list.length} نتيجة):`);
+        setCitySearchHint(`نتائج المرجع الجغرافي العالمي (${list.length} مدينة مطابقة):`);
         renderCitySearchResults(list);
       } catch (e) {
-        setCitySearchHint('تعذر البحث الآن. تحقق من اتصال الإنترنت، أو اختر مدينة من القائمة أدناه.');
+        setCitySearchHint('تعذر الاتصال بالشبكة الآن — اختر من قائمة المدن المدمجة أدناه.');
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.innerHTML = original;
+          btn.replaceChildren(...originalNodes);
         }
       }
+    }
+
+    async function detectUserLocationGps() {
+      if (!('geolocation' in navigator)) {
+        setCitySearchHint('تحديد الموقع (GPS) غير مدعوم في هذا الجهاز.');
+        return;
+      }
+      setCitySearchHint('جارٍ تحديد موقعك الجغرافي الدقيق عبر GPS...');
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(4));
+          const lon = Number(pos.coords.longitude.toFixed(4));
+          let cityName = 'موقعي الحالي';
+          let regionName = `${lat}°, ${lon}°`;
+          let countryCode = 'SA';
+          try {
+            const lang = (window.I18N && I18N.apiLang) ? I18N.apiLang() : 'ar';
+            const res = await fetchWithTimeout(
+              `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=${lang},ar,en`,
+              {},
+              4500
+            );
+            if (res.ok) {
+              const data = await res.json();
+              const addr = (data && data.address) || {};
+              cityName = addr.city || addr.town || addr.village || addr.municipality || addr.county || addr.state || 'موقعي الحالي';
+              countryCode = String(addr.country_code || 'SA').toUpperCase();
+              regionName = [addr.state || addr.region, addr.country].filter(Boolean).join(' • ') || regionName;
+            }
+          } catch (e) {}
+          const tz = await resolveTimezoneForCoords(lat, lon, countryCode);
+          applyGeocodedCity({
+            name: cityName,
+            admin1: regionName,
+            country: '',
+            country_code: countryCode,
+            latitude: lat,
+            longitude: lon,
+            timezone: tz
+          });
+          setCitySearchHint(`تم تحديد موقعك بنجاح: ${cityName} (${lat}°, ${lon}°).`);
+        },
+        () => {
+          setCitySearchHint('تعذر الحصول على إشارة GPS — تأكد من تفعيل الموقع أو ابحث باسم المدينة.');
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+      );
     }
 
     // تنقية نتائج البحث: مدن وبلدات فقط، إحداثيات ومنطقة زمنية صالحة، دون تكرار
@@ -2715,7 +2965,7 @@ const tadabburDatabase = [
     function renderCitySearchResults(results) {
       const container = $('citySearchResults');
       if (!container) return;
-      container.innerHTML = '';
+      container.replaceChildren();
 
       results.forEach((place) => {
         const tz = isValidTimeZone(place.timezone) ? place.timezone : '';
@@ -2725,7 +2975,7 @@ const tadabburDatabase = [
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'city-result-btn w-full text-right p-2 rounded-xl flex items-center justify-between gap-2';
-        btn.innerHTML = `
+        setSafeHtml(btn, `
           <span class="min-w-0">
             <span class="block font-black text-[11px] truncate">${escapeHtml(place.name || 'مدينة')}</span>
             <span class="block text-[9px] opacity-70 truncate">${escapeHtml(region || 'بدون تفاصيل')}</span>
@@ -2733,7 +2983,7 @@ const tadabburDatabase = [
             <span class="block text-[9px] opacity-60 truncate">${escapeHtml(PRAYER_METHOD_LABELS[methodKey] || PRAYER_METHOD_LABELS.mwl)}</span>
           </span>
           <i class="fa-solid fa-location-arrow text-accent text-[10px] flex-shrink-0"></i>
-        `;
+        `);
         btn.addEventListener('click', () => applyGeocodedCity(place));
         container.appendChild(btn);
       });
@@ -2822,28 +3072,875 @@ const tadabburDatabase = [
       syncFooterHeight();
     }
 
-    // تحريك طفيف عشوائي (±3px) للمحتوى لحماية شاشات OLED والتلفزيونات
-    const BURN_IN_MAX_SHIFT_PX = 3;
+    // --- جسر التواصل مع نظام أندرويد الأصلي (Android Native Bridge via BridgeChromeClient) ---
+    // لا يعمل جسر أندرويد إلا داخل WebView الخاص بتطبيق الـ APK حصراً (وليس عند فتح الملف في المتصفح العادي)
+    const IS_ANDROID_APK = location.search.includes('apk=1') && location.href.includes('android_asset') && /Android/i.test(navigator.userAgent || '');
+    let androidBridgeAvailable = IS_ANDROID_APK;
+
+    function callAndroidBridge(command, payload = '') {
+      if (!androidBridgeAvailable) return false;
+      try {
+        const res = window.prompt(`__ANDROID_BRIDGE__:${command}`, String(payload || ''));
+        if (res !== 'ok') {
+          androidBridgeAvailable = false;
+          return false;
+        }
+        return true;
+      } catch (e) {
+        androidBridgeAvailable = false;
+        return false;
+      }
+    }
+
+    // تحريك البكسلات (Pixel Shifting): لا يعمل إلا إذا كانت اللوحة تعمل كشاشة توقف فعلياً
+    const BURN_IN_ORBIT = [
+      [5, 3], [-5, 4], [7, -3], [-7, -4],
+      [4, -5], [-4, 5], [6, 2], [-6, -2]
+    ];
+    let burnInStepIdx = 0;
+    let screensaverActive = location.search.includes('mode=screensaver');
+    let screensaverIdleTimer = 0;
+    let wakeLockSentinel = null;
 
     function applyBurnInShift() {
       if (document.hidden) return;
       const main = $('dashboardMain');
       const toggle = $('burnInToggle');
-      if (!toggle || !toggle.checked) {
+      const hint = $('burnInStatusHint');
+
+      // شرط أساسي بطلب المستخدم: لا يعمل تحريك البكسلات إلا عند تفعيل شاشة التوقف
+      if (!screensaverActive) {
         if (main && main.style.transform) main.style.transform = '';
+        if (hint) {
+          hint.textContent = (toggle && toggle.checked)
+            ? 'جاهز — يعمل تحريك البكسلات تلقائياً فور تشغيلها كشاشة توقف.'
+            : 'متوقف حالياً.';
+        }
         return;
       }
-      const offset = () => Math.round((Math.random() * 2 - 1) * BURN_IN_MAX_SHIFT_PX);
-      main.style.transform = `translate(${offset()}px, ${offset()}px)`;
+
+      if (!toggle || !toggle.checked) {
+        if (main && main.style.transform) main.style.transform = '';
+        if (hint) hint.textContent = 'متوقف حالياً — يُنصح بتفعيله لحماية شاشات OLED.';
+        return;
+      }
+      const [dx, dy] = BURN_IN_ORBIT[burnInStepIdx % BURN_IN_ORBIT.length];
+      burnInStepIdx += 1;
+      if (main) main.style.transform = `translate(${dx}px, ${dy}px)`;
+      if (hint) hint.textContent = `تحريك البكسلات نشط في شاشة التوقف (${dx > 0 ? '+' : ''}${dx}px, ${dy > 0 ? '+' : ''}${dy}px)`;
     }
 
     function setupBurnInToggle() {
       const toggle = $('burnInToggle');
-      toggle.checked = store.get('tv_burn_in', '0') === '1';
+      if (!toggle) return;
+      const enabled = store.get('tv_burn_in', '1') === '1';
+      toggle.checked = enabled;
+      if (store.get('tv_burn_in') === null) store.set('tv_burn_in', '1');
       toggle.addEventListener('change', () => {
         store.set('tv_burn_in', toggle.checked ? '1' : '0');
         applyBurnInShift();
       });
+
+      const vibToggle = $('vibrateToggle');
+      if (vibToggle) {
+        vibToggle.checked = store.get('tv_vibrate_enabled', '1') === '1';
+        vibToggle.addEventListener('change', () => {
+          store.set('tv_vibrate_enabled', vibToggle.checked ? '1' : '0');
+          if (vibToggle.checked) triggerHaptic(45);
+        });
+      }
+    }
+
+    async function requestScreenWakeLock() {
+      try {
+        if ('wakeLock' in navigator && navigator.wakeLock.request) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+    }
+
+    function resetScreensaverIdleTimer() {
+      document.body.classList.remove('screensaver-idle');
+      if (screensaverIdleTimer) clearTimeout(screensaverIdleTimer);
+      if (!screensaverActive) return;
+      screensaverIdleTimer = setTimeout(() => {
+        if (screensaverActive) document.body.classList.add('screensaver-idle');
+      }, 5000);
+    }
+
+    let autoScreensaverTimer = 0;
+
+    function resetAutoScreensaverIdleTimer() {
+      if (autoScreensaverTimer) clearTimeout(autoScreensaverTimer);
+      if (screensaverActive) return;
+      const mins = parseInt(store.get('tv_screensaver_auto_mins', '0'), 10) || 0;
+      if (mins <= 0) return;
+      autoScreensaverTimer = setTimeout(() => {
+        if (!screensaverActive && !document.hidden) {
+          startScreensaverNow({ fromIdle: true });
+        }
+      }, mins * 60 * 1000);
+    }
+
+    function startScreensaverNow(opts = {}) {
+      triggerHaptic(30);
+      closeAllPopovers();
+      screensaverActive = true;
+      document.body.classList.add('screensaver-active');
+      requestScreenWakeLock();
+      if (!opts.fromIdle && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      resetScreensaverIdleTimer();
+      applyBurnInShift();
+      showNoticeToast('تم تفعيل وضع شاشة التوقف وبدء تحريك البكسلات تلقائياً.', 'fa-tv', 4500);
+    }
+
+    function stopScreensaverNow() {
+      screensaverActive = false;
+      document.body.classList.remove('screensaver-active', 'screensaver-idle');
+      if (screensaverIdleTimer) clearTimeout(screensaverIdleTimer);
+      applyBurnInShift();
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      resetAutoScreensaverIdleTimer();
+      showNoticeToast('تم إيقاف شاشة التوقف وإعادة البطاقات لموضعها الثابت.', 'fa-tv', 3500);
+    }
+
+    function openSystemScreensaverSettings() {
+      triggerHaptic(30);
+      closeAllPopovers();
+      if (callAndroidBridge('OPEN_DREAM_SETTINGS')) {
+        return;
+      }
+      // في متصفح Edge و Chrome على نظام Windows: فتح إعدادات شاشة التوقف / شاشة القفل للنظام
+      try {
+        window.open('ms-settings:lockscreen', '_blank');
+      } catch (e) {}
+      showNoticeToast('تم طلب فتح إعدادات شاشة التوقف في النظام — أو يمكنك تشغيلها مباشرة داخل المتصفح.', 'fa-tv', 5000);
+    }
+
+    // عند الضغط على زر «شاشة توقف»: فتح إعدادات شاشة التوقف لضبطها (أو إيقافها إذا كانت نشطة)
+    function toggleScreensaverMode() {
+      triggerHaptic(30);
+      if (callAndroidBridge('OPEN_DREAM_SETTINGS')) {
+        return;
+      }
+      if (screensaverActive) {
+        stopScreensaverNow();
+        return;
+      }
+      const modal = $('screensaverModal');
+      if (modal) {
+        dismissPrayerNotice();
+        closeAllPopovers();
+        const sel = $('screensaverAutoMinutes');
+        if (sel) sel.value = store.get('tv_screensaver_auto_mins', '0');
+        const burnToggle = $('screensaverBurnInModalToggle');
+        const mainBurnToggle = $('burnInToggle');
+        if (burnToggle) burnToggle.checked = mainBurnToggle ? mainBurnToggle.checked : (store.get('tv_burn_in', '1') === '1');
+        modal.classList.remove('hidden');
+        $('popoverBackdrop').classList.remove('hidden');
+        return;
+      }
+      startScreensaverNow();
+    }
+
+    function setupScreensaver() {
+      requestScreenWakeLock();
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) requestScreenWakeLock();
+      });
+
+      const autoSel = $('screensaverAutoMinutes');
+      if (autoSel) {
+        autoSel.value = store.get('tv_screensaver_auto_mins', '0');
+        autoSel.addEventListener('change', () => {
+          store.set('tv_screensaver_auto_mins', autoSel.value);
+          resetAutoScreensaverIdleTimer();
+          const mins = parseInt(autoSel.value, 10) || 0;
+          if (mins > 0) {
+            showNoticeToast(`سيتم تشغيل شاشة التوقف وتحريك البكسلات تلقائياً بعد ${mins} دقيقة من الخمول.`, 'fa-tv', 4000);
+          }
+        });
+      }
+
+      const burnModalToggle = $('screensaverBurnInModalToggle');
+      if (burnModalToggle) {
+        burnModalToggle.addEventListener('change', () => {
+          store.set('tv_burn_in', burnModalToggle.checked ? '1' : '0');
+          const mainToggle = $('burnInToggle');
+          if (mainToggle) mainToggle.checked = burnModalToggle.checked;
+          applyBurnInShift();
+        });
+      }
+
+      ['pointerdown', 'pointermove', 'keydown', 'touchstart'].forEach((evt) => {
+        window.addEventListener(evt, () => {
+          if (screensaverActive) resetScreensaverIdleTimer();
+          else resetAutoScreensaverIdleTimer();
+        }, { passive: true });
+      });
+
+      if (location.search.includes('mode=screensaver')) {
+        screensaverActive = true;
+        document.body.classList.add('screensaver-active');
+        resetScreensaverIdleTimer();
+        applyBurnInShift();
+      } else {
+        resetAutoScreensaverIdleTimer();
+      }
+    }
+
+    // --- 10c. محرك رسم ومشاركة البطاقات وجدول المواقيت الكامل كصور عالية الدقة ---
+    let currentShareCardType = 'ayah';
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || '').trim().split(/\s+/);
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function buildScheduleRowsForShare(city) {
+      const now = new Date();
+      const { year: curYear, month: curMonth, day: curDay } = zonedDate(city.tz, now.getTime());
+      const todayStr = `${curYear}-${pad2(curMonth)}-${pad2(curDay)}`;
+      const daysList = [];
+
+      if (prayerScheduleMode === 'past15_next15') {
+        for (let i = -15; i <= 15; i++) {
+          const d = new Date(Date.UTC(curYear, curMonth - 1, curDay + i));
+          daysList.push({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() });
+        }
+      } else if (prayerScheduleMode === 'month') {
+        const y = prayerScheduleYear;
+        const m = prayerScheduleMonth;
+        const totalDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        for (let day = 1; day <= totalDays; day++) {
+          daysList.push({ year: y, month: m, day });
+        }
+      } else {
+        for (let i = 0; i < 30; i++) {
+          const d = new Date(Date.UTC(curYear, curMonth - 1, curDay + i));
+          daysList.push({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() });
+        }
+      }
+
+      const hijriLocale = (window.I18N && window.I18N.hijriLocale) ? window.I18N.hijriLocale() : 'ar-SA';
+      let hijriFmt = null;
+      try {
+        hijriFmt = new Intl.DateTimeFormat(`${hijriLocale}-u-ca-islamic-umalqura`, {
+          day: 'numeric', month: 'short', year: 'numeric'
+        });
+      } catch (e) {}
+
+      return daysList.map(({ year, month, day }) => {
+        const dateUtc = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+        const dayOfWeek = ARABIC_DAYS[dateUtc.getUTCDay()];
+        const dateStr = `${year}-${pad2(month)}-${pad2(day)}`;
+        let hijriStr = '--';
+        try { if (hijriFmt) hijriStr = hijriFmt.format(dateUtc); } catch (e) {}
+        const times = computePrayerTimes(year, month, day, city);
+        return {
+          isToday: dateStr === todayStr,
+          dayOfWeek,
+          greg: `${year}/${pad2(month)}/${pad2(day)}`,
+          hijri: hijriStr,
+          fajr: formatClockTime(times.fajr, city.tz),
+          sunrise: formatClockTime(times.sunrise, city.tz),
+          dhuhr: formatClockTime(times.dhuhr, city.tz),
+          asr: formatClockTime(times.asr, city.tz),
+          maghrib: formatClockTime(times.maghrib, city.tz),
+          isha: formatClockTime(times.isha, city.tz)
+        };
+      });
+    }
+
+    function renderShareCardCanvas(cardType) {
+      const canvas = $('shareCardCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const isSchedule = cardType === 'schedule';
+      const W = isSchedule ? 1320 : 1080;
+      const H = isSchedule ? 1960 : 1080;
+      canvas.width = W;
+      canvas.height = H;
+
+      const cs = getComputedStyle(document.body);
+      const accent = (cs.getPropertyValue('--accent-color') || '#f59e0b').trim();
+      const textMain = (cs.getPropertyValue('--text-main') || '#f8fafc').trim();
+      const isLight = document.body.classList.contains('theme-light') || document.body.classList.contains('theme-beige');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      if (document.body.classList.contains('theme-beige')) {
+        bgGrad.addColorStop(0, '#f5ebd6');
+        bgGrad.addColorStop(1, '#ead8b8');
+      } else if (document.body.classList.contains('theme-light')) {
+        bgGrad.addColorStop(0, '#f8fafc');
+        bgGrad.addColorStop(1, '#e2e8f0');
+      } else if (document.body.classList.contains('theme-emerald')) {
+        bgGrad.addColorStop(0, '#022c22');
+        bgGrad.addColorStop(1, '#064e3b');
+      } else if (document.body.classList.contains('theme-sapphire')) {
+        bgGrad.addColorStop(0, '#09152b');
+        bgGrad.addColorStop(1, '#172554');
+      } else if (document.body.classList.contains('theme-amethyst')) {
+        bgGrad.addColorStop(0, '#1e0b36');
+        bgGrad.addColorStop(1, '#3b0764');
+      } else {
+        bgGrad.addColorStop(0, '#090d16');
+        bgGrad.addColorStop(1, '#111827');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 4;
+      drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 36);
+      ctx.stroke();
+
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+
+      const city = citiesDatabase[activeCityKey] || citiesDatabase[DEFAULT_CITY];
+      const cityName = (city && city.name) || 'مكة المكرمة';
+      const hijriDate = ($('hijriDateFull') && $('hijriDateFull').textContent) || '';
+      const gregDate = ($('gregorianDateFull') && $('gregorianDateFull').textContent) || '';
+      const dayName = ($('dayOfWeekName') && $('dayOfWeekName').textContent) || '';
+
+      if (isSchedule) {
+        const rows = buildScheduleRowsForShare(city);
+        const modeTitle = prayerScheduleMode === 'month'
+          ? `جدول شهر ${ARABIC_MONTHS[prayerScheduleMonth - 1]} ${prayerScheduleYear}`
+          : (prayerScheduleMode === 'past15_next15' ? 'جدول 15 يوماً ماضية و15 قادمة' : 'جدول مواقيت الصلاة لـ 30 يوماً');
+
+        ctx.fillStyle = accent;
+        ctx.font = '900 38px Cairo, Tajawal, sans-serif';
+        ctx.fillText(`🕋 ${modeTitle} — ${cityName}`, W / 2, 92);
+
+        ctx.fillStyle = textMain;
+        ctx.font = '700 22px Tajawal, Cairo, sans-serif';
+        ctx.fillText(`${city.region || ''} • ${hijriDate} (${gregDate})`, W / 2, 132);
+
+        const tableX = 52;
+        const tableY = 160;
+        const tableW = W - 104;
+        const headerH = 54;
+        const rowH = Math.floor((H - tableY - headerH - 70) / Math.max(rows.length, 30));
+
+        // أعمدة الجدول من اليمين إلى اليسار: اليوم | الميلادي | الهجري | الفجر | الشروق | الظهر | العصر | المغرب | العشاء
+        const cols = [
+          { label: 'اليوم', w: 0.10, key: 'dayOfWeek' },
+          { label: 'الميلادي', w: 0.11, key: 'greg' },
+          { label: 'الهجري', w: 0.15, key: 'hijri' },
+          { label: 'الفجر', w: 0.106, key: 'fajr' },
+          { label: 'الشروق', w: 0.106, key: 'sunrise' },
+          { label: 'الظهر', w: 0.106, key: 'dhuhr' },
+          { label: 'العصر', w: 0.106, key: 'asr' },
+          { label: 'المغرب', w: 0.108, key: 'maghrib' },
+          { label: 'العشاء', w: 0.108, key: 'isha' }
+        ];
+
+        // رسم ترويسة الجدول
+        ctx.fillStyle = accent;
+        drawRoundedRect(ctx, tableX, tableY, tableW, headerH, 14);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 22px Cairo, Tajawal, sans-serif';
+        let curRight = tableX + tableW;
+        cols.forEach((col) => {
+          const cw = tableW * col.w;
+          const cx = curRight - cw / 2;
+          ctx.fillText(col.label, cx, tableY + 35);
+          curRight -= cw;
+        });
+
+        // رسم صفوف الأيام
+        rows.forEach((r, idx) => {
+          const ry = tableY + headerH + idx * rowH;
+          if (r.isToday) {
+            ctx.fillStyle = isLight ? 'rgba(217, 119, 6, 0.22)' : 'rgba(245, 158, 11, 0.24)';
+            ctx.fillRect(tableX, ry, tableW, rowH);
+          } else if (idx % 2 === 1) {
+            ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.04)' : 'rgba(255, 255, 255, 0.04)';
+            ctx.fillRect(tableX, ry, tableW, rowH);
+          }
+
+          ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(tableX, ry + rowH);
+          ctx.lineTo(tableX + tableW, ry + rowH);
+          ctx.stroke();
+
+          let rRight = tableX + tableW;
+          cols.forEach((col) => {
+            const cw = tableW * col.w;
+            const cx = rRight - cw / 2;
+            ctx.fillStyle = r.isToday ? accent : textMain;
+            ctx.font = r.isToday ? '900 20px Cairo, monospace' : '700 19px Cairo, monospace';
+            ctx.fillText(String(r[col.key] || ''), cx, ry + Math.round(rowH * 0.68));
+            rRight -= cw;
+          });
+        });
+
+        ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 255, 255, 0.65)';
+        ctx.font = '700 20px Tajawal, Cairo, sans-serif';
+        ctx.fillText(`اللوحة الذكية • مواقيت الصلاة الفلكية لمدينة ${cityName}`, W / 2, H - 42);
+        return;
+      }
+
+      // ترويسة البطاقات المربعة (1080x1080)
+      ctx.fillStyle = accent;
+      ctx.font = '900 34px Cairo, Tajawal, sans-serif';
+      const titles = {
+        ayah: '🕌 تَدَبُّرُ آيَةٍ كَرِيمَة',
+        dhikr: '📿 ذِكرُ السَّاعَةِ وَالاسْتِغْفَار',
+        prayers: `🕋 مَوَاقِيتُ الصَّلَاةِ — ${cityName}`,
+        dates: '🌙 التَّقْوِيمُ الهِجْرِيُّ وَعَدَّادُ رَمَضَان'
+      };
+      ctx.fillText(titles[cardType] || titles.ayah, W / 2, 130);
+      ctx.fillRect(W / 2 - 140, 155, 280, 3);
+
+      if (cardType === 'ayah') {
+        const surah = ($('ayahSurahBadge') && $('ayahSurahBadge').textContent) || '';
+        const ayahText = ($('ayahQuranicText') && $('ayahQuranicText').textContent) || '';
+        const tadabbur = ($('ayahTadabburText') && $('ayahTadabburText').textContent) || '';
+
+        ctx.fillStyle = isLight ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.08)';
+        drawRoundedRect(ctx, W / 2 - 170, 185, 340, 56, 20);
+        ctx.fill();
+        ctx.fillStyle = accent;
+        ctx.font = '800 28px Cairo, Tajawal, sans-serif';
+        ctx.fillText(surah, W / 2, 223);
+
+        ctx.fillStyle = textMain;
+        ctx.font = '700 44px "Amiri Quran", Amiri, Cairo, serif';
+        const ayahLines = wrapCanvasText(ctx, ayahText, W - 180).slice(0, 6);
+        const startY = 340 + Math.max(0, (4 - ayahLines.length) * 32);
+        ayahLines.forEach((line, idx) => {
+          ctx.fillText(line, W / 2, startY + idx * 74);
+        });
+
+        const boxY = 710;
+        ctx.fillStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(0,0,0,0.34)';
+        drawRoundedRect(ctx, 90, boxY, W - 180, 220, 28);
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        ctx.font = '900 28px Cairo, Tajawal, sans-serif';
+        ctx.fillText('🌱 لَطِيفَةٌ وَتَدَبُّر:', W / 2, boxY + 50);
+
+        ctx.fillStyle = textMain;
+        ctx.font = '600 26px Tajawal, Cairo, sans-serif';
+        const tadLines = wrapCanvasText(ctx, tadabbur, W - 240).slice(0, 3);
+        tadLines.forEach((line, idx) => {
+          ctx.fillText(line, W / 2, boxY + 102 + idx * 44);
+        });
+      } else if (cardType === 'dhikr') {
+        const dhikrText = ($('quickDhikrText') && $('quickDhikrText').textContent) || '';
+        const virtueText = ($('quickDhikrVirtue') && $('quickDhikrVirtue').textContent) || '';
+        const progressCount = ($('tasbihProgressCount') && $('tasbihProgressCount').textContent) || '0';
+        const targetText = ($('tasbihTargetText') && $('tasbihTargetText').textContent) || '100';
+
+        ctx.fillStyle = accent;
+        ctx.font = '900 50px Cairo, Tajawal, sans-serif';
+        const dLines = wrapCanvasText(ctx, dhikrText, W - 180).slice(0, 4);
+        const startY = 340 + Math.max(0, (3 - dLines.length) * 35);
+        dLines.forEach((line, idx) => {
+          ctx.fillText(line, W / 2, startY + idx * 80);
+        });
+
+        ctx.fillStyle = textMain;
+        ctx.font = '600 32px Tajawal, Cairo, sans-serif';
+        const vLines = wrapCanvasText(ctx, virtueText, W - 200).slice(0, 3);
+        vLines.forEach((line, idx) => {
+          ctx.fillText(line, W / 2, 650 + idx * 50);
+        });
+
+        ctx.fillStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(0,0,0,0.34)';
+        drawRoundedRect(ctx, 180, 790, W - 360, 120, 28);
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        ctx.font = '900 34px Cairo, Tajawal, sans-serif';
+        ctx.fillText(`وِرد التسبيح اليومي: ${progressCount} / ${targetText}`, W / 2, 862);
+      } else if (cardType === 'prayers') {
+        const nextName = ($('nextPrayerName') && $('nextPrayerName').textContent) || '--';
+        const nextTime = ($('nextPrayerTime') && $('nextPrayerTime').textContent) || '--:--';
+        const nextRem = ($('nextPrayerCountdown') && $('nextPrayerCountdown').textContent) || '00:00:00';
+
+        ctx.fillStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(0,0,0,0.34)';
+        drawRoundedRect(ctx, 90, 195, W - 180, 175, 28);
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        ctx.font = '900 34px Cairo, Tajawal, sans-serif';
+        ctx.fillText(`الصلاة القادمة: ${nextName} (${nextTime})`, W / 2, 260);
+        ctx.fillStyle = textMain;
+        ctx.font = '800 30px Cairo, monospace';
+        ctx.fillText(`المتبقي للأذان: ${nextRem}`, W / 2, 325);
+
+        const tiles = Array.from(document.querySelectorAll('#prayersRowGrid .prayer-tile'));
+        const cols = 3;
+        const cardW = 276;
+        const cardH = 210;
+        const gapX = 36;
+        const gapY = 36;
+        const gridStartX = (W - (cols * cardW + (cols - 1) * gapX)) / 2;
+        const gridStartY = 415;
+
+        tiles.slice(0, 6).forEach((tile, idx) => {
+          const r = Math.floor(idx / cols);
+          const c = (cols - 1) - (idx % cols);
+          const x = gridStartX + c * (cardW + gapX);
+          const y = gridStartY + r * (cardH + gapY);
+          const isNext = tile.classList.contains('is-next');
+          const pName = (tile.querySelector('.pt-name') && tile.querySelector('.pt-name').textContent) || '';
+          const pTime = (tile.querySelector('.pt-time') && tile.querySelector('.pt-time').textContent) || '';
+
+          ctx.fillStyle = isNext
+            ? (isLight ? 'rgba(217, 119, 6, 0.18)' : 'rgba(245, 158, 11, 0.20)')
+            : (isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.06)');
+          drawRoundedRect(ctx, x, y, cardW, cardH, 24);
+          ctx.fill();
+          ctx.strokeStyle = isNext ? accent : (isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.14)');
+          ctx.lineWidth = isNext ? 3 : 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = isNext ? accent : textMain;
+          ctx.font = '800 32px Cairo, Tajawal, sans-serif';
+          ctx.fillText(pName, x + cardW / 2, y + 82);
+
+          ctx.font = '900 38px Cairo, monospace';
+          ctx.fillText(pTime, x + cardW / 2, y + 155);
+        });
+      } else if (cardType === 'dates') {
+        const hStr = ($('digitalHours') && $('digitalHours').textContent) || '00';
+        const mStr = ($('digitalMinutes') && $('digitalMinutes').textContent) || '00';
+        const ampm = ($('digitalAmPmBadge') && $('digitalAmPmBadge').textContent) || '';
+        const ramadan = ($('ramadanCountdown') && $('ramadanCountdown').textContent) || '--';
+
+        ctx.fillStyle = textMain;
+        ctx.font = '900 110px Cairo, monospace';
+        ctx.fillText(`${hStr}:${mStr}`, W / 2, 320);
+
+        ctx.fillStyle = accent;
+        ctx.font = '800 34px Cairo, Tajawal, sans-serif';
+        ctx.fillText(`${dayName} • ${ampm}`, W / 2, 395);
+
+        ctx.fillStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(0,0,0,0.34)';
+        drawRoundedRect(ctx, 100, 445, W - 200, 220, 28);
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        ctx.font = '900 40px Cairo, Tajawal, sans-serif';
+        ctx.fillText(hijriDate, W / 2, 535);
+
+        ctx.fillStyle = textMain;
+        ctx.font = '700 32px Tajawal, Cairo, sans-serif';
+        ctx.fillText(`الموافق: ${gregDate}`, W / 2, 610);
+
+        ctx.fillStyle = isLight ? 'rgba(217, 119, 6, 0.14)' : 'rgba(245, 158, 11, 0.16)';
+        drawRoundedRect(ctx, 140, 710, W - 280, 185, 28);
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = textMain;
+        ctx.font = '800 30px Tajawal, Cairo, sans-serif';
+        ctx.fillText('🌙 متبقي على شهر رمضان المبارك', W / 2, 778);
+        ctx.fillStyle = accent;
+        ctx.font = '900 46px Cairo, Tajawal, sans-serif';
+        ctx.fillText(ramadan, W / 2, 852);
+      }
+
+      ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 255, 255, 0.65)';
+      ctx.font = '700 22px Tajawal, Cairo, sans-serif';
+      ctx.fillText(`${cityName} • ${dayName} ${hijriDate} • ${gregDate}`, W / 2, 1005);
+    }
+
+    function setShareModalStatus(msg) {
+      const el = $('shareModalStatus');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+
+    // --- روابط المتاجر الرسمية والتعرف التلقائي على المتصفح ---
+    const OFFICIAL_BROWSER_STORES = {
+      chrome: {
+        key: 'chrome',
+        name: 'Google Chrome',
+        short: 'Chrome',
+        sub: 'متجر Chrome Web Store الرسمي — تثبيت وتحديث تلقائي',
+        icon: 'fa-brands fa-chrome',
+        url: 'https://chromewebstore.google.com/detail/ignfobommhkomkpbkapkkdeiagonncnl'
+      },
+      edge: {
+        key: 'edge',
+        name: 'Microsoft Edge',
+        short: 'Edge',
+        sub: 'متجر Microsoft Edge Add-ons الرسمي — تثبيت وتحديث تلقائي',
+        icon: 'fa-brands fa-edge',
+        url: 'https://microsoftedge.microsoft.com/addons/detail/kokmcciagfmldaminnbmnmmookeipdkn'
+      },
+      firefox: {
+        key: 'firefox',
+        name: 'Mozilla Firefox',
+        short: 'Firefox',
+        sub: 'متجر Firefox Add-ons (AMO) الرسمي — تثبيت وتحديث تلقائي',
+        icon: 'fa-brands fa-firefox-browser',
+        url: 'https://addons.mozilla.org/en-US/firefox/addon/new-tab-smart/'
+      },
+      android: {
+        key: 'android',
+        name: 'تطبيق الأندرويد (APK)',
+        short: 'Android APK',
+        sub: 'تنزيل مباشر لتطبيق الأندرويد وشاشة التوقف (Smart-Dashboard-Screensaver-v2_1_2.apk)',
+        icon: 'fa-brands fa-android',
+        url: 'https://github.com/Alhlhli/New-Tab-Smart/blob/main/Smart-Dashboard-Screensaver-v2_1_2.apk?raw=true'
+      }
+    };
+
+    function detectCurrentBrowserStoreKey() {
+      const ua = navigator.userAgent || '';
+      if (/Android/i.test(ua)) return 'android';
+      if (/Edg\//i.test(ua) || /EdgA\//i.test(ua) || /EdgiOS\//i.test(ua)) return 'edge';
+      if (/Firefox\//i.test(ua) || /FxiOS\//i.test(ua) || typeof InstallTrigger !== 'undefined') return 'firefox';
+      return 'chrome';
+    }
+
+    function populateSmartStoreUI() {
+      const curKey = detectCurrentBrowserStoreKey();
+      const primary = OFFICIAL_BROWSER_STORES[curKey] || OFFICIAL_BROWSER_STORES.chrome;
+      const others = Object.keys(OFFICIAL_BROWSER_STORES)
+        .filter((k) => k !== primary.key)
+        .map((k) => OFFICIAL_BROWSER_STORES[k]);
+
+      // 1) الشريط العلوي
+      if ($('extTopDetectedBadge')) $('extTopDetectedBadge').textContent = `متصفحك: ${primary.name}`;
+      if ($('extTopPrimaryBtn')) $('extTopPrimaryBtn').href = primary.url;
+      if ($('extTopPrimaryIcon')) $('extTopPrimaryIcon').className = `${primary.icon} text-sm`;
+      if ($('extTopPrimaryLabel')) $('extTopPrimaryLabel').textContent = `تثبيت لمتصفح ${primary.name}`;
+
+      if ($('extTopSec1') && others[0]) {
+        $('extTopSec1').href = others[0].url;
+        $('extTopSec1Icon').className = `${others[0].icon} text-xs`;
+        $('extTopSec1Name').textContent = others[0].short;
+      }
+      if ($('extTopSec2') && others[1]) {
+        $('extTopSec2').href = others[1].url;
+        $('extTopSec2Icon').className = `${others[1].icon} text-xs`;
+        $('extTopSec2Name').textContent = others[1].short;
+      }
+
+      // 2) النافذة المنبثقة
+      if ($('extModalDetectedBadge')) $('extModalDetectedBadge').textContent = `تم التعرف على متصفحك: ${primary.name}`;
+      if ($('extModalPrimaryIcon')) $('extModalPrimaryIcon').className = primary.icon;
+      if ($('extModalPrimaryTitle')) $('extModalPrimaryTitle').textContent = `متصفح ${primary.name}`;
+      if ($('extModalPrimarySub')) $('extModalPrimarySub').textContent = primary.sub;
+      if ($('extModalPrimaryBtn')) $('extModalPrimaryBtn').href = primary.url;
+      if ($('extModalPrimaryBtnText')) $('extModalPrimaryBtnText').textContent = `تثبيت الإضافة لمتصفح ${primary.name} الآن`;
+
+      if ($('extModalSec1') && others[0]) {
+        $('extModalSec1').href = others[0].url;
+        $('extModalSec1Icon').className = `${others[0].icon} text-base text-accent`;
+        $('extModalSec1Title').textContent = others[0].name;
+      }
+      if ($('extTopSec3') && others[2]) {
+        $('extTopSec3').href = others[2].url;
+        $('extTopSec3Icon').className = `${others[2].icon} text-xs`;
+        $('extTopSec3Name').textContent = others[2].short;
+      }
+      if ($('extModalSec2') && others[1]) {
+        $('extModalSec2').href = others[1].url;
+        $('extModalSec2Icon').className = `${others[1].icon} text-sm text-accent`;
+        $('extModalSec2Title').textContent = others[1].short;
+      }
+      if ($('extModalSec3') && others[2]) {
+        $('extModalSec3').href = others[2].url;
+        $('extModalSec3Icon').className = `${others[2].icon} text-sm text-accent`;
+        $('extModalSec3Title').textContent = others[2].short;
+      }
+    }
+
+    function openSmartStoreModal() {
+      triggerHaptic(25);
+      populateSmartStoreUI();
+      dismissPrayerNotice();
+      closeAllPopovers();
+      const modal = $('smartStoreModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        $('popoverBackdrop').classList.remove('hidden');
+      }
+    }
+
+    function showSmartStoreTopBar() {
+      populateSmartStoreUI();
+      closeAllPopovers();
+      const bar = $('smartStoreTopBar');
+      if (bar) bar.classList.remove('hidden');
+    }
+
+    function dismissSmartStoreTopBar() {
+      const bar = $('smartStoreTopBar');
+      if (bar) bar.classList.add('hidden');
+      store.set('tv_store_banner_dismissed', '1');
+    }
+
+    function shareCardImage(cardType = 'ayah') {
+      currentShareCardType = ['ayah', 'dhikr', 'prayers', 'dates', 'schedule'].includes(cardType) ? cardType : 'ayah';
+      const modal = $('shareCardModal');
+      if (!modal) return;
+      dismissPrayerNotice();
+      closeAllPopovers();
+      modal.classList.remove('hidden');
+      $('popoverBackdrop').classList.remove('hidden');
+      setShareModalStatus('');
+
+      document.querySelectorAll('[data-share-tab]').forEach((btn) => {
+        const active = btn.dataset.shareTab === currentShareCardType;
+        const wide = btn.classList.contains('share-tab-wide') ? 'share-tab-wide flex items-center justify-center gap-1.5 ' : '';
+        btn.className = wide + (active
+          ? 'py-1.5 px-2 rounded-xl bg-accent text-slate-950 font-black border border-accent transition'
+          : 'py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition');
+      });
+
+      triggerHaptic(25);
+      renderShareCardCanvas(currentShareCardType);
+    }
+
+    function downloadSharedCard() {
+      const canvas = $('shareCardCanvas');
+      if (!canvas) return;
+      triggerHaptic(35);
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const base64Data = dataUrl.split(',')[1] || '';
+        if (base64Data && callAndroidBridge('SAVE_IMAGE', base64Data)) {
+          setShareModalStatus('✓ تم حفظ الصورة بنجاح في معرض الصور (Gallery) بجهازك!');
+          return;
+        }
+      } catch (e) {}
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `smart-card-${currentShareCardType}-${localDateKey()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        setShareModalStatus('✓ تم تنزيل الصورة بنجاح إلى جهازك!');
+      }, 'image/png');
+    }
+
+    function copySharedCard() {
+      const canvas = $('shareCardCanvas');
+      if (!canvas) return;
+      triggerHaptic(35);
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        if (navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            setShareModalStatus('✓ تم نسخ الصورة للحافظة! يمكنك لصقها مباشرة (Ctrl+V) في أي محادثة.');
+            return;
+          } catch (e) {}
+        }
+        downloadSharedCard();
+      }, 'image/png');
+    }
+
+    function triggerNativeShareCard() {
+      const canvas = $('shareCardCanvas');
+      if (!canvas) return;
+      triggerHaptic(35);
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const base64Data = dataUrl.split(',')[1] || '';
+        if (base64Data && callAndroidBridge('SHARE_IMAGE', base64Data)) {
+          setShareModalStatus('✓ تم فتح نافذة المشاركة وحفظ نسخة في المعرض!');
+          return;
+        }
+      } catch (e) {}
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const fileName = `smart-card-${currentShareCardType}-${localDateKey()}.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: 'اللوحة الذكية',
+              text: 'مشاركة من اللوحة الذكية',
+              files: [file]
+            });
+            setShareModalStatus('✓ تمت المشاركة بنجاح!');
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+        // على متصفحات سطح المكتب (Chrome / Edge): نسخ الصورة للحافظة + تنزيلها فوراً
+        let copied = false;
+        if (navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            copied = true;
+          } catch (e) {}
+        }
+        downloadSharedCard();
+        if (copied) {
+          setShareModalStatus('✓ تم نسخ الصورة للحافظة (للصق السريع Ctrl+V) وحفظ نسخة في جهازك!');
+        }
+      }, 'image/png');
     }
 
     // --- 11. PRAYER TIMES ENGINE (حساب فلكي دون الحاجة لاتصال بالإنترنت) ---
@@ -3091,11 +4188,11 @@ const tadabburDatabase = [
       if (preview) {
         const { year, month, day } = zonedDate(city.tz, Date.now());
         const times = computePrayerTimes(year, month, day, city);
-        preview.innerHTML = PRAYERS.map((p) => `
+        setSafeHtml(preview, PRAYERS.map((p) => `
           <div class="flex items-center justify-between">
             <span class="opacity-80">${p.name}</span>
             <span dir="ltr" class="font-mono font-bold text-accent">${formatClockTime(times[p.key], city.tz)}</span>
-          </div>`).join('');
+          </div>`).join(''));
       }
     }
 
@@ -3187,7 +4284,7 @@ const tadabburDatabase = [
 
     function renderPrayerRowGrid(todayTimes, nextIndex, timeZone) {
       const container = $('prayersRowGrid');
-      container.innerHTML = '';
+      container.replaceChildren();
 
       todayTimes.forEach((entry) => {
         const prayer = PRAYERS[entry.index];
@@ -3195,12 +4292,12 @@ const tadabburDatabase = [
         const card = document.createElement('div');
         card.className = `prayer-tile${isNext ? ' is-next' : ''}`;
         card.dataset.prayer = prayer.key;
-        card.innerHTML = `
+        setSafeHtml(card, `
           <span class="pt-name font-tajawal">${prayer.name}</span>
           <div class="pt-icon"><i class="fa-solid ${prayer.icon}"></i></div>
           <span class="pt-time" dir="ltr">${formatClockTime(entry.ts, timeZone)}</span>
           ${isNext ? '<span class="pt-badge">القادمة</span>' : ''}
-        `;
+        `);
         container.appendChild(card);
       });
     }
@@ -3244,11 +4341,11 @@ const tadabburDatabase = [
       const monthSel = $('scheduleMonthSelect');
       const yearSel = $('scheduleYearSelect');
       if (monthSel && yearSel) {
-        monthSel.innerHTML = ARABIC_MONTHS.map((m, idx) => `<option value="${idx + 1}">${m}</option>`).join('');
+        setSafeHtml(monthSel, ARABIC_MONTHS.map((m, idx) => `<option value="${idx + 1}">${m}</option>`).join(''));
         monthSel.value = String(prayerScheduleMonth);
 
         const curYear = new Date().getFullYear();
-        yearSel.innerHTML = [curYear - 1, curYear, curYear + 1].map((y) => `<option value="${y}">${y}</option>`).join('');
+        setSafeHtml(yearSel, [curYear - 1, curYear, curYear + 1].map((y) => `<option value="${y}">${y}</option>`).join(''));
         yearSel.value = String(curYear);
 
         monthSel.addEventListener('change', () => {
@@ -3282,7 +4379,7 @@ const tadabburDatabase = [
 
       const tbody = $('prayerScheduleTableBody');
       if (!tbody) return;
-      tbody.innerHTML = '';
+      tbody.replaceChildren();
 
       const now = new Date();
       const { year: curYear, month: curMonth, day: curDay } = zonedDate(city.tz, now.getTime());
@@ -3334,7 +4431,7 @@ const tadabburDatabase = [
         tr.className = `transition ${isToday ? 'is-today-row bg-accent/20 border-y-2 border-accent text-accent font-bold' : 'hover:bg-[var(--card-subtle-bg)]'}`;
         if (isToday) todayRowElement = tr;
 
-        tr.innerHTML = `
+        setSafeHtml(tr, `
           <td class="py-2 px-3 font-bold whitespace-nowrap">
             ${dayOfWeek} ${isToday ? '<span class="text-[9px] bg-accent text-slate-950 px-1.5 py-0.5 rounded-full mr-1">اليوم</span>' : ''}
           </td>
@@ -3346,7 +4443,7 @@ const tadabburDatabase = [
           <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.asr, city.tz)}</td>
           <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.maghrib, city.tz)}</td>
           <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.isha, city.tz)}</td>
-        `;
+        `);
         tbody.appendChild(tr);
       });
 
@@ -3378,10 +4475,15 @@ const tadabburDatabase = [
 
     // --- 13. DATES & RAMADAN COUNTDOWN ---
     const hijriNumericFormatter = (() => {
-      try {
-        const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
-        return fmt.resolvedOptions().calendar === 'islamic-umalqura' ? fmt : null;
-      } catch (e) { return null; }
+      const candidates = ['en-u-ca-islamic-umalqura', 'en-u-ca-islamic-civil', 'en-u-ca-islamic'];
+      for (const loc of candidates) {
+        try {
+          const fmt = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'numeric', year: 'numeric' });
+          const cal = fmt.resolvedOptions().calendar || '';
+          if (cal.startsWith('islamic')) return fmt;
+        } catch (e) {}
+      }
+      return null;
     })();
 
     function hijriParts(date) {
@@ -3856,7 +4958,7 @@ const tadabburDatabase = [
       const currentInfo = getWeatherDetails(current.weather_code);
       $('currentTemp').textContent = `${Math.round(current.temperature_2m)}°`;
       $('currentWeatherDesc').textContent = currentInfo.desc;
-      $('currentWeatherIcon').innerHTML = `<i class="fa-solid ${currentInfo.icon}"></i>`;
+      setSafeHtml($('currentWeatherIcon'), `<i class="fa-solid ${currentInfo.icon}"></i>`);
       $('humidityVal').textContent = `${Math.round(current.relative_humidity_2m)}%`;
       $('windVal').textContent = `${Math.round(current.wind_speed_10m)} كم/س`;
 
@@ -3877,7 +4979,7 @@ const tadabburDatabase = [
       };
 
       const grid = $('weatherSevenDaysGrid');
-      grid.innerHTML = '';
+      grid.replaceChildren();
       const dayCount = Math.min(7, data.daily.time.length);
       const card = $('widgetWeatherCard');
       const isTall = Boolean(card && card.clientHeight >= 180);
@@ -3919,14 +5021,14 @@ const tadabburDatabase = [
         col.className = `p-1.5 rounded-xl flex flex-col items-center justify-between text-center flex-1 h-full min-w-0 transition-all hover:scale-105 cursor-pointer ${
           i === 0 ? 'bg-accent-subtle border border-accent/40 shadow-sm' : 'bg-white/5 border border-white/10 hover:bg-white/10'
         }`;
-        col.innerHTML = `
+        setSafeHtml(col, `
           <span class="text-[10px] font-bold ${i === 0 ? 'text-accent' : 'opacity-75'} font-tajawal truncate w-full">${dayLabel}</span>
           <div class="my-1 text-sm">
             <i class="fa-solid ${info.icon}"></i>
           </div>
           <span class="text-[11px] font-black font-mono leading-none" dir="ltr">${max}°</span>
           <span class="text-[9px] opacity-60 font-mono mt-0.5 leading-none" dir="ltr">${min}°</span>
-        `;
+        `);
         grid.appendChild(col);
       }
     }
@@ -3935,10 +5037,10 @@ const tadabburDatabase = [
     function renderWeatherUnavailable() {
       $('currentTemp').textContent = '--°';
       $('currentWeatherDesc').textContent = 'الطقس غير متاح حالياً';
-      $('currentWeatherIcon').innerHTML = '<i class="fa-solid fa-cloud-bolt text-gray-400"></i>';
+      setSafeHtml($('currentWeatherIcon'), '<i class="fa-solid fa-cloud-bolt text-gray-400"></i>');
       $('humidityVal').textContent = '--%';
       $('windVal').textContent = '--';
-      $('weatherSevenDaysGrid').innerHTML = '';
+      $('weatherSevenDaysGrid').replaceChildren();
       weatherInfo = null;
     }
 
@@ -4001,7 +5103,7 @@ const tadabburDatabase = [
         }
         if (!info || !Number.isFinite(info.max)) { tip.classList.add('hidden'); return; }
 
-        tip.innerHTML = weatherTooltipLines(info).map((l) => `<div>${escapeHtml(l)}</div>`).join('');
+        setSafeHtml(tip, weatherTooltipLines(info).map((l) => `<div>${escapeHtml(l)}</div>`).join(''));
         tip.classList.remove('hidden');
         tip.style.opacity = '1';
 
@@ -4033,7 +5135,7 @@ const tadabburDatabase = [
     // الأيقونة تتبع الحالة الفعلية (تشمل الخروج بزر Esc)
     document.addEventListener('fullscreenchange', () => {
       const icon = document.fullscreenElement ? 'fa-compress' : 'fa-expand';
-      fsBtn.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><kbd class="kbd-hint">F</kbd>`;
+      setSafeHtml(fsBtn, `<i class="fa-solid ${icon} text-sm"></i><kbd class="kbd-hint">F</kbd>`);
     });
 
     window.addEventListener('keydown', (e) => {
@@ -4071,7 +5173,7 @@ const tadabburDatabase = [
 
     // face/marks/hands تُترجم إلى data-* على القرص، وquarters تعني الأرقام 12 و3 و6 و9 فقط
     const CLOCK_STYLES = [
-      { name: 'كلاسيكي', face: 'ring', marks: 'lines', hands: 'classic', numerals: 'none', quarters: false },
+      { name: 'كلاسيكي كامل (60 علامة + أرقام)', face: 'ring', marks: 'lines', hands: 'classic', numerals: 'latin', quarters: false },
       { name: 'أرقام هندية', face: 'ring', marks: 'lines', hands: 'classic', numerals: 'hindi', quarters: false },
       { name: 'أرقام لاتينية', face: 'ring', marks: 'dots', hands: 'thin', numerals: 'latin', quarters: false },
       { name: 'أرقام رومانية', face: 'double', marks: 'lines', hands: 'classic', numerals: 'roman', quarters: false },
@@ -4156,8 +5258,8 @@ const tadabburDatabase = [
       const toggle24h = $('clock24hToggle');
       const toggleLiteMarks = $('clockLiteMarksToggle');
 
-      styleSelect.innerHTML = CLOCK_STYLES
-        .map((style, index) => `<option value="${index}">${escapeHtml(style.name)}</option>`).join('');
+      setSafeHtml(styleSelect, CLOCK_STYLES
+        .map((style, index) => `<option value="${index}">${escapeHtml(style.name)}</option>`).join(''));
       $('clockStyleCount').textContent = CLOCK_STYLES.length;
 
       const savedStyle = Number(store.get(CLOCK_STYLE_KEY, '0'));
@@ -4167,7 +5269,7 @@ const tadabburDatabase = [
       const savedFocus = store.get(DATE_FOCUS_KEY, 'hijri');
       const dateFocus = savedFocus === 'gregorian' ? 'gregorian' : 'hijri';
       use24h = store.get(CLOCK_24H_KEY, '0') === '1';
-      clockLiteMarks = store.get(CLOCK_LITE_MARKS_KEY, '1') === '1';
+      clockLiteMarks = store.get(CLOCK_LITE_MARKS_KEY, '0') === '1';
 
       styleSelect.value = String(clockStyleIdx);
       numeralsSelect.value = clockNumerals;
@@ -4386,7 +5488,11 @@ const tadabburDatabase = [
       open() {
         return new Promise((resolve, reject) => {
           const request = indexedDB.open('smart-newtab', 1);
-          request.onupgradeneeded = () => request.result.createObjectStore('files');
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains('files')) {
+              request.result.createObjectStore('files');
+            }
+          };
           request.onsuccess = () => resolve(request.result);
           request.onerror = () => reject(request.error);
         });
@@ -4400,8 +5506,19 @@ const tadabburDatabase = [
           tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
         });
       },
-      get(id) { return this.run('readonly', (s) => s.get(id)); },
-      put(id, blob) { return this.run('readwrite', (s) => s.put(blob, id)); },
+      async get(id) {
+        const res = await this.run('readonly', (s) => s.get(id));
+        if (!res) return null;
+        if (res instanceof Blob) return res;
+        if (res && res.buffer) return new Blob([res.buffer], { type: res.type || 'audio/mpeg' });
+        return null;
+      },
+      async put(id, blob) {
+        // تحويل الملف إلى ArrayBuffer لتفادي قيود Firefox عند تخزين كائنات File مباشرة في IndexedDB داخل الإضافات
+        const buffer = await blob.arrayBuffer();
+        const record = { buffer, type: blob.type || 'audio/mpeg', name: blob.name || '' };
+        return this.run('readwrite', (s) => s.put(record, id));
+      },
       remove(id) { return this.run('readwrite', (s) => s.delete(id)); }
     };
 
@@ -5000,7 +6117,8 @@ const tadabburDatabase = [
       showAllDockItems, dismissPrayerNotice,
       resetAllSettings, uiScaleUp, uiScaleDown, togglePomodoro, pomodoroNext, pomodoroReset, openFocus, closeFocus, focusRingClick, resetTasbihWird, resetPrayerAdvanced, focusFullscreen,
       focusSetMode, focusAdjust, clearScratchpad,
-      toggleAdhanNotify, setRamadanOffset, kahfToggle, kahfPlayReciter
+      toggleAdhanNotify, setRamadanOffset, kahfToggle, kahfPlayReciter,
+      toggleScreensaverMode, startScreensaverNow, openSystemScreensaverSettings, shareCardImage, downloadSharedCard, copySharedCard, triggerNativeShareCard, detectUserLocationGps, openSmartStoreModal, showSmartStoreTopBar, dismissSmartStoreTopBar
     };
 
     // --- 18. بحث قوقل العلوي (بين الزرّين) ---
@@ -5181,8 +6299,8 @@ const tadabburDatabase = [
       if (dKey !== lastFocusDotsKey) {
         lastFocusDotsKey = dKey;
         const html = dotsHtml();
-        const d1 = $('pomodoroDots'); if (d1) d1.innerHTML = html;
-        const d2 = $('focusDots'); if (d2) d2.innerHTML = html;
+        const d1 = $('pomodoroDots'); if (d1) setSafeHtml(d1, html);
+        const d2 = $('focusDots'); if (d2) setSafeHtml(d2, html);
       }
 
       // اللوحة الكاملة
@@ -5499,15 +6617,32 @@ const tadabburDatabase = [
     const NOTIFY_5MIN_KEY = 'tv_notify_before_5m_last';
     let adhanNotifyEnabled = false;
 
+    function hasExtNotifications() {
+      return typeof chrome !== 'undefined' && Boolean(chrome.notifications && chrome.notifications.create);
+    }
+
     function canUseNotifications() {
-      return 'Notification' in window;
+      return 'Notification' in window || hasExtNotifications();
     }
 
     function showDesktopNotification(title, body) {
-      if (!adhanNotifyEnabled || !canUseNotifications() || Notification.permission !== 'granted') return;
-      try {
-        new Notification(tr(title), { body: tr(body), icon: 'icons/icon-128.png', dir: I18N.dir(), lang: I18N.lang(), tag: 'smart-newtab-prayer', renotify: false });
-      } catch (e) { /* بعض المتصفحات تمنع الباني */ }
+      if (!adhanNotifyEnabled || !canUseNotifications()) return;
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(tr(title), { body: tr(body), icon: 'icons/icon-128.png', dir: I18N.dir(), lang: I18N.lang(), tag: 'smart-newtab-prayer' });
+          return;
+        } catch (e) { /* الانتقال إلى إشعارات الإضافة */ }
+      }
+      if (hasExtNotifications()) {
+        try {
+          chrome.notifications.create(`smart-newtab-${Date.now()}`, {
+            type: 'basic',
+            iconUrl: chrome.runtime.getURL('icons/icon-128.png'),
+            title: tr(title),
+            message: tr(body)
+          });
+        } catch (e) {}
+      }
     }
 
     function syncAdhanNotifyButton() {
@@ -5693,7 +6828,7 @@ const tadabburDatabase = [
       $('citySearchInput').addEventListener('input', (e) => {
         filterCities(e.target.value);
         const results = $('citySearchResults');
-        if (results) results.innerHTML = '';
+        if (results) results.replaceChildren();
       });
       $('citySearchInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -5836,6 +6971,7 @@ const tadabburDatabase = [
       runStep(loadWidgetVisibility);
       runStep(setupLayoutCustomization);
       runStep(() => { setupBurnInToggle(); applyBurnInShift(); });
+      runStep(setupScreensaver);
       runStep(() => {
         $('ayahCountNote').textContent = `تتجدد تلقائياً (${tadabburDatabase.length} آية وتدبر)`;
         displayRandomAyah();
@@ -5848,8 +6984,14 @@ const tadabburDatabase = [
         // تفعيل الأيقونات المحلية الاحتياطية عند انقطاع الإنترنت أو تعذر تحميل خط FontAwesome
         const updateOfflineIcons = () => {
           let faLoaded = false;
-          try { faLoaded = document.fonts && document.fonts.check('900 1em "Font Awesome 6 Free"'); } catch (e) {}
-          document.body.classList.toggle('offline-icons', !navigator.onLine && !faLoaded);
+          try {
+            if (document.fonts && document.fonts.forEach) {
+              document.fonts.forEach((f) => {
+                if (f.family && f.family.includes('Font Awesome') && f.status === 'loaded') faLoaded = true;
+              });
+            }
+          } catch (e) {}
+          document.body.classList.toggle('offline-icons', !faLoaded);
         };
         updateOfflineIcons();
         window.addEventListener('online', updateOfflineIcons);
@@ -5863,7 +7005,7 @@ const tadabburDatabase = [
       setInterval(() => { if (!document.hidden && !ayahPlaying) displayRandomAyah(); }, 300000);
       setInterval(fetchWeather, 3600000);
       window.addEventListener('online', fetchWeather);
-      setInterval(applyBurnInShift, 60000);
+      setInterval(applyBurnInShift, 25000);
     }
 
     init();

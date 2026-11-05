@@ -1,5 +1,5 @@
 /**
- * New Tab Smart v2.1.0 — Background Service Worker (Manifest V3)
+ * New Tab Smart v3.0.0 — Background Service Worker (Manifest V3)
  * ---------------------------------------------------------------
  * 1) محرك فلكي موحّد تماماً مع الواجهة الأمامية (10 طرق حساب عالمية، تقريب لأقرب دقيقة، دعم الزوايا والدقائق المخصصة).
  * 2) جدولة مواقيت الصلاة والتنبيهات ومؤقت بومودورو عبر chrome.alarms حتى عند إغلاق جميع تبويبات الصفحة الجديدة.
@@ -77,10 +77,15 @@ const SUN_HORIZON_ANGLE = -0.833;
 const REMIND_LEAD_MS = 15 * 60 * 1000;
 
 const hijriNumericFormatter = (() => {
-  try {
-    const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
-    return fmt.resolvedOptions().calendar === 'islamic-umalqura' ? fmt : null;
-  } catch (e) { return null; }
+  const candidates = ['en-u-ca-islamic-umalqura', 'en-u-ca-islamic-civil', 'en-u-ca-islamic'];
+  for (const loc of candidates) {
+    try {
+      const fmt = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'numeric', year: 'numeric' });
+      const cal = fmt.resolvedOptions().calendar || '';
+      if (cal.startsWith('islamic')) return fmt;
+    } catch (e) {}
+  }
+  return null;
 })();
 
 function isRamadanDay(timestamp, ramadanOffset = 0) {
@@ -248,9 +253,18 @@ function localizedPrayerName(prayerObj, lang) {
 
 async function hasVisibleNewTabClient() {
   try {
-    const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const extOrigin = chrome.runtime.getURL('');
-    return clientList.some((c) => c.url.startsWith(extOrigin) && c.url.includes('index.html') && c.visibilityState === 'visible');
+    if (typeof chrome !== 'undefined' && chrome.extension && typeof chrome.extension.getViews === 'function') {
+      const views = chrome.extension.getViews({ type: 'tab' });
+      if (Array.isArray(views) && views.some((w) => w && w.document && w.document.visibilityState === 'visible')) {
+        return true;
+      }
+    }
+    if (typeof self !== 'undefined' && self.clients && typeof self.clients.matchAll === 'function') {
+      const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const extOrigin = chrome.runtime.getURL('');
+      return clientList.some((c) => c.url.startsWith(extOrigin) && c.url.includes('index.html') && c.visibilityState === 'visible');
+    }
+    return false;
   } catch (e) {
     return false;
   }
@@ -258,26 +272,34 @@ async function hasVisibleNewTabClient() {
 
 async function playViaOffscreen(payload) {
   try {
-    const existing = await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
-    if (existing.length === 0) {
-      await chrome.offscreen.createDocument({
-        url: 'offscreen.html',
-        reasons: ['AUDIO_PLAYBACK'],
-        justification: 'تشغيل صوت الأذان والتنبيهات ومؤقت التركيز في الخلفية'
-      });
+    if (typeof self !== 'undefined' && typeof self.handleAudioCommand === 'function') {
+      await self.handleAudioCommand(payload);
+      return;
     }
-    await chrome.runtime.sendMessage({ target: 'offscreen-audio', payload });
+    const offscreenApi = typeof chrome !== 'undefined' ? chrome['offscreen'] : null;
+    if (offscreenApi && typeof offscreenApi['createDocument'] === 'function') {
+      const existing = chrome.runtime.getContexts
+        ? await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })
+        : [];
+      if (existing.length === 0) {
+        await offscreenApi['createDocument']({
+          url: 'offscreen.html',
+          reasons: ['AUDIO_PLAYBACK'],
+          justification: 'تشغيل صوت الأذان والتنبيهات ومؤقت التركيز في الخلفية'
+        });
+      }
+      await chrome.runtime.sendMessage({ target: 'offscreen-audio', payload });
+    }
   } catch (e) {}
 }
 
 function showSystemNotification(id, title, message) {
   try {
-    chrome.notifications.create(id, {
+    chrome.notifications.create(String(id), {
       type: 'basic',
-      iconUrl: 'icons/icon-128.png',
-      title,
-      message,
-      priority: 2
+      iconUrl: chrome.runtime.getURL('icons/icon-128.png'),
+      title: String(title || ''),
+      message: String(message || '')
     });
   } catch (e) {}
 }
@@ -302,6 +324,9 @@ async function updateExtensionBadge(stateInput) {
     const tFormatted = formatClockTime(next.ts, city.tz, use24h, lang);
 
     chrome.action.setBadgeBackgroundColor({ color: '#d97706' });
+    if (chrome.action.setBadgeTextColor) {
+      try { chrome.action.setBadgeTextColor({ color: '#ffffff' }); } catch (e) {}
+    }
     chrome.action.setBadgeText({ text: badgeText });
 
     let titleText = `القادمة: ${pName} (${tFormatted}) — بعد ${diffMins} دقيقة`;

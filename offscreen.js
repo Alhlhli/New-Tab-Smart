@@ -1,5 +1,5 @@
 /**
- * New Tab Smart v2.1.0 — Offscreen Audio Engine (Manifest V3)
+ * New Tab Smart v3.0.0 — Offscreen Audio Engine (Manifest V3)
  * يشغّل الأذان والتنبيهات ومؤقت التركيز في الخلفية حتى عند إغلاق جميع تبويبات الصفحة الجديدة.
  * يدعم:
  * 1) الملفات الصوتية المخصصة المحفوظة محلياً في IndexedDB (adhan-audio / remind-audio)
@@ -46,7 +46,7 @@ function stopActiveAudio() {
   }
 }
 
-// قراءة الملف المخصص من قاعدة IndexedDB المشتركة مع صفحة التبويب
+// قراءة الملف المخصص من قاعدة IndexedDB المشتركة مع صفحة التبويب (متوافق مع Firefox و Chrome)
 function getCustomBlobFromIndexedDB(fileId) {
   return new Promise((resolve) => {
     try {
@@ -61,7 +61,16 @@ function getCustomBlobFromIndexedDB(fileId) {
         try {
           const tx = db.transaction('files', 'readonly');
           const req = tx.objectStore('files').get(fileId);
-          tx.oncomplete = () => { db.close(); resolve(req.result || null); };
+          tx.oncomplete = () => {
+            db.close();
+            const val = req.result;
+            if (!val) return resolve(null);
+            if (val instanceof Blob) return resolve(val);
+            if (val && val.buffer) {
+              return resolve(new Blob([val.buffer], { type: val.type || 'audio/mpeg' }));
+            }
+            resolve(null);
+          };
           tx.onerror = tx.onabort = () => { db.close(); resolve(null); };
         } catch (err) {
           db.close();
@@ -231,9 +240,16 @@ async function handleAudioCommand(payload) {
   return { ok: false };
 }
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message && message.target === 'offscreen-audio') {
-    handleAudioCommand(message.payload).then(sendResponse);
-    return true;
-  }
-});
+// إتاحة المحرك الصوتي مباشرة لصفحة الخلفية في Firefox (Background Event Page)
+if (typeof self !== 'undefined') {
+  self.handleAudioCommand = handleAudioCommand;
+}
+
+if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message && message.target === 'offscreen-audio') {
+      handleAudioCommand(message.payload).then(sendResponse);
+      return true;
+    }
+  });
+}

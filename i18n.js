@@ -333,14 +333,20 @@
     ['كبّر خط الشرائط لتكبير الأيقونات والنصوص، وغيّر عرض شريط الأدوات أو بدّل موضع الشريطين.', 'Increase the toolbar font to enlarge icons and text, change the toolbar width, or swap the two bars.', 'Augmentez la police des barres pour agrandir icônes et textes, changez la largeur de la barre d’outils ou inversez les deux barres.'],
     ['إخفاء عناصر الشرائط', 'Hide toolbar items', 'Masquer des éléments des barres'],
     ['إظهار الكل', 'Show all', 'Tout afficher'],
+    ['نقل أداة الذكاء المحددة (أو اسحبها بالفأرة)', 'Move the focused AI tool (or drag it with the mouse)', 'Déplacer l’outil IA sélectionné (ou le glisser à la souris)'],
+    ['اسحب أي أداة في شريط الذكاء لإعادة ترتيبها، أو استخدم عجلة الفأرة للتمرير. من لوحة المفاتيح: Ctrl+Shift+السهم لنقل الأداة المحددة.', 'Drag any tool in the AI bar to reorder it, or use the mouse wheel to scroll. From the keyboard: Ctrl+Shift+Arrow moves the focused tool.', 'Glissez un outil de la barre IA pour le réorganiser, ou utilisez la molette pour faire défiler. Au clavier : Ctrl+Maj+Flèche déplace l’outil sélectionné.'],
+    ['ترتيب ذكي حسب الاستخدام', 'Smart sort by usage', 'Tri intelligent selon l’usage'],
+    ['تتقدم الأدوات الأكثر فتحاً عند فتح كل تبويب جديد', 'The most-opened tools move forward on every new tab', 'Les outils les plus ouverts passent devant à chaque nouvel onglet'],
+    ['إعادة الترتيب الافتراضي', 'Restore default order', 'Rétablir l’ordre par défaut'],
+    ['الأدوات الأكثر استخداماً ستتقدم في الشريط.', 'The most-used tools will move forward in the bar.', 'Les outils les plus utilisés passeront devant dans la barre.'],
+    ['أُعيد ترتيب شريط الذكاء إلى الوضع الافتراضي.', 'The AI bar order was restored to default.', 'L’ordre de la barre IA a été rétabli par défaut.'],
+    ['أُوقف الترتيب الذكي لأنك رتّبت الأدوات يدوياً.', 'Smart sort was turned off because you reordered manually.', 'Le tri intelligent a été désactivé car vous avez réorganisé manuellement.'],
     ['انقر بالزر الأيمن على أي أيقونة في الشريط لإخفائها فوراً، أو استخدم القائمة أدناه لاستعادتها.', 'Right-click any icon in the bar to hide it instantly, or use the list below to restore it.', 'Faites un clic droit sur une icône de la barre pour la masquer, ou utilisez la liste ci-dessous pour la restaurer.'],
     ['✓ إظهار • ⠿ سحب • ↔ حجم • Aa خط', '✓ Show • ⠿ Drag • ↔ Size • Aa Font', '✓ Afficher • ⠿ Glisser • ↔ Taille • Aa Police'],
     ['اسحب لتحريك البطاقة', 'Drag to move the card', 'Glissez pour déplacer la carte'],
     ['اسحب من الزاوية لتكبير أو تصغير البطاقة', 'Drag the corner to resize the card', 'Glissez le coin pour redimensionner la carte'],
     ['تحريك البطاقة', 'Move card', 'Déplacer la carte'],
     ['تغيير حجم البطاقة', 'Resize card', 'Redimensionner la carte'],
-    ['تحريك طفيف للبكسلات (Burn-in)', 'Slight pixel shifting (burn-in)', 'Léger décalage des pixels (burn-in)'],
-    ['لحماية شاشات OLED والتلفزيونات', 'Protects OLED screens and TVs', 'Protège les écrans OLED et les téléviseurs'],
     ['إرجاع كل الإعدادات الافتراضية', 'Restore all default settings', 'Rétablir tous les paramètres par défaut'],
     ['يمسح الإعدادات والتخطيط والعدادات والمهام ويعيد الصفحة لوضعها الأصلي (بعد تأكيد).', 'Clears settings, layout, counters and tasks and restores the page to its original state (after confirmation).', 'Efface paramètres, disposition, compteurs et tâches et rétablit la page à son état d’origine (après confirmation).'],
     ['اضغط مرة أخرى للتأكيد', 'Press again to confirm', 'Appuyez à nouveau pour confirmer'],
@@ -624,7 +630,47 @@
     ['الاختصارات', 'Shortcuts', 'Raccourcis'],
     ['تلميحات اختصارات لوحة المفاتيح', 'Keyboard shortcut hints', 'Astuces des raccourcis clavier'],
     ['تلميحات اختصارات لوحة المفاتيح (اختصار: ?)', 'Keyboard shortcut hints (shortcut: ?)', 'Astuces des raccourcis clavier (raccourci : ?)'],
-    ['إظهار تلميحات الاختصارات', 'Show shortcut hints', 'Afficher les astuces de raccourcis'],
+    ['إظهار الاختصارات وتلميحاتها', 'Show shortcuts and hints', 'Afficher les raccourcis et astuces'],
+    ['عرض شارات مفاتيح الاختصار والتلميحات المنبثقة على الأزرار', 'Show keyboard shortcut badges and hover hints on buttons', 'Afficher les badges et infobulles de raccourcis sur les boutons'],
+    ['اختصارات مواقع التواصل', 'Social media shortcuts', 'Raccourcis des réseaux sociaux'],
+    ['تغيير الذكر', 'Change dhikr', 'Changer le dhikr'],
+    ['فتح فيسبوك', 'Open Facebook', 'Ouvrir Facebook'],
+    ['فتح إكس (X)', 'Open X', 'Ouvrir X'],
+    ['فتح واتساب', 'Open WhatsApp', 'Ouvrir WhatsApp'],
+    ['فتح تيليجرام', 'Open Telegram', 'Ouvrir Telegram'],
+    ['فتح البريد الإلكتروني (Gmail)', 'Open Email (Gmail)', 'Ouvrir la messagerie (Gmail)'],
+    ['فتح يوتيوب', 'Open YouTube', 'Ouvrir YouTube'],
+    ['فتح ديسكورد', 'Open Discord', 'Ouvrir Discord'],
+    ['قارئ هذا الأسبوع', 'Reciter of the week', 'Récitateur de la semaine'],
+    ['قارئ هذا الأسبوع:', 'Reciter of the week:', 'Récitateur de la semaine :'],
+    ['وضع هادئ', 'Calm Mode', 'Mode calme'],
+    ['الوضع الكامل', 'Full Mode', 'Mode complet'],
+    ['الوضع الهادئ (إخفاء البطاقات الثانوية)', 'Calm Mode (hide secondary cards)', 'Mode calme (masquer les cartes secondaires)'],
+    ['إبقاء الساعة والصلاة والآية والبحث فقط لصفحة أكثر هدوءاً', 'Keep only clock, prayer, ayah, and search for a quieter dashboard', 'Garder uniquement l’horloge, la prière, le verset et la recherche'],
+    ['تفعيل اختصارات لوحة المفاتيح', 'Enable keyboard shortcuts', 'Activer les raccourcis clavier'],
+    ['تعطيلها يمنع الفتح العرضي عند الضغط على الأحرف المفردة', 'Disable to prevent accidental triggers on single-letter keys', 'Désactiver pour éviter les déclenchements accidentels'],
+    ['الكل', 'All', 'Tout'],
+    ['قيد التنفيذ', 'Active', 'En cours'],
+    ['المنجزة', 'Done', 'Terminées'],
+    ['يومية', 'Daily', 'Quotidien'],
+    ['مسح المنجزة', 'Clear done', 'Effacer terminées'],
+    ['عاجل', 'Urgent', 'Urgent'],
+    ['متوسط', 'Medium', 'Moyen'],
+    ['عادي', 'Normal', 'Normal'],
+    ['مهمة يومية (تُعاد كل صباح)', 'Daily task (resets every morning)', 'Tâche quotidienne (réinitialisée chaque matin)'],
+    ['مهمة يومية', 'Daily task', 'Tâche quotidienne'],
+    ['ملاحظة قصيرة (اختياري)...', 'Short note (optional)...', 'Note courte (facultatif)...'],
+    ['أضف خطوة فرعية...', 'Add subtask...', 'Ajouter une sous-tâche...'],
+    ['تثبيت قائمة المهام كبطاقة على اللوحة', 'Pin tasks card on dashboard', 'Épingler les tâches sur le tableau'],
+    ['إلغاء تثبيت البطاقة على اللوحة', 'Unpin tasks card', 'Détacher la carte des tâches'],
+    ['المهام اليومية', 'Daily Tasks', 'Tâches du jour'],
+    ['تعديل المهمة', 'Edit task', 'Modifier la tâche'],
+    ['المهام الفرعية', 'Subtasks', 'Sous-tâches'],
+    ['خيارات المهمة (أولوية، موعد، تكرار، ملاحظة)', 'Task options (priority, due, daily, note)', 'Options (priorité, échéance, quotidien, note)'],
+    ['قائمة المهام فارغة — أضف مهمة جديدة أعلاه.', 'No tasks yet — add a new task above.', 'Aucune tâche — ajoutez-en une ci-dessus.'],
+    ['أحسنت! أتممت جميع مهامك الحالية.', 'Great job! All active tasks are done.', 'Bravo ! Toutes vos tâches en cours sont terminées.'],
+    ['لا توجد مهام منجزة بعد.', 'No completed tasks yet.', 'Aucune tâche terminée pour le moment.'],
+    ['لا توجد مهام يومية متكررة بعد.', 'No recurring daily tasks yet.', 'Aucune tâche quotidienne récurrente.'],
     ['عرض شارات مفاتيح الاختصار السريعة على الأزرار', 'Show quick keyboard shortcut badges on buttons', 'Afficher les badges de raccourcis clavier sur les boutons'],
     ['عرض قائمة اختصارات لوحة المفاتيح', 'Show keyboard shortcuts list', 'Afficher la liste des raccourcis clavier'],
     ['استخدم هذه الاختصارات للتحكم السريع باللوحة في أي وقت (أثناء عدم الكتابة في حقول الإدخال):', 'Use these shortcuts to control the dashboard quickly at any time (when not typing in input fields):', 'Utilisez ces raccourcis pour contrôler rapidement le tableau de bord à tout moment (hors champs de saisie) :'],
@@ -636,7 +682,7 @@
     ['فتح / إغلاق أدوات قوقل', 'Open / close Google tools', 'Ouvrir / fermer les outils Google'],
     ['تغيير المدينة والموقع', 'Change city & location', 'Changer de ville et de position'],
     ['تغيير الثيم والألوان', 'Change theme & colors', 'Changer le thème et les couleurs'],
-    ['التركيز على شريط بحث قوقل', 'Focus Google search bar', 'Cibler la barre de recherche Google'],
+    ['التركيز على شريط البحث', 'Focus search bar', 'Cibler la barre de recherche'],
     ['عرض آية وتدبّر جديد', 'Show another verse & reflection', 'Afficher un autre verset et méditation'],
     ['تشغيل / إيقاف تلاوة الآية', 'Play / stop verse recitation', 'Lire / arrêter la récitation du verset'],
     ['تشغيل / إيقاف سورة الكهف (يوم الجمعة)', 'Play / stop Surah Al-Kahf (Friday)', 'Lire / arrêter Sourate Al-Kahf (vendredi)'],
@@ -841,20 +887,48 @@
     textRec.set(node, { src, out });
   }
 
+  const SHORTCUT_HINT_RE = /\s*\((?:اختصار|Shortcut|Raccourci)\s*:\s*[^)]+\)\s*/gi;
+  const SHORTCUT_ENTER_RE = /\s*\(Enter\)\s*/gi;
+  const PURE_SHORTCUT_HINT_RE = /^(?:اضغط\s*\/\s*للبحث السريع|Press\s*\/\s*for quick search|Appuyez sur\s*\/\s*pour rechercher|اختصار التركيز على البحث|Focus search shortcut|Raccourci de recherche)$/i;
+
+  function stripShortcutHintText(str) {
+    if (!str) return '';
+    const trimmed = String(str).trim();
+    if (PURE_SHORTCUT_HINT_RE.test(trimmed)) return '';
+    return trimmed.replace(SHORTCUT_HINT_RE, ' ').replace(SHORTCUT_ENTER_RE, ' ').replace(/\s{2,}/g, ' ').trim();
+  }
+
   function processAttrs(el) {
     if (el.nodeType !== 1 || skipped(el)) return;
     let recs = attrRec.get(el);
+    const hideHints = document.body && document.body.classList.contains('hide-shortcut-hints') && !el.closest('#shortcutsPopover');
     for (let i = 0; i < ATTRS.length; i++) {
       const a = ATTRS[i];
-      if (!el.hasAttribute(a)) continue;
-      const cur = el.getAttribute(a);
       const rec = recs && recs[a];
-      const src = rec && cur === rec.out ? rec.src : cur;
-      if (!AR.test(src)) { if (rec) delete recs[a]; continue; }
-      const out = lang === 'ar' ? src : t(src);
-      if (out !== cur) el.setAttribute(a, out);
+      const hasAttr = el.hasAttribute(a);
+      if (!hasAttr && !(a === 'title' && rec && rec.removedForHints)) continue;
+      const cur = hasAttr ? el.getAttribute(a) : '';
+      const src = rec && (cur === rec.out || (rec.removedForHints && !hasAttr)) ? rec.src : cur;
+      const isHintTitle = a === 'title' && (SHORTCUT_HINT_RE.test(src) || SHORTCUT_ENTER_RE.test(src) || PURE_SHORTCUT_HINT_RE.test(src.trim()));
+      SHORTCUT_HINT_RE.lastIndex = 0;
+      SHORTCUT_ENTER_RE.lastIndex = 0;
+      if (!AR.test(src) && !isHintTitle) { if (rec) delete recs[a]; continue; }
+      let out = lang === 'ar' ? src : (AR.test(src) ? t(src) : src);
+      let removedForHints = false;
+      if (a === 'title' && hideHints) {
+        const stripped = stripShortcutHintText(out);
+        if (stripped !== out) {
+          out = stripped;
+          if (!out) removedForHints = true;
+        }
+      }
+      if (removedForHints) {
+        if (hasAttr) el.removeAttribute(a);
+      } else if (out !== cur || !hasAttr) {
+        el.setAttribute(a, out);
+      }
       if (!recs) { recs = {}; attrRec.set(el, recs); }
-      recs[a] = { src, out };
+      recs[a] = { src, out, removedForHints };
     }
   }
 
@@ -928,8 +1002,10 @@
     try { localStorage.setItem(KEY, lang); } catch (e) { /* التخزين غير متاح */ }
     try {
       if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-        chrome.storage.local.set({ [KEY]: lang });
-        if (chrome.storage.sync) chrome.storage.sync.set({ [KEY]: lang });
+        chrome.storage.local.set({ [KEY]: lang }, () => {
+          const error = chrome.runtime && chrome.runtime.lastError;
+          if (error) console.warn('[New Tab Smart] Language preference could not be persisted:', error.message);
+        });
       }
     } catch (e) {}
     applyDocumentAttrs();
@@ -965,7 +1041,73 @@
     });
   }
 
+  // نظام الترجمة الصريح عبر ملفات JSON (locales/ar.json, en.json, fr.json) مع دعم data-i18n
+  const jsonDictCache = {};
+
+  async function loadJsonLocale(targetLang) {
+    if (jsonDictCache[targetLang]) return jsonDictCache[targetLang];
+    try {
+      const url = (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL)
+        ? chrome.runtime.getURL(`locales/${targetLang}.json`)
+        : `locales/${targetLang}.json`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data && typeof data === 'object') {
+        jsonDictCache[targetLang] = data;
+        return data;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function tKey(key, fallback = '') {
+    const dict = jsonDictCache[lang];
+    if (dict && Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+    return fallback || key;
+  }
+
+  function applyExplicitKeys(root = document.body) {
+    const dict = jsonDictCache[lang];
+    if (!root || !dict) return;
+    const hideHints = document.body && document.body.classList.contains('hide-shortcut-hints');
+    root.querySelectorAll('[data-i18n]').forEach((el) => {
+      const val = dict[el.dataset.i18n];
+      if (typeof val === 'string') el.textContent = val;
+    });
+    root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const val = dict[el.dataset.i18nPlaceholder];
+      if (typeof val === 'string') el.setAttribute('placeholder', val);
+    });
+    root.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      let val = dict[el.dataset.i18nTitle];
+      if (typeof val !== 'string') return;
+      if (hideHints && !el.closest('#shortcutsPopover')) val = stripShortcutHintText(val);
+      if (val) el.setAttribute('title', val);
+      else el.removeAttribute('title');
+    });
+  }
+
+  function refreshTooltips() {
+    if (!document.body) return;
+    if (observer) observer.disconnect();
+    try {
+      walk(document.body);
+      applyExplicitKeys(document.body);
+    } finally { observe(); }
+  }
+
+  // تحميل ملف اللغة الحالية بصمت فور البدء
+  loadJsonLocale(lang).then(() => { if (document.body) applyExplicitKeys(document.body); });
+  document.addEventListener('tv-lang-change', () => {
+    loadJsonLocale(lang).then(() => { if (document.body) applyExplicitKeys(document.body); });
+  });
+
   window.I18N = {
+    refreshTooltips,
+    tKey,
+    loadJsonLocale,
+    applyExplicitKeys,
     t,
     lang: () => lang,
     dir: () => LANGS[lang].dir,
@@ -977,7 +1119,7 @@
     langs: LANGS
   };
 
-  // نبدأ عند اكتمال بناء DOM (يعمل app.js قبل هذا الحدث لأنه آخر سكربت في الصفحة)
+  // نبدأ عند اكتمال بناء DOM؛ وحدات التطبيق الكلاسيكية تُحمّل بعد هذا الملف بالترتيب المحدد في index.html
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

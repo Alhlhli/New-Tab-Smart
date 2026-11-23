@@ -1,0 +1,1319 @@
+/* New Tab Smart — Widgets, Clocks, Tasbih, Kahf, Tasks & Modals */
+    /* ---------- بحث قوقل العلوي ---------- */
+    #googleSearchBar { direction: rtl; }
+    #googleSearchBar input { outline: none; border: none; background: transparent; }
+    #googleSearchBar input::placeholder { opacity: .55; }
+
+    /* ---------- مؤقت التركيز (بومودورو) بجانب الوقت الآن ---------- */
+    .pomodoro-btn {
+      width: 1.35rem; height: 1.35rem; border-radius: .45rem;
+      background: var(--accent-color); color: #0f172a;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: opacity .15s ease, transform .15s ease;
+    }
+    .pomodoro-btn:hover { opacity: .9; transform: scale(1.08); }
+    .pomodoro-btn-alt { background: var(--card-subtle-bg); color: var(--accent-color); border: 1px solid rgb(var(--accent-rgb) / .4); }
+
+    /* ---------- تباين الألوان: حدود أوضح وخطوط باهتة أقرب للقراءة ---------- */
+    .tv-panel, .tv-accent-panel {
+      border-color: var(--panel-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .28), 0 0 0 1px rgba(0, 0, 0, .03);
+    }
+    .footer-dock, .corner-btn {
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .25), 0 0 0 1px rgba(0, 0, 0, .04);
+    }
+    .opacity-55, .opacity-60, .opacity-65 { opacity: .74 !important; }
+
+    /* ---------- مفكرة سريعة ---------- */
+    #scratchArea { direction: rtl; resize: none; user-select: text; }
+
+    /* ---------- تلميح الطقس التفصيلي ---------- */
+    #weatherTooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      transition: opacity .15s ease;
+      white-space: nowrap;
+    }
+
+    /* شريط تقدم ورد التسبيح */
+    #tasbihProgressBar { min-width: 0; border-radius: 9999px; }
+
+    /* ================================================================
+       حجم الواجهة العام: معامل محتوى موحّد يضرب كل مقاسات الخط
+       (--ui-scale) فيتكبر محتوى كل البطاقات والأشرطة مع بقاء أماكنها
+       ثابتة، وعند الامتلاء يصبح لوح البطاقات قابلاً للتمرير دون قطع.
+       ================================================================ */
+    html[data-ui-scale] #dashboardMain { overflow-y: auto !important; }
+  
+    /* =====================================================================
+       v1.2 — اللغات (LTR) + مؤقت التركيز + تكيّف بطاقة التواصل
+       ===================================================================== */
+
+    /* ---------- اتجاه LTR (الإنجليزية/الفرنسية): قلب هوامش الأيقونات ---------- */
+    html[dir="ltr"] .ml-0\.5 { margin-left: 0; margin-right: 0.125rem; }
+    html[dir="ltr"] .ml-1 { margin-left: 0; margin-right: 0.25rem; }
+    html[dir="ltr"] .ml-2 { margin-left: 0; margin-right: 0.5rem; }
+    html[dir="ltr"] .ml-3 { margin-left: 0; margin-right: 0.75rem; }
+    html[dir="ltr"] .mr-1 { margin-right: 0; margin-left: 0.25rem; }
+    html[dir="ltr"] .mr-auto { margin-right: 0; margin-left: auto; }
+    html[dir="ltr"] .pr-0\.5 { padding-right: 0; padding-left: 0.125rem; }
+    html[dir="ltr"] #googleSearchBar { direction: ltr; }
+    html[dir="ltr"] .text-right { text-align: left; }
+    html[dir="ltr"] body { font-family: 'Cairo', 'Tajawal', system-ui, sans-serif; }
+    .lang-en .font-amiri, .lang-fr .font-amiri { letter-spacing: 0; }
+
+    /* ---------- اختيار اللغة ---------- */
+    .lang-btn {
+      padding: 0.5rem 0.25rem; border-radius: 0.75rem; font-weight: 800; font-size: 11px;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .lang-btn:hover { background: rgba(255,255,255,.1); }
+    .lang-btn.is-active { background: var(--accent-color); color: #0f172a; border-color: var(--accent-color); }
+
+    /* ---------- مؤقت التركيز المكبَّر داخل بطاقة الساعة ---------- */
+    #widgetDigitalClock { gap: 0.75rem 1rem; }
+    .pomo-card {
+      --pomo-size: calc(clamp(72px, 7vw, 124px) * var(--ui-scale, 1) * var(--wfs, 1));
+      --pomo-color: var(--accent-color);
+      display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+      padding: 0.5rem 0.7rem; border-radius: 1.25rem;
+      background: rgba(0,0,0,.22); border: 1px solid rgb(var(--accent-rgb) / .35);
+      flex-shrink: 0; direction: ltr;
+    }
+    .pomo-card[data-mode="short"], .pomo-card[data-mode="long"] { --pomo-color: #34d399; }
+    .pomo-mode {
+      direction: rtl; font-weight: 800; white-space: nowrap; line-height: 1;
+      font-size: calc(10px * var(--ui-scale, 1) * var(--wfs, 1));
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      color: var(--pomo-color); background: rgb(var(--accent-rgb) / .12); border: 1px solid currentColor;
+    }
+    html[dir="ltr"] .pomo-mode { direction: ltr; }
+    .pomo-ring { position: relative; width: var(--pomo-size); height: var(--pomo-size); cursor: pointer; }
+    .pomo-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+    .pomo-ring .track { fill: none; stroke: rgba(150,150,150,.22); stroke-width: 7; }
+    .pomo-ring .bar {
+      fill: none; stroke: var(--pomo-color); stroke-width: 7; stroke-linecap: round;
+      stroke-dasharray: 276.46; stroke-dashoffset: 0; transition: stroke-dashoffset .35s linear, stroke .3s ease;
+      filter: drop-shadow(0 0 4px var(--glow-color));
+    }
+    .pomo-time {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-family: ui-monospace, 'Cairo', monospace; font-weight: 900; color: var(--clock-num-color);
+      font-size: calc(var(--pomo-size) * .25); letter-spacing: -.02em;
+    }
+    .pomo-ctrls { display: flex; align-items: center; gap: 0.3rem; }
+    .pomo-btn2 {
+      width: calc(1.7rem * var(--ui-scale, 1)); height: calc(1.7rem * var(--ui-scale, 1));
+      border-radius: .6rem; display: flex; align-items: center; justify-content: center;
+      background: rgb(var(--accent-rgb) / .12); color: var(--accent-color);
+      border: 1px solid rgb(var(--accent-rgb) / .4); transition: transform .15s ease, background .15s ease;
+      font-size: calc(11px * var(--ui-scale, 1));
+    }
+    .pomo-btn2:hover { transform: scale(1.1); background: rgb(var(--accent-rgb) / .28); }
+    .pomo-btn2.primary { background: var(--pomo-color); color: #0f172a; border-color: transparent; width: calc(2.1rem * var(--ui-scale, 1)); height: calc(2.1rem * var(--ui-scale, 1)); }
+    .pomo-dots { display: flex; gap: 4px; direction: ltr; }
+    .pomo-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(150,150,150,.35); }
+    .pomo-dot.done { background: var(--pomo-color); }
+    .pomo-dot.now { background: transparent; border: 1.5px solid var(--pomo-color); }
+
+    /* ---------- لوحة التركيز الكاملة ---------- */
+    #focusOverlay {
+      position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
+      padding: 1rem; background: rgba(0,0,0,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      overflow-y: auto;
+    }
+    #focusOverlay.hidden { display: none; }
+    #focusOverlay .focus-panel {
+      --pomo-color: var(--accent-color);
+      width: min(100%, 560px); max-height: calc(100dvh - 2rem); overflow-y: auto;
+      border-radius: 1.75rem; padding: 1.25rem; background: var(--modal-bg); color: var(--text-main);
+      border: 1.5px solid var(--panel-border); box-shadow: 0 20px 60px rgba(0,0,0,.55);
+    }
+    #focusOverlay .focus-panel[data-mode="short"], #focusOverlay .focus-panel[data-mode="long"] { --pomo-color: #34d399; }
+    .focus-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; padding: .3rem; border-radius: 1rem; background: var(--card-subtle-bg); }
+    .focus-tab { padding: .5rem .25rem; border-radius: .75rem; font-weight: 800; font-size: 12px; opacity: .75; transition: all .2s ease; }
+    .focus-tab:hover { opacity: 1; }
+    .focus-tab.is-active { background: var(--pomo-color); color: #0f172a; opacity: 1; }
+    .focus-ring { position: relative; width: min(68vw, 300px); height: min(68vw, 300px); margin: 1rem auto; direction: ltr; }
+    .focus-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .focus-ring .track { fill: none; stroke: rgba(150,150,150,.2); stroke-width: 5; }
+    .focus-ring .bar {
+      fill: none; stroke: var(--pomo-color); stroke-width: 5; stroke-linecap: round;
+      stroke-dasharray: 276.46; transition: stroke-dashoffset .35s linear, stroke .3s ease;
+      filter: drop-shadow(0 0 8px var(--glow-color));
+    }
+    .focus-ring .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; }
+    .focus-big { font-family: ui-monospace, 'Cairo', monospace; font-weight: 900; font-size: clamp(2.6rem, 14vw, 4.6rem); line-height: 1; color: var(--clock-num-color); letter-spacing: -.03em; }
+    .focus-ctrl-row { display: flex; align-items: center; justify-content: center; gap: .6rem; flex-wrap: wrap; }
+    .focus-round-btn {
+      width: 3rem; height: 3rem; border-radius: 1rem; display: flex; align-items: center; justify-content: center;
+      background: rgb(var(--accent-rgb) / .12); color: var(--accent-color); border: 1px solid rgb(var(--accent-rgb) / .4);
+      font-size: 1rem; transition: transform .15s ease, background .15s ease;
+    }
+    .focus-round-btn:hover { transform: scale(1.08); background: rgb(var(--accent-rgb) / .28); }
+    .focus-round-btn.primary { width: 4.2rem; height: 4.2rem; border-radius: 1.4rem; background: var(--pomo-color); color: #0f172a; border-color: transparent; font-size: 1.5rem; }
+    .focus-adj { min-width: 2.9rem; padding: .35rem .5rem; border-radius: .7rem; font-weight: 800; font-size: 11px; font-family: ui-monospace, monospace;
+      background: var(--card-subtle-bg); border: 1px solid rgb(var(--accent-rgb) / .3); transition: background .15s ease; direction: ltr; }
+    .focus-adj:hover { background: rgb(var(--accent-rgb) / .25); }
+    .focus-num {
+      width: 4.2rem; text-align: center; padding: .35rem .25rem; border-radius: .6rem; font-weight: 800; font-family: ui-monospace, monospace;
+      background: var(--card-subtle-bg); border: 1px solid rgb(var(--accent-rgb) / .35); color: var(--text-main); outline: none; direction: ltr;
+    }
+    .focus-num:focus { border-color: var(--accent-color); box-shadow: 0 0 0 2px var(--glow-color); }
+    .focus-row { background: var(--card-subtle-bg); }
+    .focus-stat { padding: .55rem; border-radius: .9rem; background: var(--card-subtle-bg); text-align: center; }
+    #focusOverlay:fullscreen { background: var(--bg-gradient, #000); }
+    @media (max-width: 639px) { .pomo-card { flex-direction: row; flex-wrap: wrap; justify-content: center; } }
+
+    /* ---------- بطاقة التواصل: تكيّف ذكي مع تكبير/تصغير الصفحة ---------- */
+    #widgetSocialDock {
+      --soc-size: 46px; --soc-gap: 8px;
+      gap: var(--soc-gap);
+      flex-wrap: nowrap; overflow: hidden;
+      justify-content: center;
+      container-type: inline-size;
+    }
+    #widgetSocialDock a {
+      position: relative;
+      width: var(--soc-size); height: var(--soc-size); min-width: 0; flex: 0 0 auto;
+      border-radius: calc(var(--soc-size) * .3);
+    }
+    .social-kbd-hint {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8px;
+      padding: 0.03rem 0.28rem;
+      line-height: 1.1;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    #widgetSocialDock a i { font-size: calc(var(--soc-size) * .46); line-height: 1; }
+    #widgetSocialDock.is-wrapped { flex-wrap: wrap; align-content: center; row-gap: var(--soc-gap); }
+    #widgetSocialDock.is-compact { padding-inline: .4rem; }
+    @media (max-width: 1023px) {
+      #widgetSocialDock { overflow: hidden; }
+    }
+  
+    /* =====================================================================
+       v1.3 — صلوات أكبر وأوضح • عدّاد تسبيح مكبّر • مؤقت بإطار فقط • تعتيم اللوحة
+       ===================================================================== */
+
+    /* ---------- شريط مواقيت الصلاة ---------- */
+    #widgetPrayerRowBar { padding: .6rem .6rem .95rem; }
+    #prayersRowGrid { gap: .65rem; }
+    .prayer-tile {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: calc(.3rem * var(--ui-scale, 1));
+      padding: clamp(.45rem, 1.3vh, .9rem) .3rem;
+      min-height: clamp(4.8rem, 12vh, 7.6rem);
+      border-radius: 1.15rem;
+      background: var(--card-subtle-bg); border: 1.5px solid var(--panel-border);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .pt-name {
+      font-weight: 800; line-height: 1.2; color: var(--text-main);
+      font-size: calc(clamp(.95rem, 1.35vw, 1.3rem) * var(--ui-scale, 1) * var(--wfs, 1));
+    }
+    .pt-icon {
+      line-height: 1; color: var(--accent-color);
+      font-size: calc(clamp(1.5rem, 2.5vw, 2.4rem) * var(--ui-scale, 1) * var(--wfs, 1));
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,.18));
+    }
+    .prayer-tile[data-prayer="fajr"] .pt-icon { color: #8b5cf6; }
+    .prayer-tile[data-prayer="sunrise"] .pt-icon { color: #f97316; }
+    .prayer-tile[data-prayer="dhuhr"] .pt-icon { color: #eab308; }
+    .prayer-tile[data-prayer="asr"] .pt-icon { color: #f59e0b; }
+    .prayer-tile[data-prayer="maghrib"] .pt-icon { color: #ea580c; }
+    .prayer-tile[data-prayer="isha"] .pt-icon { color: #d4a017; }
+    .pt-time {
+      font-family: ui-monospace, 'Cairo', monospace; font-weight: 900; line-height: 1.1; letter-spacing: -.01em;
+      color: var(--text-main); opacity: .92; white-space: nowrap;
+      font-size: calc(clamp(1.05rem, 1.65vw, 1.65rem) * var(--ui-scale, 1) * var(--wfs, 1));
+    }
+    .prayer-tile.is-next {
+      background: rgb(var(--accent-rgb) / .16); border-color: var(--accent-color);
+      box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / .35), 0 10px 26px var(--glow-color);
+      transform: translateY(-2px);
+    }
+    .prayer-tile.is-next .pt-name, .prayer-tile.is-next .pt-time { color: var(--accent-color); opacity: 1; }
+    .pt-badge {
+      position: absolute; bottom: -.62rem; left: 50%; transform: translateX(-50%);
+      padding: .12rem .8rem; border-radius: 999px; white-space: nowrap; font-weight: 800;
+      background: var(--accent-color); color: #0f172a;
+      font-size: calc(.72rem * var(--ui-scale, 1) * var(--wfs, 1));
+      box-shadow: 0 3px 8px rgba(0,0,0,.25);
+    }
+
+    /* ---------- بطاقة ذكر الساعة وعدّاد التسبيح (مكبّرة) ---------- */
+    .tasbih-main-btn {
+      padding: .8rem .6rem;
+      font-size: calc(1.05rem * var(--ui-scale, 1) * var(--wfs, 1));
+      border: 1.5px solid rgb(var(--accent-rgb) / .45);
+    }
+    .tasbih-main-count { font-size: calc(1.45rem * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.15; min-width: 2.4rem; }
+    .tasbih-wird { margin-top: .6rem; padding: .55rem .6rem .5rem; border-radius: 1rem; background: var(--card-subtle-bg); border: 1px solid rgb(var(--accent-rgb) / .25); }
+    .tw-head { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .4rem; }
+    .tw-label { font-weight: 800; font-size: calc(.82rem * var(--ui-scale, 1) * var(--wfs, 1)); flex: 1; text-align: start; }
+    .tw-pct { font-weight: 800; color: var(--accent-color); font-size: calc(.8rem * var(--ui-scale, 1) * var(--wfs, 1)); }
+    .tw-count { font-family: ui-monospace, 'Cairo', monospace; font-weight: 800; font-size: calc(1.05rem * var(--ui-scale, 1) * var(--wfs, 1)); display: inline-flex; align-items: baseline; gap: 2px; }
+    .tw-count b { color: var(--accent-color); font-size: 1.2em; }
+    .tw-count i { opacity: .5; font-style: normal; }
+    .tw-track { position: relative; height: calc(.8rem * var(--ui-scale, 1)); border-radius: 999px; background: rgba(0,0,0,.18); overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,.25); }
+    .tw-fill {
+      height: 100%; border-radius: 999px; min-width: 0;
+      background: linear-gradient(90deg, rgb(var(--accent-rgb) / .65), var(--accent-color));
+      box-shadow: 0 0 10px var(--glow-color); transition: width .35s ease;
+    }
+    .tasbih-wird.is-done .tw-fill { background: linear-gradient(90deg, #34d399, #10b981); box-shadow: 0 0 12px rgba(16,185,129,.6); }
+    .tasbih-wird.is-done .tw-pct { color: #10b981; }
+    .tw-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .45rem; min-height: 1.3rem; }
+    .tw-reset {
+      display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: 999px; font-weight: 700;
+      font-size: calc(.72rem * var(--ui-scale, 1) * var(--wfs, 1)); color: var(--text-main); opacity: .8;
+      border: 1px solid rgb(var(--accent-rgb) / .4); background: transparent; transition: all .15s ease;
+    }
+    .tw-reset:hover { opacity: 1; background: rgb(var(--accent-rgb) / .18); }
+    .tw-note { font-weight: 700; color: #10b981; font-size: calc(.72rem * var(--ui-scale, 1) * var(--wfs, 1)); }
+
+    /* ---------- مؤقت التركيز: إطار فقط، يتمدّد ليملأ الفراغ ---------- */
+    .pomo-card {
+      background: transparent !important; box-shadow: none;
+      border: 2px solid rgb(var(--accent-rgb) / .55); border-radius: 1.6rem;
+      flex: 1 1 150px; min-width: 130px; align-self: stretch;
+      margin-inline: .25rem; padding: .7rem .6rem;
+      justify-content: space-evenly; gap: .5rem;
+      container-type: size;            /* لا يزيد ارتفاع البطاقة: يتمدّد فقط ليملأ الفراغ */
+      transition: border-color .3s ease, box-shadow .3s ease;
+    }
+    .pomo-card.is-running { border-color: var(--pomo-color); box-shadow: 0 0 16px var(--glow-color), inset 0 0 14px rgb(var(--accent-rgb) / .08); }
+    .pomo-ring { --pomo-size: clamp(56px, min(66cqw, calc(100cqh - 124px)), 210px); }
+    .pomo-time { font-size: calc(var(--pomo-size) * .26); }
+    .pomo-mode { font-size: calc(12px * var(--ui-scale, 1) * var(--wfs, 1)); padding: .25rem .8rem; }
+    .pomo-btn2 { width: calc(2rem * var(--ui-scale, 1)); height: calc(2rem * var(--ui-scale, 1)); font-size: calc(12px * var(--ui-scale, 1)); }
+    .pomo-btn2.primary { width: calc(2.6rem * var(--ui-scale, 1)); height: calc(2.6rem * var(--ui-scale, 1)); }
+    .pomo-dot { width: 7px; height: 7px; }
+
+    /* ---------- تعتيم بقية اللوحة (وضع التركيز) ---------- */
+    body.focus-dim .widget-card:not(#widgetDigitalClock),
+    body.focus-dim #widgetDigitalClock > *:not(#pomodoroWidget),
+    body.focus-dim #googleBtn, body.focus-dim #settingsBtn, body.focus-dim #googleSearchBar,
+    body.focus-dim #tasksBtn, body.focus-dim #scratchBtn, body.focus-dim #widgetAiToolsDock,
+    body.focus-dim #widgetSocialDock, body.focus-dim #themeSwitcherWrap > button {
+      opacity: .16; filter: grayscale(.7) blur(.4px);
+      transition: opacity .4s ease, filter .4s ease;
+    }
+    body.focus-dim .widget-card:not(#widgetDigitalClock):hover,
+    body.focus-dim #googleBtn:hover, body.focus-dim #settingsBtn:hover, body.focus-dim #googleSearchBar:hover,
+    body.focus-dim #tasksBtn:hover, body.focus-dim #scratchBtn:hover, body.focus-dim #widgetAiToolsDock:hover,
+    body.focus-dim #widgetSocialDock:hover, body.focus-dim #themeSwitcherWrap > button:hover {
+      opacity: .85; filter: none;
+    }
+    body.focus-dim #pomodoroWidget { border-width: 3px; box-shadow: 0 0 28px var(--glow-color); }
+  
+    /* مؤقت التركيز: يتوزّع أفقياً (حلقة + عناصر تحكم) ويتحوّل رأسياً إن ضاق عرضه */
+    .pomo-card { align-items: center; justify-content: center; flex-direction: row; overflow: hidden; }
+    .pomo-body { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: clamp(.6rem, 2cqw, 1.2rem); width: 100%; }
+    .pomo-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; min-width: 0; }
+    .pomo-ring { --pomo-size: clamp(54px, min(calc(100cqh - 4px), 46cqw), 210px); flex-shrink: 0; }
+    @container (max-width: 235px) {
+      .pomo-body { flex-direction: column; gap: .4rem; }
+      .pomo-ring { --pomo-size: clamp(54px, min(62cqw, calc(100cqh - 118px)), 180px); }
+      .pomo-btn2 { width: 1.7rem; height: 1.7rem; }
+      .pomo-btn2.primary { width: 2.2rem; height: 2.2rem; }
+    }
+  
+    /* بطاقة ذكر الساعة: تتكيّف مع الارتفاع المتاح حتى لا يُقصّ شريط الورد */
+    #widgetDhikrCard { container-type: size; }
+    @container (max-height: 300px) {
+      #quickDhikrVirtue { display: none; }
+      .tasbih-main-btn { padding: .5rem .5rem; }
+      .tasbih-wird { margin-top: .35rem; padding: .35rem .5rem .3rem; }
+      .tw-head { margin-bottom: .25rem; }
+      .tw-track { height: .6rem; }
+      .tw-foot { margin-top: .25rem; min-height: 1.1rem; }
+      .tw-note { display: none; }
+    }
+    @container (max-height: 235px) {
+      #quickDhikrText { font-size: calc(.95rem * var(--ui-scale, 1) * var(--wfs, 1)) !important; }
+      .tasbih-main-count { font-size: calc(1.2rem * var(--ui-scale, 1) * var(--wfs, 1)); }
+      .tw-label { font-size: .72rem; }
+      .tw-count { font-size: .9rem; }
+    }
+  
+    .tw-reset-mini { display: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; align-items: center; justify-content: center; font-size: .65rem;
+      border: 1px solid rgb(var(--accent-rgb) / .45); color: var(--accent-color); }
+    @container (max-height: 235px) {
+      .tw-foot { display: none; }
+      .tw-reset-mini { display: inline-flex; }
+      #widgetDhikrCard .my-auto { padding-block: 0; }
+      #quickDhikrText { line-height: 1.25 !important; }
+      .tasbih-main-btn { padding: .4rem .5rem; }
+    }
+  
+    /* ---------- v1.4: خط صلوات أصغر ليبقى الشكل العام، ومؤقت بعرض أضيق ---------- */
+    #widgetPrayerRowBar { padding: .5rem .5rem .85rem; }
+    #prayersRowGrid { gap: .5rem; }
+    .prayer-tile { min-height: clamp(3.9rem, 10vh, 5.9rem); padding: clamp(.35rem, 1vh, .65rem) .25rem; gap: calc(.2rem * var(--ui-scale, 1)); border-radius: 1rem; }
+    .pt-name { font-size: calc(clamp(.8rem, 1.02vw, 1rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
+    .pt-icon { font-size: calc(clamp(1.1rem, 1.7vw, 1.65rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
+    .pt-time { font-size: calc(clamp(.9rem, 1.28vw, 1.25rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
+    .pt-badge { font-size: calc(.64rem * var(--ui-scale, 1) * var(--wfs, 1)); padding: .08rem .65rem; bottom: -.55rem; }
+    .pomo-card { flex: 0 1 clamp(236px, 21vw, 300px); margin-inline: auto; }
+    @container (max-width: 320px) {
+      .pomo-btn2 { width: 1.7rem; height: 1.7rem; font-size: 11px; }
+      .pomo-btn2.primary { width: 2.2rem; height: 2.2rem; }
+      .pomo-ctrls { gap: .2rem; }
+      .pomo-body { gap: .6rem; }
+    }
+
+    /* ---------- v1.5: بداية رمضان • إعدادات المسبحة • سورة الكهف • تلميحات الاختصارات ---------- */
+    .kbd-hint {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.08rem 0.36rem;
+      border-radius: 0.35rem;
+      font-family: ui-monospace, 'Cairo', monospace;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.15;
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--accent-color);
+      border: 1px solid rgb(var(--accent-rgb) / 0.45);
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      white-space: nowrap;
+      direction: ltr;
+    }
+    :is(body.theme-light, body.theme-beige) .kbd-hint {
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-main);
+      border-color: rgba(15, 23, 42, 0.22);
+    }
+    .tasbih-main-btn .kbd-hint,
+    .bg-accent .kbd-hint {
+      background: rgba(15, 23, 42, 0.2);
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.35);
+    }
+    body.hide-shortcut-hints .kbd-hint,
+    body.hide-shortcut-hints .focus-shortcuts-hint {
+      display: none !important;
+    }
+    body.hide-shortcut-hints #shortcutsPopover .kbd-hint {
+      display: inline-flex !important;
+    }
+    @media (max-width: 767px) {
+      .kbd-hint { display: none !important; }
+      #shortcutsPopover .kbd-hint { display: inline-flex !important; }
+    }
+
+    .ramadan-offset-btn {
+      padding: 0.38rem 0.5rem;
+      border-radius: 0.7rem;
+      font-weight: 900;
+      font-size: 11px;
+      font-family: ui-monospace, 'Cairo', monospace;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.2s ease;
+      direction: ltr;
+    }
+    :is(body.theme-light, body.theme-beige) .ramadan-offset-btn {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.16);
+    }
+    .ramadan-offset-btn:hover {
+      background: rgb(var(--accent-rgb) / 0.2);
+      border-color: var(--accent-color);
+    }
+    .ramadan-offset-btn.is-active {
+      background: var(--accent-color);
+      color: #0f172a;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 12px var(--glow-color);
+    }
+
+    /* ---------- تنظيم عناصر مؤقت التركيز في وضع الجوال والشاشات الصغيرة ---------- */
+    @media (max-width: 767px) {
+      #widgetDigitalClock {
+        display: grid !important;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 0.65rem !important;
+      }
+      #widgetDigitalClock > div:first-child {
+        grid-column: 1 / 2;
+      }
+      #widgetAnalogClock {
+        grid-column: 2 / 3;
+        --dial-size: clamp(78px, 22vw, 104px);
+      }
+      #pomodoroWidget.pomo-card {
+        grid-column: 1 / -1;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 100% !important;
+        margin-inline: 0 !important;
+        padding: 0.55rem 0.75rem !important;
+        border-radius: 1.15rem !important;
+        container-type: normal !important;
+        min-height: 76px;
+      }
+      #pomodoroWidget .pomo-body {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.75rem !important;
+        width: 100% !important;
+      }
+      #pomodoroWidget .pomo-ring {
+        --pomo-size: 64px !important;
+        width: 64px !important;
+        height: 64px !important;
+        flex-shrink: 0 !important;
+      }
+      #pomodoroWidget .pomo-time {
+        font-size: 16px !important;
+      }
+      #pomodoroWidget .pomo-side {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+        gap: 0.4rem !important;
+      }
+      #pomodoroWidget .pomo-mode {
+        align-self: flex-start;
+        font-size: 11px !important;
+        padding: 0.18rem 0.65rem !important;
+      }
+      #pomodoroWidget .pomo-ctrls {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 0.4rem !important;
+        width: 100%;
+      }
+      #pomodoroWidget .pomo-btn2 {
+        width: 2rem !important;
+        height: 2rem !important;
+        font-size: 11px !important;
+      }
+      #pomodoroWidget .pomo-btn2.primary {
+        width: 2.5rem !important;
+        height: 2.5rem !important;
+      }
+      #pomodoroWidget .pomo-dots {
+        align-self: flex-start;
+      }
+
+      /* لوحة التركيز الكاملة (#focusOverlay) في وضع الجوال */
+      #focusOverlay {
+        padding: 0.5rem !important;
+        align-items: flex-start !important;
+      }
+      #focusOverlay .focus-panel {
+        padding: 0.9rem !important;
+        border-radius: 1.35rem !important;
+        max-height: calc(100dvh - 1rem) !important;
+        margin: auto 0;
+      }
+      .focus-tabs {
+        gap: 0.25rem;
+        padding: 0.25rem;
+      }
+      .focus-tab {
+        font-size: 11px;
+        padding: 0.4rem 0.2rem;
+      }
+      .focus-ring {
+        width: min(46vw, 175px) !important;
+        height: min(46vw, 175px) !important;
+        margin: 0.55rem auto !important;
+      }
+      .focus-big {
+        font-size: clamp(1.85rem, 9vw, 2.5rem) !important;
+      }
+      .focus-ctrl-row {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.25rem !important;
+        margin-bottom: 0.65rem !important;
+      }
+      .focus-adj {
+        min-width: 2.1rem !important;
+        padding: 0.35rem 0.3rem !important;
+        font-size: 10px !important;
+        flex: 1 1 0;
+        text-align: center;
+      }
+      .focus-round-btn {
+        width: 2.35rem !important;
+        height: 2.35rem !important;
+        border-radius: 0.75rem !important;
+        font-size: 0.85rem !important;
+        flex-shrink: 0;
+      }
+      .focus-round-btn.primary {
+        width: 3rem !important;
+        height: 3rem !important;
+        border-radius: 0.95rem !important;
+        font-size: 1.15rem !important;
+        flex-shrink: 0;
+      }
+      #focusPanel .focus-num {
+        width: 3.6rem !important;
+        padding: 0.25rem 0.2rem !important;
+        font-size: 11px !important;
+      }
+    }
+  
+    /* Kahf player v2 (merged from v1.5) */
+    #kahfBtn:not(.hidden) { display: flex; }
+    #kahfBtn.is-playing #kahfPulse { display: inline-block; }
+    .kahf-reciter { padding: .55rem .5rem; border-radius: .8rem; font-weight: 800; font-size: 11px; background: var(--card-subtle-bg); border: 1px solid rgb(var(--accent-rgb) / .25); transition: all .15s ease; line-height: 1.25; display: flex; align-items: center; justify-content: center; gap: .35rem; position: relative; }
+    .kahf-reciter:hover { background: rgb(var(--accent-rgb) / .2); }
+    .kahf-reciter.is-active { background: var(--accent-color); color: #0f172a; border-color: transparent; }
+    .kahf-weekly-star { display: none; font-size: 10px; color: #f59e0b; flex-shrink: 0; }
+    .kahf-reciter.is-weekly .kahf-weekly-star { display: inline-block; }
+    .kahf-reciter.is-active.is-weekly .kahf-weekly-star { color: #0f172a; }
+
+    /* =====================================================================
+       v1.6.1 — تحسينات: خط الآية العثماني مع فراغ واضح • تكبير التقويم الميلادي •
+       بطاقة التركيز بلا مكوّن مخفي • إدارة نوافذ الأزرار حسب اتجاه اللغة
+       ===================================================================== */
+
+    /* آية كريمة بخط المصحف العثماني (حفص — الإصدار 22) مع فراغ واضح حولها */
+    @font-face {
+      font-family: 'UthmanicHafs';
+      src: url('https://fonts.quran.ws/assets/fonts/uthmanic-hafs-v22.ttf') format('truetype');
+      font-display: swap;
+      font-weight: 400; font-style: normal;
+    }
+    #ayahQuranicText {
+      font-family: 'UthmanicHafs', 'Amiri Quran', Amiri, serif;
+      font-size: calc(clamp(1.35rem, 1.95vw, 1.95rem) * var(--ayah-fit, 1) * var(--ui-scale, 1) * var(--wfs, 1));
+      line-height: 1.85;
+      padding: .35rem .75rem;
+      letter-spacing: 0;
+      width: 100%;
+      /* v1.6.4: علامات ﴿﴾ والوقوف لا تنعكس في اللغات الأخرى — الاتجاه من أول حرف قوي */
+      unicode-bidi: plaintext;
+    }
+    #widgetAyahCard .my-auto { max-height: none; min-height: 0; padding-block: .25rem; }
+
+    /* تحسين وتكبير بطاقة التواريخ لملء الفراغات بتوازن بصري */
+    #dayOfWeekName {
+      font-size: calc(clamp(1.45rem, 2.05vw, 2.2rem) * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
+      letter-spacing: -0.01em;
+    }
+    #hijriDateFull {
+      font-size: calc(clamp(1.22rem, 1.6vw, 1.72rem) * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
+      font-weight: 900;
+    }
+    #gregorianDateFull {
+      font-size: calc(clamp(1.02rem, 1.25vw, 1.36rem) * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    #widgetDatesCalendar[data-date-focus="gregorian"] #gregorianDateFull {
+      font-size: calc(clamp(1.25rem, 1.65vw, 1.78rem) * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
+      font-weight: 900;
+      color: var(--accent-color);
+    }
+    #widgetDatesCalendar[data-date-focus="gregorian"] #hijriDateFull {
+      font-size: calc(clamp(1.0rem, 1.22vw, 1.32rem) * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
+      font-weight: 700;
+      color: var(--text-main);
+      opacity: 0.88;
+    }
+
+    /* بطاقة التركيز: توزيع مرن لا يُخفي أي مكوّن في الشاشات الصغيرة */
+    @media (max-width: 767px) {
+      .focus-ctrl-row {
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        row-gap: 0.42rem;
+      }
+      .focus-adj { flex: 0 0 auto; }
+      #focusPanel .focus-num { width: 3.2rem !important; }
+      #focusPanel .focus-row > span { min-width: 0; font-size: 11px; }
+    }
+    .focus-row { flex-wrap: wrap; row-gap: .3rem; }
+
+    /* الإنجليزية/الفرنسية (LTR): نوافذ الأزرار السفلية تفتح بجوار زرها نفسه */
+    html[dir="ltr"] #tasksPopover,
+    html[dir="ltr"] #scratchPopover {
+      right: auto;
+      left: 0.75rem;
+      transform-origin: bottom left;
+    }
+
+    /* الإنجليزية/الفرنسية: نافذة الثيم تفتح بجوار زرها (زر الثيم آخر عناصر الفوتر فيصير يمينًا) */
+    html[dir="ltr"] #themePopover {
+      left: auto;
+      right: 0.75rem;
+      transform-origin: bottom right;
+    }
+
+    /* الإنجليزية/الفرنسية: نافذة المدينة تفتح جهة رأس الطقس نفسه — يسار الشاشة */
+    html[dir="ltr"] #cityPopover {
+      right: auto;
+      left: 0.75rem;
+      transform-origin: top left;
+    }
+
+    /* =====================================================================
+       v1.6.2 — تأثير قارب ماك: تكبير أيقونات الأشرطة السفلية عند المرور
+       ===================================================================== */
+    #widgetAiToolsDock a,
+    #widgetSocialDock a {
+      transition: transform .28s cubic-bezier(.34, 1.56, .645, 1),
+                  box-shadow .2s ease, border-color .2s ease;
+    }
+    #widgetAiToolsDock a:hover,
+    #widgetSocialDock a:hover {
+      transform: translateY(-4px) scale(1.27);
+      z-index: 10;
+    }
+    #widgetAiToolsDock a:hover + a,
+    #widgetAiToolsDock a:has(+ a:hover),
+    #widgetSocialDock a:hover + a,
+    #widgetSocialDock a:has(+ a:hover) {
+      transform: translateY(-1px) scale(1.12);
+    }
+    /* تفريغ رأسي حتى لا تُقصّ الأيقونة المكبَّرة داخل الشرائح الدوّاجة */
+    #widgetSocialDock { padding-top: .75rem; padding-bottom: .95rem; }
+    #aiToolsScroll { padding-top: .65rem; padding-bottom: .65rem; margin-block: -.525rem; }
+
+    /* =====================================================================
+       v3.1.0 — شريط الذكاء الذكي: سحب لإعادة الترتيب، تمرير بالعجلة والإمساك،
+       وتظليل الحواف للدلالة على وجود أدوات مخفية خارج الإطار
+       ===================================================================== */
+    #aiToolsScroll {
+      min-width: 0;
+      position: relative;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
+      --fade-l: 0px;
+      --fade-r: 0px;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+              mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+    }
+    #aiToolsScroll.fade-l { --fade-l: 30px; }
+    #aiToolsScroll.fade-r { --fade-r: 30px; }
+    #aiToolsScroll a {
+      cursor: grab;
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #aiToolsScroll a:focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+    #widgetAiToolsDock.is-grabbing,
+    #widgetAiToolsDock.is-grabbing a { cursor: grabbing; }
+    #aiToolsScroll a.dock-dragging {
+      cursor: grabbing;
+      z-index: 30;
+      transition: none !important;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .45), 0 0 0 2px var(--accent-color);
+      filter: brightness(1.06);
+    }
+    #aiToolsScroll.dock-sorting a:not(.dock-dragging) { pointer-events: none; }
+    body.dock-sorting-active,
+    body.dock-sorting-active * { cursor: grabbing !important; user-select: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      #aiToolsScroll a { transition: none !important; }
+    }
+
+    /* أسهم الأطراف: تمرير تلقائي بمجرد مرور الماوس، أو بالنقر */
+    #widgetAiToolsDock { position: relative; }
+    .dock-edge-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; border-radius: 9999px;
+      display: none; align-items: center; justify-content: center;
+      background: var(--accent-color); color: #0f172a; border: 0; padding: 0;
+      box-shadow: 0 4px 14px rgba(0,0,0,.35); cursor: pointer; z-index: 6;
+      opacity: .92; transition: opacity .15s ease, transform .15s ease;
+    }
+    .dock-edge-btn.is-on { display: flex; }
+    .dock-edge-btn:hover { opacity: 1; transform: translateY(-50%) scale(1.12); }
+    .dock-edge-btn svg { width: 16px; height: 16px; pointer-events: none; }
+
+    /* لطيفةٌ وتدبّر: خط أكبر للعنوان والنص مع قصّ أنيق عند أربعة أسطر */
+    #widgetAyahCard h2 {
+      font-size: calc(1.12rem * var(--ui-scale, 1) * var(--wfs, 1));
+    }
+    #ayahTadabburLabel {
+      font-size: calc(.92rem * var(--ui-scale, 1) * var(--wfs, 1));
+      line-height: 1.35;
+      margin-bottom: .15rem;
+    }
+    #ayahTadabburText {
+      font-size: calc(1.0rem * var(--ui-scale, 1) * var(--wfs, 1));
+      line-height: 1.65;
+      opacity: .96;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ترجمة الآية تحت النص الرمزي — تظهر فقط في اللغات غير العربية (v1.6.5) */
+    #ayahTranslationText {
+      display: none;
+      font-size: calc(.78rem * var(--ui-scale, 1) * var(--wfs, 1));
+      line-height: 1.6;
+      opacity: .85;
+      letter-spacing: 0.01em;
+    }
+    #ayahTranslationText.on { display: block; }
+    @keyframes kahfPulseAnim { 50% { opacity: .5; } }
+    #kahfPulse { animation: kahfPulseAnim 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+    /* =====================================================================
+       v3.1 Layout Edition:
+       - بطاقات مستقلة للساعة الرقمية، والتناظرية، ومؤقت التركيز
+       - بطاقة التسبيح في منتصف الشاشة مع نبض اهتزازي بصري
+       - نافذة مشاركة البطاقات كصور عالية الدقة
+       ===================================================================== */
+    :root {
+      --footer-h: 74px;
+    }
+    #dashboardMain {
+      height: calc(100vh - 16px - var(--footer-h)) !important;
+      padding-top: 3.1rem !important;
+      padding-bottom: 0.25rem !important;
+      transition: padding-top 0.35s ease, height 0.35s ease !important;
+    }
+    @supports (height: 100dvh) {
+      #dashboardMain {
+        height: calc(100dvh - 16px - var(--footer-h)) !important;
+      }
+    }
+
+    /* ضبط مقاسات البطاقات الثلاث المستقلة (الساعة الرقمية، التناظرية، التركيز) */
+    #digitalHours,
+    #digitalMinutes {
+      font-size: calc(clamp(2.1rem, 4.1vw, 5.6rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+    }
+    #widgetDigitalClock .colon-pulse {
+      font-size: calc(clamp(1.7rem, 3.3vw, 4.5rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+    }
+    #digitalSeconds {
+      font-size: calc(clamp(0.95rem, 1.35vw, 2.1rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+    }
+    #widgetAnalogClockCard .analog-dial {
+      --dial-size: clamp(92px, 8.2vw, 148px);
+      margin-inline: auto;
+    }
+    #widgetPomodoroCard .pomo-card {
+      border: none !important;
+      box-shadow: none !important;
+      width: 100% !important;
+      flex: 1 1 auto !important;
+      margin: 0 !important;
+      padding: 0.15rem 0.25rem !important;
+    }
+
+    /* تعتيم بقية اللوحة أثناء التركيز يترك بطاقة التركيز المستقلة مضيئة */
+    body.focus-dim .widget-card:not(#widgetPomodoroCard) {
+      opacity: .16;
+      filter: grayscale(.7) blur(.4px);
+      transition: opacity .4s ease, filter .4s ease;
+    }
+    body.focus-dim .widget-card:not(#widgetPomodoroCard):hover {
+      opacity: .85;
+      filter: none;
+    }
+    body.focus-dim #widgetPomodoroCard {
+      border-width: 2.5px;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 28px var(--glow-color);
+    }
+
+    /* بطاقة التسبيح في منتصف الشاشة: تصميم مركزي بارز مع نبضة لمسية */
+    #widgetDhikrCard {
+      border: 1.5px solid rgb(var(--accent-rgb) / 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), 0 0 22px rgb(var(--accent-rgb) / 0.12);
+    }
+    .tasbih-center-orb {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .tasbih-center-orb.is-pulsing {
+      transform: scale(0.95);
+      box-shadow: 0 0 28px var(--glow-color), inset 0 0 15px rgb(var(--accent-rgb) / 0.35);
+    }
+    .share-card-btn {
+      width: 1.65rem;
+      height: 1.65rem;
+      border-radius: 0.55rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgb(var(--accent-rgb) / 0.14);
+      color: var(--accent-color);
+      border: 1px solid rgb(var(--accent-rgb) / 0.35);
+      font-size: 0.7rem;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+    .share-card-btn:hover {
+      background: var(--accent-color);
+      color: #0f172a;
+      transform: scale(1.08);
+    }
+
+    /* توسيط نافذة المسبحة الإلكترونية وإعداداتها في منتصف الشاشة */
+    #azkarPopover,
+    #tasbihSettingsPopover {
+      top: 50% !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: translate(-50%, -50%) !important;
+      max-height: 86dvh !important;
+      animation: none !important;
+    }
+
+
+    /* =====================================================================
+       v3.2 — إصلاح شامل لأبعاد البطاقات وشاشات الجوال + تكبير وتوسيط نافذة الاستغفار/التسبيح
+       ===================================================================== */
+
+    /* 1. إلغاء container-type: size الذي كان يضغط ارتفاع بطاقة الذكر والاستغفار ومؤقت التركيز */
+    #widgetDhikrCard,
+    .pomo-card,
+    #pomodoroWidget {
+      container-type: normal !important;
+    }
+
+    /* 2. تكبير وتوسيط بطاقة الاستغفار والتسبيح (#widgetDhikrCard) في جميع الشاشات */
+    #widgetDhikrCard {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      align-items: stretch !important;
+      padding: 1.15rem 1.15rem !important;
+      gap: 0.75rem !important;
+      min-height: 280px !important;
+    }
+    #widgetDhikrCard #quickDhikrText {
+      font-size: calc(clamp(1.2rem, 2.2vw, 1.55rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+      line-height: 1.65 !important;
+      text-align: center !important;
+      margin-inline: auto !important;
+      padding: 0.25rem 0.4rem !important;
+    }
+    #widgetDhikrCard #quickDhikrVirtue {
+      display: block !important;
+      font-size: calc(clamp(0.82rem, 1.2vw, 0.95rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+      line-height: 1.5 !important;
+      opacity: 0.85 !important;
+      margin-top: 0.35rem !important;
+      text-align: center !important;
+    }
+    #widgetDhikrCard #tasbihCenterBtn {
+      width: min(100%, 360px) !important;
+      min-height: 3.7rem !important;
+      margin-inline: auto !important;
+      padding: 0.85rem 1.35rem !important;
+      border-radius: 1.25rem !important;
+      font-size: calc(1.15rem * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.75rem !important;
+      border: 2px solid rgb(var(--accent-rgb) / 0.55) !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22) !important;
+    }
+    #widgetDhikrCard #quickDhikrCount {
+      font-size: calc(1.5rem * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+      padding: 0.2rem 0.85rem !important;
+      border-radius: 0.85rem !important;
+      min-width: 2.8rem !important;
+    }
+    #widgetDhikrCard .tasbih-wird {
+      margin-top: 0.25rem !important;
+      padding: 0.65rem 0.8rem !important;
+      border-radius: 1.1rem !important;
+    }
+    #widgetDhikrCard .tw-foot {
+      display: flex !important;
+      margin-top: 0.45rem !important;
+    }
+    #widgetDhikrCard .tw-reset-mini {
+      display: none !important;
+    }
+
+    /* 3. إصلاح أبعاد بطاقة الساعة الرقمية والتناظرية ومؤقت التركيز */
+    #widgetDigitalClock {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      align-items: stretch !important;
+    }
+    #widgetAnalogClockCard {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      min-height: 170px;
+    }
+    #widgetPomodoroCard {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      align-items: stretch !important;
+      min-height: 170px;
+    }
+    #widgetPomodoroCard #pomodoroWidget {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      min-height: 110px !important;
+      padding: 0.35rem 0.25rem !important;
+    }
+    #widgetPomodoroCard .pomo-body {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 1rem !important;
+      width: 100% !important;
+    }
+    #widgetPomodoroCard .pomo-ring {
+      --pomo-size: 92px !important;
+      width: 92px !important;
+      height: 92px !important;
+      flex-shrink: 0 !important;
+    }
+    #widgetPomodoroCard .pomo-time {
+      font-size: 21px !important;
+    }
+    #widgetPomodoroCard .pomo-side {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.5rem !important;
+    }
+    #widgetPomodoroCard .pomo-ctrls {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.45rem !important;
+    }
+
+    /* 4. ضبط متكامل لشاشات الأجهزة اللوحية والجوال (أقل من 1024 بكسل) */
+    @media (max-width: 1023px) {
+      html, body {
+        overflow-y: auto !important;
+        height: auto !important;
+        min-height: 100dvh !important;
+      }
+      #dashboardMain {
+        height: auto !important;
+        min-height: calc(100dvh - 16px) !important;
+        overflow-y: visible !important;
+        padding-top: 3.35rem !important;
+        padding-bottom: 1.75rem !important;
+        gap: 0.75rem !important;
+      }
+      #widgetCityHeader,
+      #widgetRamadanCountdown {
+        grid-column: span 6 !important;
+      }
+      #widgetDatesCalendar,
+      #widgetDigitalClock,
+      #widgetPrayerStatusCards,
+      #widgetDhikrCard,
+      #widgetAyahCard,
+      #widgetWeatherCard,
+      #widgetPrayerRowBar {
+        grid-column: span 12 !important;
+      }
+      /* في التابلت: الساعة التناظرية ومؤقت التركيز متجاورتان بنصف العرض لكل منهما */
+      #widgetAnalogClockCard,
+      #widgetPomodoroCard {
+        grid-column: span 6 !important;
+        min-height: 195px !important;
+      }
+      #widgetAnalogClockCard .analog-dial {
+        --dial-size: 132px !important;
+      }
+      #lowerWidgetsSection > .widget-card {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+      }
+      /* إبراز بطاقة الاستغفار والتسبيح في قلب الشاشة قبل بطاقتي الآية والطقس */
+      #lowerWidgetsSection > #widgetDhikrCard {
+        order: -1 !important;
+      }
+      /* إلغاء قصّ الآية القرآنية على الشاشات اللمسية */
+      #widgetAyahCard .my-auto,
+      #ayahTextContainer {
+        max-height: none !important;
+        overflow: visible !important;
+        padding-block: 0.65rem !important;
+      }
+    }
+
+    /* 5. ضبط مخصص ودقيق لشاشات هواتف الجوال (أقل من 640 بكسل) */
+    @media (max-width: 639px) {
+      html body {
+        padding: 0.5rem !important;
+      }
+      #dashboardMain {
+        padding-top: 3.3rem !important;
+        padding-bottom: 1.5rem !important;
+        gap: 0.65rem !important;
+      }
+      header.layout-group,
+      section.layout-group {
+        gap: 0.65rem !important;
+      }
+
+      /* كل بطاقة تأخذ العرض الكامل (12 عموداً) بأبعاد مريحة ومتناسقة */
+      #widgetCityHeader,
+      #widgetRamadanCountdown,
+      #widgetDatesCalendar,
+      #widgetDigitalClock,
+      #widgetAnalogClockCard,
+      #widgetPomodoroCard,
+      #widgetPrayerStatusCards,
+      #widgetDhikrCard,
+      #widgetAyahCard,
+      #widgetWeatherCard,
+      #widgetPrayerRowBar {
+        grid-column: span 12 !important;
+        width: 100% !important;
+      }
+
+      #lowerWidgetsSection > .widget-card {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+      }
+
+      /* بطاقة الساعة الرقمية على الجوال: العنوان بالأعلى والأرقام كبيرة في المنتصف */
+      #widgetDigitalClock {
+        padding: 0.9rem 1rem !important;
+      }
+      #widgetDigitalClock > div:first-child {
+        margin-bottom: 0.35rem !important;
+      }
+      #digitalHours,
+      #digitalMinutes {
+        font-size: calc(clamp(3rem, 14vw, 4.25rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+      }
+      #widgetDigitalClock .colon-pulse {
+        font-size: calc(clamp(2.4rem, 11vw, 3.4rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+      }
+      #digitalSeconds {
+        font-size: calc(clamp(1.25rem, 5vw, 1.65rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+      }
+
+      /* بطاقة الساعة التناظرية على الجوال: قرص كبير ومتمركز بوضوح */
+      #widgetAnalogClockCard {
+        padding: 0.9rem 1rem 1.1rem !important;
+        min-height: 205px !important;
+      }
+      #widgetAnalogClockCard .analog-dial {
+        --dial-size: clamp(136px, 38vw, 160px) !important;
+      }
+
+      /* بطاقة مؤقت التركيز على الجوال: الحلقة والأزرار متجاورة بتوازن كامل */
+      #widgetPomodoroCard {
+        padding: 0.9rem 1rem !important;
+        min-height: 155px !important;
+      }
+      #widgetPomodoroCard .pomo-body {
+        flex-direction: row !important;
+        justify-content: space-around !important;
+        gap: 1rem !important;
+        padding: 0.25rem 0.25rem !important;
+      }
+      #widgetPomodoroCard .pomo-ring {
+        --pomo-size: 94px !important;
+        width: 94px !important;
+        height: 94px !important;
+      }
+      #widgetPomodoroCard .pomo-time {
+        font-size: 21px !important;
+      }
+      #widgetPomodoroCard .pomo-side {
+        align-items: center !important;
+        flex: 0 1 auto !important;
+      }
+      #widgetPomodoroCard .pomo-mode {
+        align-self: center !important;
+        font-size: 12px !important;
+        padding: 0.22rem 0.85rem !important;
+      }
+      #widgetPomodoroCard .pomo-ctrls {
+        justify-content: center !important;
+        gap: 0.5rem !important;
+      }
+      #widgetPomodoroCard .pomo-btn2 {
+        width: 2.3rem !important;
+        height: 2.3rem !important;
+        font-size: 13px !important;
+      }
+      #widgetPomodoroCard .pomo-btn2.primary {
+        width: 2.85rem !important;
+        height: 2.85rem !important;
+      }
+
+      /* تكبير وتوسيط بطاقة الاستغفار والتسبيح على الجوال */
+      #widgetDhikrCard {
+        padding: 1.25rem 1.1rem !important;
+        min-height: 300px !important;
+        gap: 0.85rem !important;
+      }
+      #widgetDhikrCard #quickDhikrText {
+        font-size: calc(clamp(1.3rem, 5.2vw, 1.65rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+        line-height: 1.65 !important;
+      }
+      #widgetDhikrCard #quickDhikrVirtue {
+        font-size: calc(0.9rem * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+      }
+      #widgetDhikrCard #tasbihCenterBtn {
+        width: 100% !important;
+        min-height: 3.9rem !important;
+        padding: 0.95rem 1.25rem !important;
+        font-size: calc(1.22rem * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+      }
+
+      /* توسيط وتكبير نافذة المسبحة والاستغفار المنبثقة (#azkarPopover) وإعداداتها على الجوال */
+      #azkarPopover,
+      #tasbihSettingsPopover {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: translate(-50%, -50%) !important;
+        width: calc(100vw - 1.25rem) !important;
+        max-width: 440px !important;
+        max-height: 88dvh !important;
+      }
+    }
+
+
+    /* تنسيق مكبّر وموسّط لنافذة المسبحة والاستغفار المنبثقة (#azkarPopover) */
+    #azkarPopover button[data-action="incrementTasbih"] {
+      min-height: 3.6rem !important;
+      padding: 0.85rem 1.5rem !important;
+      font-size: 1.15rem !important;
+      border-radius: 1.15rem !important;
+    }
+    #azkarPopover button[data-action="resetTasbih"] {
+      width: 3.6rem !important;
+      height: 3.6rem !important;
+      border-radius: 1.15rem !important;
+      flex-shrink: 0 !important;
+    }
+    #azkarPopover button[data-action="setTasbihZikr"] {
+      padding: 0.6rem 0.5rem !important;
+      border-radius: 0.85rem !important;
+      font-size: 0.8rem !important;
+    }
+
+
+    /* تنسيق محكم لنافذة مشاركة البطاقات وجدول المواقيت (#shareCardModal) */
+    #shareCardModal {
+      z-index: 95 !important;
+      background: rgba(0, 0, 0, 0.76) !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    #shareCardModal.hidden {
+      display: none !important;
+    }
+    #shareCardModal:not(.hidden) {
+      display: flex !important;
+    }
+    #shareCardDialog {
+      background: var(--modal-bg) !important;
+      color: var(--text-main) !important;
+      width: min(95vw, 480px) !important;
+      max-height: 92dvh !important;
+    }
+    #shareTabsGrid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0.4rem !important;
+    }
+    #shareTabsGrid .share-tab-wide {
+      grid-column: span 2 !important;
+    }
+    #sharePreviewBox {
+      width: 100% !important;
+      max-height: 50dvh !important;
+      min-height: 220px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0.35rem !important;
+    }
+    #shareCardCanvas {
+      max-width: 100% !important;
+      max-height: 48dvh !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      border-radius: 0.85rem !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+    }
+
+
+    /* نافذة المتاجر الرسمية الذكية (تتعرف على المتصفح وتبرز رابطه وتخفف البقية) */
+    .store-primary-card {
+      background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.2) 0%, rgba(15, 23, 42, 0.92) 100%);
+      border: 2px solid var(--accent-color);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgb(var(--accent-rgb) / 0.22);
+    }
+    .store-secondary-item {
+      opacity: 0.55;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
+    }
+    .store-secondary-item:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgb(var(--accent-rgb) / 0.5);
+      transform: translateY(-1px);
+    }
+
+
+
+    /* بطاقات تفاصيل الطقس اليومية (الرطوبة، الرياح، الشروق، الغروب) */
+    .weather-metric-tile {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.85rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    :is(body.theme-light, body.theme-beige) .weather-metric-tile {
+      background: rgba(15, 23, 42, 0.045);
+      border-color: rgba(15, 23, 42, 0.12);
+    }

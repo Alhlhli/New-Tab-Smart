@@ -9,2106 +9,32 @@
 
   <!-- Offline-First Performance & Icon Fallback Engine (v2.0.0) -->
   <link rel="stylesheet" href="offline-icons.css">
+  <!-- Local Offline Fonts (Cairo, Tajawal, Amiri, Amiri Quran — 100% Offline) -->
+  <link rel="stylesheet" href="styles/fonts.css">
 
-  <!-- Google Fonts (Asynchronous / Non-Blocking) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link id="googleFontsLink" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-  
-  <!-- Pre-compiled Static Tailwind CSS (Zero Runtime JIT Overhead) -->
-  <style id="tailwind-static">
-*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-top-2\.5{top:-0.625rem}.bottom-20{bottom:5rem}.left-1\/2{left:50%}.left-3{left:0.75rem}.right-3{right:0.75rem}.top-14{top:3.5rem}.top-2\.5{top:0.625rem}.top-24{top:6rem}.top-3{top:0.75rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.col-span-2{grid-column:span 2 / span 2}.col-span-3{grid-column:span 3 / span 3}.col-span-4{grid-column:span 4 / span 4}.col-span-5{grid-column:span 5 / span 5}.col-span-6{grid-column:span 6 / span 6}.col-span-7{grid-column:span 7 / span 7}.mx-1{margin-left:0.25rem;margin-right:0.25rem}.mx-2{margin-left:0.5rem;margin-right:0.5rem}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.my-2{margin-top:0.5rem;margin-bottom:0.5rem}.my-auto{margin-top:auto;margin-bottom:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.ml-0\.5{margin-left:0.125rem}.ml-1{margin-left:0.25rem}.ml-2{margin-left:0.5rem}.ml-3{margin-left:0.75rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[74px\]{height:74px}.h-\[calc\(100vh-84px\)\]{height:calc(100vh - 84px)}.h-screen{height:100vh}.max-h-24{max-height:6rem}.max-h-44{max-height:11rem}.max-h-56{max-height:14rem}.max-h-64{max-height:16rem}.max-h-\[80vh\]{max-height:80vh}.max-h-\[82vh\]{max-height:82vh}.max-h-\[85vh\]{max-height:85vh}.min-h-0{min-height:0px}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-20{width:5rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-32{width:8rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-72{width:18rem}.w-8{width:2rem}.w-80{width:20rem}.w-9{width:2.25rem}.w-\[1px\]{width:1px}.w-\[min\(430px\2c 42vw\)\]{width:min(430px,42vw)}.w-full{width:100%}.w-screen{width:100vw}.min-w-0{min-width:0px}.max-w-\[170px\]{max-width:170px}.max-w-\[185px\]{max-width:185px}.max-w-\[92vw\]{max-width:92vw}.max-w-\[95vw\]{max-width:95vw}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-help{cursor:help}.cursor-not-allowed{cursor:not-allowed}.cursor-ns-resize{cursor:ns-resize}.cursor-pointer{cursor:pointer}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.grid-cols-7{grid-template-columns:repeat(7, minmax(0, 1fr))}.grid-rows-2{grid-template-rows:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.flex-nowrap{flex-wrap:nowrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-x-3{column-gap:0.75rem}.gap-y-1{row-gap:0.25rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-0{border-width:0px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-r-4{border-right-width:4px}.border-t{border-top-width:1px}.border-accent{--tw-border-opacity:1;border-color:rgb(var(--accent-rgb) / var(--tw-border-opacity, 1))}.border-accent\/20{border-color:rgb(var(--accent-rgb) / 0.2)}.border-accent\/30{border-color:rgb(var(--accent-rgb) / 0.3)}.border-accent\/40{border-color:rgb(var(--accent-rgb) / 0.4)}.border-accent\/50{border-color:rgb(var(--accent-rgb) / 0.5)}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-amber-600\/40{border-color:rgb(217 119 6 / 0.4)}.border-blue-500\/40{border-color:rgb(59 130 246 / 0.4)}.border-cyan-500\/30{border-color:rgb(6 182 212 / 0.3)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-purple-500\/30{border-color:rgb(168 85 247 / 0.3)}.border-red-500\/40{border-color:rgb(239 68 68 / 0.4)}.border-slate-500\/30{border-color:rgb(100 116 139 / 0.3)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/5{border-color:rgb(255 255 255 / 0.05)}.border-r-accent{--tw-border-opacity:1;border-right-color:rgb(var(--accent-rgb) / var(--tw-border-opacity, 1))}.bg-accent{--tw-bg-opacity:1;background-color:rgb(var(--accent-rgb) / var(--tw-bg-opacity, 1))}.bg-amber-100\/40{background-color:rgb(254 243 199 / 0.4)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-700{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.bg-black\/20{background-color:rgb(0 0 0 / 0.2)}.bg-black\/25{background-color:rgb(0 0 0 / 0.25)}.bg-black\/30{background-color:rgb(0 0 0 / 0.3)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-purple-400{--tw-bg-opacity:1;background-color:rgb(192 132 252 / var(--tw-bg-opacity, 1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-red-500\/10{background-color:rgb(239 68 68 / 0.1)}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-950\/70{background-color:rgb(2 6 23 / 0.7)}.bg-transparent{background-color:transparent}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/20{background-color:rgb(255 255 255 / 0.2)}.bg-white\/30{background-color:rgb(255 255 255 / 0.3)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-1\.5{padding-bottom:0.375rem}.pb-2{padding-bottom:0.5rem}.pb-2\.5{padding-bottom:0.625rem}.pb-3{padding-bottom:0.75rem}.pl-1{padding-left:0.25rem}.pl-3{padding-left:0.75rem}.pr-0\.5{padding-right:0.125rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-12{padding-top:3rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-cairo{font-family:Cairo, sans-serif}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-quran{font-family:"Amiri Quran", Amiri, serif}.font-tajawal{font-family:Tajawal, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-widest{letter-spacing:0.1em}.text-accent{--tw-text-opacity:1;color:rgb(var(--accent-rgb) / var(--tw-text-opacity, 1))}.text-accent\/60{color:rgb(var(--accent-rgb) / 0.6)}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-cyan-500{--tw-text-opacity:1;color:rgb(6 182 212 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-green-500{--tw-text-opacity:1;color:rgb(34 197 94 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-indigo-500{--tw-text-opacity:1;color:rgb(99 102 241 / var(--tw-text-opacity, 1))}.text-lime-500{--tw-text-opacity:1;color:rgb(132 204 22 / var(--tw-text-opacity, 1))}.text-orange-500{--tw-text-opacity:1;color:rgb(249 115 22 / var(--tw-text-opacity, 1))}.text-pink-500{--tw-text-opacity:1;color:rgb(236 72 153 / var(--tw-text-opacity, 1))}.text-purple-500{--tw-text-opacity:1;color:rgb(168 85 247 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-sky-500{--tw-text-opacity:1;color:rgb(14 165 233 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-teal-400{--tw-text-opacity:1;color:rgb(45 212 191 / var(--tw-text-opacity, 1))}.text-teal-500{--tw-text-opacity:1;color:rgb(20 184 166 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-violet-500{--tw-text-opacity:1;color:rgb(139 92 246 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/90{color:rgb(255 255 255 / 0.9)}.text-yellow-400{--tw-text-opacity:1;color:rgb(250 204 21 / var(--tw-text-opacity, 1))}.text-yellow-500{--tw-text-opacity:1;color:rgb(234 179 8 / var(--tw-text-opacity, 1))}.accent-accent{accent-color:rgb(var(--accent-rgb) / 1)}.opacity-40{opacity:0.4}.opacity-50{opacity:0.5}.opacity-55{opacity:0.55}.opacity-60{opacity:0.6}.opacity-65{opacity:0.65}.opacity-70{opacity:0.7}.opacity-75{opacity:0.75}.opacity-80{opacity:0.8}.opacity-85{opacity:0.85}.opacity-90{opacity:0.9}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-sm{--tw-drop-shadow:drop-shadow(0 1px 1px rgb(0 0 0 / 0.05));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-\[2px\]{--tw-backdrop-blur:blur(2px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.hover\:border-accent\/40:hover{border-color:rgb(var(--accent-rgb) / 0.4)}.hover\:bg-accent:hover{--tw-bg-opacity:1;background-color:rgb(var(--accent-rgb) / var(--tw-bg-opacity, 1))}.hover\:bg-accent\/30:hover{background-color:rgb(var(--accent-rgb) / 0.3)}.hover\:bg-amber-100\/60:hover{background-color:rgb(254 243 199 / 0.6)}.hover\:bg-red-500\/25:hover{background-color:rgb(239 68 68 / 0.25)}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:bg-white\/30:hover{background-color:rgb(255 255 255 / 0.3)}.hover\:text-red-400:hover{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.hover\:text-slate-950:hover{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.hover\:opacity-100:hover{opacity:1}.hover\:opacity-80:hover{opacity:0.8}.hover\:opacity-90:hover{opacity:0.9}.focus\:border-accent:focus{--tw-border-opacity:1;border-color:rgb(var(--accent-rgb) / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:opacity-40:disabled{opacity:0.4}.group:hover .group-hover\:bg-accent{--tw-bg-opacity:1;background-color:rgb(var(--accent-rgb) / var(--tw-bg-opacity, 1))}.peer:checked ~ .peer-checked\:border-accent{--tw-border-opacity:1;border-color:rgb(var(--accent-rgb) / var(--tw-border-opacity, 1))}.peer:checked ~ .peer-checked\:bg-accent{--tw-bg-opacity:1;background-color:rgb(var(--accent-rgb) / var(--tw-bg-opacity, 1))}.peer:checked ~ .peer-checked\:text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:flex-grow-0{flex-grow:0}}@media (min-width: 768px){.md\:inline{display:inline}.md\:flex{display:flex}.md\:hidden{display:none}}@media (min-width: 1024px){.lg\:w-96{width:24rem}.lg\:w-\[420px\]{width:420px}.lg\:w-\[450px\]{width:450px}.lg\:p-4{padding:1rem}.lg\:text-2xl{font-size:1.5rem;line-height:2rem}.lg\:text-3xl{font-size:1.875rem;line-height:2.25rem}.lg\:text-6xl{font-size:3.75rem;line-height:1}.lg\:text-7xl{font-size:4.5rem;line-height:1}.lg\:text-base{font-size:1rem;line-height:1.5rem}.lg\:text-lg{font-size:1.125rem;line-height:1.75rem}.lg\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 1280px){.xl\:inline{display:inline}.xl\:w-80{width:20rem}.xl\:text-7xl{font-size:4.5rem;line-height:1}.xl\:text-8xl{font-size:6rem;line-height:1}}
-
-    /* ---------- منع ارتعاش الرموز والأيقونات في أصغر مساحة ---------- */
-    .fa, .fas, .far, .fa-solid, .fa-regular, .fa-brands, [class*="fa-"] {
-      display: inline-block;
-      transform: translateZ(0);
-      backface-visibility: hidden;
-      perspective: 1000px;
-      -webkit-font-smoothing: antialiased;
-      vertical-align: -0.125em;
-    }
-    #aiToolsScroll, #widgetSocialDock, .footer-dock {
-      scrollbar-width: none !important;
-      -ms-overflow-style: none !important;
-      overflow-y: hidden !important;
-    }
-    #aiToolsScroll::-webkit-scrollbar,
-    #widgetSocialDock::-webkit-scrollbar,
-    .footer-dock::-webkit-scrollbar {
-      display: none !important;
-      width: 0 !important;
-      height: 0 !important;
-    }
-
-    /* ---------- طباعة جدول مواقيت الصلاة فقط ---------- */
-    
-    #prayerScheduleModal.hidden {
-      display: none !important;
-    }
-    #prayerScheduleModal:not(.hidden) {
-      display: flex !important;
-    }
-
-@media print {
-      body * {
-        visibility: hidden !important;
-      }
-      #prayerScheduleModal,
-      #prayerScheduleModal * {
-        visibility: visible !important;
-      }
-      #prayerScheduleModal {
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        height: auto !important;
-        max-height: none !important;
-        inset: 0 !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        overflow: visible !important;
-        display: block !important;
-      }
-      #prayerSchedulePrintBtn,
-      #prayerScheduleModal button[data-action="closeAllPopovers"],
-      #scheduleTabGroup,
-      #scheduleMonthPicker,
-      .schedule-tab-btn,
-      #scheduleTotalDaysNote {
-        display: none !important;
-      }
-      #scheduleTableWrapper {
-        overflow: visible !important;
-        border: 1px solid #1e293b !important;
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-      #prayerScheduleTable {
-        width: 100% !important;
-        border-collapse: collapse !important;
-        color: #000000 !important;
-      }
-      #prayerScheduleTable thead {
-        background: #f1f5f9 !important;
-        color: #000000 !important;
-        position: static !important;
-      }
-      #prayerScheduleTable th,
-      #prayerScheduleTable td {
-        border: 1px solid #cbd5e1 !important;
-        padding: 6px 8px !important;
-        color: #000000 !important;
-        font-size: 10pt !important;
-      }
-      #prayerScheduleTable tr.is-today-row {
-        background-color: #fef3c7 !important;
-        font-weight: bold !important;
-      }
-    }
-
-</style>
+<!-- Pre-compiled Static Tailwind CSS (Zero Runtime JIT Overhead) -->
+  <link rel="stylesheet" href="styles/tailwind-base.css">
   
   <!-- Font Awesome 6.5.1 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <style>
-    /* 1. Theme Gold (الملكي الذهبي) - default theme and shared dark tokens */
-    :root,
-    body.theme-gold {
-      --accent-color: #f59e0b;
-      --accent-rgb: 245 158 11;
-      --glow-color: rgba(245, 158, 11, 0.35);
-      --bg-gradient: radial-gradient(circle at 50% 15%, #1f1708 0%, #080604 100%);
-      --panel-bg: rgba(22, 17, 9, 0.94);
-      --panel-border: rgba(245, 158, 11, 0.25);
-      --card-subtle-bg: rgba(245, 158, 11, 0.05);
-      --dock-bg: rgba(26, 20, 11, 0.92);
-      --dock-border: rgba(245, 158, 11, 0.3);
-      --dock-pill-bg: rgba(245, 158, 11, 0.14);
-      --dock-pill-text: #fef3c7;
-      --dock-pill-border: rgba(245, 158, 11, 0.35);
-      --text-main: #f8fafc;
-      --clock-num-color: #ffffff;
-      --modal-bg: rgba(20, 15, 8, 0.97);
-    }
-
-    /* 2. Theme Emerald (الزمردي الإسلامي) */
-    body.theme-emerald {
-      --accent-color: #10b981;
-      --accent-rgb: 16 185 129;
-      --glow-color: rgba(16, 185, 129, 0.35);
-      --bg-gradient: radial-gradient(circle at 50% 15%, #05291d 0%, #020d09 100%);
-      --panel-bg: rgba(6, 32, 23, 0.94);
-      --panel-border: rgba(16, 185, 129, 0.25);
-      --card-subtle-bg: rgba(16, 185, 129, 0.05);
-      --dock-bg: rgba(8, 38, 28, 0.92);
-      --dock-border: rgba(16, 185, 129, 0.3);
-      --dock-pill-bg: rgba(16, 185, 129, 0.14);
-      --dock-pill-text: #d1fae5;
-      --dock-pill-border: rgba(16, 185, 129, 0.35);
-      --modal-bg: rgba(5, 28, 20, 0.97);
-    }
-
-    /* 3. Theme Sapphire (الأزرق الليلي) */
-    body.theme-sapphire {
-      --accent-color: #38bdf8;
-      --accent-rgb: 56 189 248;
-      --glow-color: rgba(56, 189, 248, 0.35);
-      --bg-gradient: radial-gradient(circle at 50% 15%, #0c2545 0%, #030d1a 100%);
-      --panel-bg: rgba(11, 29, 54, 0.94);
-      --panel-border: rgba(56, 189, 248, 0.25);
-      --card-subtle-bg: rgba(56, 189, 248, 0.05);
-      --dock-bg: rgba(14, 35, 64, 0.92);
-      --dock-border: rgba(56, 189, 248, 0.3);
-      --dock-pill-bg: rgba(56, 189, 248, 0.14);
-      --dock-pill-text: #e0f2fe;
-      --dock-pill-border: rgba(56, 189, 248, 0.35);
-      --modal-bg: rgba(10, 26, 48, 0.97);
-    }
-
-    /* 4. Theme Amethyst (البنفسجي الملكي) */
-    body.theme-amethyst {
-      --accent-color: #c084fc;
-      --accent-rgb: 192 132 252;
-      --glow-color: rgba(192, 132, 252, 0.35);
-      --bg-gradient: radial-gradient(circle at 50% 15%, #2b113e 0%, #0c0413 100%);
-      --panel-bg: rgba(33, 14, 48, 0.94);
-      --panel-border: rgba(192, 132, 252, 0.32);
-      --card-subtle-bg: rgba(192, 132, 252, 0.05);
-      --dock-bg: rgba(38, 17, 56, 0.92);
-      --dock-border: rgba(192, 132, 252, 0.3);
-      --dock-pill-bg: rgba(192, 132, 252, 0.14);
-      --dock-pill-text: #f3e8ff;
-      --dock-pill-border: rgba(192, 132, 252, 0.35);
-      --modal-bg: rgba(28, 12, 42, 0.97);
-    }
-
-    /* 5. Theme OLED (الأسود الفخم) */
-    body.theme-oled {
-      --accent-color: #f1f5f9;
-      --accent-rgb: 241 245 249;
-      --glow-color: rgba(255, 255, 255, 0.2);
-      --bg-gradient: radial-gradient(circle at 50% 15%, #111114 0%, #000000 100%);
-      --panel-bg: rgba(16, 16, 18, 0.95);
-      --panel-border: rgba(255, 255, 255, 0.20);
-      --card-subtle-bg: rgba(255, 255, 255, 0.04);
-      --dock-bg: rgba(18, 18, 20, 0.94);
-      --dock-border: rgba(255, 255, 255, 0.18);
-      --dock-pill-bg: rgba(255, 255, 255, 0.08);
-      --dock-pill-text: #f1f5f9;
-      --dock-pill-border: rgba(255, 255, 255, 0.22);
-      --modal-bg: rgba(12, 12, 14, 0.98);
-    }
-
-    /* 6. Theme Light (الثيم الفاتح الصباحي) */
-    body.theme-light {
-      --accent-color: #2563eb;
-      --accent-rgb: 37 99 235;
-      --glow-color: rgba(37, 99, 235, 0.22);
-      --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-      --panel-bg: rgba(255, 255, 255, 0.96);
-      --panel-border: rgba(37, 99, 235, 0.26);
-      --card-subtle-bg: rgba(37, 99, 235, 0.04);
-      --dock-bg: rgba(255, 255, 255, 0.95);
-      --dock-border: rgba(30, 64, 175, 0.34);
-      --dock-pill-bg: #f1f5f9;
-      --dock-pill-text: #0f172a;
-      --dock-pill-border: rgba(15, 23, 42, 0.12);
-      --text-main: #0f172a;
-      --clock-num-color: #0f172a;
-      --modal-bg: rgba(255, 255, 255, 0.98);
-    }
-
-    /* 7. Theme Beige (الثيم البيج الدافئ) */
-    body.theme-beige {
-      --accent-color: #b45309;
-      --accent-rgb: 180 83 9;
-      --glow-color: rgba(180, 83, 9, 0.22);
-      --bg-gradient: radial-gradient(circle at 50% 15%, #fbf8f2 0%, #ebdcc7 100%);
-      --panel-bg: rgba(255, 253, 247, 0.94);
-      --panel-border: rgba(122, 82, 38, 0.34);
-      --card-subtle-bg: rgba(180, 83, 9, 0.05);
-      --dock-bg: rgba(254, 250, 242, 0.96);
-      --dock-border: rgba(180, 83, 9, 0.42);
-      --dock-pill-bg: #f6eedf;
-      --dock-pill-text: #292524;
-      --dock-pill-border: rgba(140, 95, 45, 0.30);
-      --text-main: #292524;
-      --clock-num-color: #292524;
-      --modal-bg: rgba(255, 252, 246, 0.98);
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      background: var(--bg-gradient);
-      color: var(--text-main);
-      font-family: 'Cairo', sans-serif;
-      user-select: none;
-      transition: background 0.4s ease, color 0.4s ease;
-    }
-
-    /* Panel Styles */
-    .tv-panel {
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
-      color: var(--text-main);
-      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
-    }
-
-    .tv-accent-panel {
-      background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.16) 0%, var(--panel-bg) 100%);
-      border: 1.5px solid rgb(var(--accent-rgb) / 0.5);
-      box-shadow: 0 0 25px var(--glow-color);
-      color: var(--text-main);
-      transition: all 0.3s ease;
-    }
-
-    .bg-accent-subtle {
-      background-color: rgb(var(--accent-rgb) / 0.15);
-    }
-
-    /* Fixed LTR Clock Display */
-    .time-digits-container {
-      direction: ltr !important;
-      unicode-bidi: isolate;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    @keyframes colonBlink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.2; transform: scale(0.9); }
-    }
-    .colon-pulse {
-      animation: colonBlink 1s ease-in-out infinite;
-    }
-    body.tab-hidden .colon-pulse {
-      animation: none !important;
-    }
-
-    /* Analog Clock: الشكل يتحكم فيه data-face / data-marks / data-hands / data-numerals */
-    .analog-dial {
-      --dial-size: clamp(94px, 10vw, 172px);
-      --mark-top: 4px; --mark-h: 6px; --mark-w: 1.5px;
-      --mark-major-h: 10px; --mark-major-w: 3px;
-      position: relative;
-      width: var(--dial-size);
-      height: var(--dial-size);
-      flex-shrink: 0;
-      cursor: pointer;
-      border-radius: 50%;
-      background: var(--card-subtle-bg);
-      border: 3px solid var(--accent-color);
-      box-shadow: 0 0 20px var(--glow-color), inset 0 0 15px rgba(0, 0, 0, 0.4);
-      transition: border-color 0.4s ease, box-shadow 0.4s ease, border-radius 0.3s ease;
-    }
-    .analog-center-dot {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 12px;
-      height: 12px;
-      background: var(--accent-color);
-      border: 2px solid #000;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 30;
-    }
-    .analog-hand {
-      position: absolute;
-      bottom: 50%;
-      left: 50%;
-      transform-origin: bottom center;
-      border-radius: 5px;
-      z-index: 20;
-    }
-    .analog-hand.hour { width: var(--hand-hour-w, 3.2%); height: var(--hand-hour-l, 27%); margin-left: calc(var(--hand-hour-w, 3.2%) / -2); background: var(--text-main); }
-    .analog-hand.minute { width: var(--hand-min-w, 2.1%); height: var(--hand-min-l, 38.5%); margin-left: calc(var(--hand-min-w, 2.1%) / -2); background: var(--accent-color); }
-    .analog-hand.second { width: var(--hand-sec-w, 1.1%); height: var(--hand-sec-l, 44%); margin-left: calc(var(--hand-sec-w, 1.1%) / -2); background: #ef4444; }
-
-    .analog-dial[data-hands="thin"] { --hand-hour-w: 2%; --hand-min-w: 1.3%; --hand-sec-w: 0.7%; }
-    .analog-dial[data-hands="bold"] { --hand-hour-w: 4.6%; --hand-hour-l: 25%; --hand-min-w: 3.2%; --hand-sec-w: 1.4%; }
-    .analog-dial[data-hands="sword"] { --hand-hour-w: 4.4%; --hand-min-w: 3%; }
-    .analog-dial[data-hands="sword"] .analog-hand.hour,
-    .analog-dial[data-hands="sword"] .analog-hand.minute {
-      border-radius: 0;
-      clip-path: polygon(50% 0, 100% 100%, 0 100%);
-    }
-
-    .analog-mark {
-      position: absolute;
-      width: var(--mark-w);
-      height: var(--mark-h);
-      background: rgba(150, 150, 150, 0.4);
-      left: calc(50% - var(--mark-w) / 2);
-      top: var(--mark-top);
-      transform-origin: 50% calc(var(--dial-size) / 2 - 3px - var(--mark-top));
-    }
-    .analog-mark.major {
-      width: var(--mark-major-w);
-      height: var(--mark-major-h);
-      background: var(--accent-color);
-      left: calc(50% - var(--mark-major-w) / 2);
-    }
-    .analog-dial[data-marks="dots"] { --mark-top: 6px; --mark-h: 3px; --mark-w: 3px; --mark-major-h: 6px; --mark-major-w: 6px; }
-    .analog-dial[data-marks="dots"] .analog-mark { border-radius: 50%; }
-
-    .analog-dial[data-face="filled"] { background: radial-gradient(circle at 50% 35%, rgb(var(--accent-rgb) / 0.3), var(--panel-bg)); }
-    .analog-dial[data-face="double"] { box-shadow: 0 0 20px var(--glow-color), inset 0 0 0 5px var(--panel-bg), inset 0 0 0 6.5px rgb(var(--accent-rgb) / 0.65); }
-    .analog-dial[data-face="square"] { border-radius: 24%; }
-    .analog-dial[data-face="glass"] {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03));
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-color: rgb(var(--accent-rgb) / 0.55);
-    }
-
-    .analog-num {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      font-family: 'Cairo', sans-serif;
-      font-weight: 800;
-      font-size: calc(var(--dial-size) * 0.115);
-      line-height: 1;
-      color: var(--text-main);
-      opacity: 0.88;
-      z-index: 5;
-      pointer-events: none;
-    }
-    .analog-dial[data-numerals="roman"] .analog-num { font-size: calc(var(--dial-size) * 0.085); }
-
-    /* City change button: clearly visible for immediate discoverability */
-    .city-change-btn {
-      opacity: 0.88;
-      transform: scale(0.96);
-      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
-    }
-    #widgetCityHeader:hover .city-change-btn,
-    .city-change-btn:focus-visible { opacity: 1; transform: scale(1); }
-    .city-change-btn:hover { background-color: rgb(var(--accent-rgb) / 0.3); }
-    @media (hover: none) {
-      .city-change-btn { opacity: 0.85; transform: none; }
-    }
-
-    /* Date emphasis (Hijri / Gregorian) */
-    #widgetDatesCalendar[data-date-focus="gregorian"] #gregorianDateFull {
-      font-size: calc(1.125rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
-      font-weight: 700;
-      color: var(--accent-color);
-    }
-    #widgetDatesCalendar[data-date-focus="gregorian"] #hijriDateFull {
-      font-size: calc(0.75rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
-      font-weight: 500;
-      color: var(--text-main);
-      opacity: 0.85;
-    }
-
-    /* Popover animations (the transform-origin classes below anchor each popover to its button) */
-    @keyframes popoverFromTop {
-      0% { opacity: 0; transform: scale(0.85) translateY(-8px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    @keyframes popoverFromBottom {
-      0% { opacity: 0; transform: scale(0.85) translateY(10px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .popover-anchor-top-right,
-    .popover-anchor-top-left {
-      animation: popoverFromTop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .popover-anchor-bottom-right,
-    .popover-anchor-bottom-left {
-      animation: popoverFromBottom 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .popover-anchor-top-right { transform-origin: top right; }
-    .popover-anchor-top-left { transform-origin: top left; }
-    .popover-anchor-bottom-right { transform-origin: bottom right; }
-    .popover-anchor-bottom-left { transform-origin: bottom left; }
-
-    /* Popover Card Styles */
-    .popover-card {
-      background: var(--modal-bg);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1.5px solid var(--panel-border);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
-      color: var(--text-main);
-    }
-
-    /* Custom Scrollbar (Firefox + Chromium) */
-    * {
-      scrollbar-width: thin;
-      scrollbar-color: var(--accent-color) transparent;
-    }
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--accent-color);
-      border-radius: 9999px;
-      opacity: 0.6;
-    }
-
-    /* Theme Dock Styling */
-    .theme-dock {
-      background: var(--dock-bg);
-      border: 1px solid var(--dock-border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    }
-
-    .theme-pill-btn {
-      background: var(--dock-pill-bg);
-      color: var(--dock-pill-text);
-      border: 1px solid var(--dock-pill-border);
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .theme-pill-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px var(--glow-color);
-      border-color: var(--accent-color);
-    }
-
-    /* Corner Buttons */
-    .corner-btn {
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      color: var(--text-main);
-      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-                  box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-                  border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-                  background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-                  color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .corner-btn:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-color);
-      box-shadow: 0 0 18px var(--glow-color);
-    }
-
-    /* Inputs must stay selectable although the page disables selection (Safari bug) */
-    input {
-      user-select: text;
-    }
-
-    /* Smooth burn-in protection shift */
-    #dashboardMain {
-      transition: transform 1.5s ease;
-    }
-
-    /* Light themes: translucent white fills/borders are invisible on light panels */
-    :is(body.theme-light, body.theme-beige) .bg-white\/5 { background-color: rgba(15, 23, 42, 0.05); }
-    :is(body.theme-light, body.theme-beige) .bg-white\/10,
-    :is(body.theme-light, body.theme-beige) .hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, 0.09); }
-    :is(body.theme-light, body.theme-beige) .border-white\/10,
-    :is(body.theme-light, body.theme-beige) .border-white\/20 { border-color: rgba(15, 23, 42, 0.14); }
-
-    /* تكبير الخطوط: --fs للمقاس العام، و--wfs لمقاس كل بطاقة/شريط على حدة */
-    :root { --fs: 1.12; --wfs: 1; }
-    html body .text-xs { font-size: calc(0.75rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-    html body .text-sm { font-size: calc(0.875rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-    html body .text-base { font-size: calc(1rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-    html body .text-lg { font-size: calc(1.125rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-    html body .text-xl { font-size: calc(1.25rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-    html body .text-2xl { font-size: calc(1.5rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-    html body .text-3xl { font-size: calc(1.875rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-    html body .text-\[9px\] { font-size: calc(9px * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); }
-    html body .text-\[10px\] { font-size: calc(10px * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); }
-    html body .text-\[11px\] { font-size: calc(11px * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); }
-    @media (min-width: 1024px) {
-      html body .lg\:text-sm { font-size: calc(0.875rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-      html body .lg\:text-base { font-size: calc(1rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-      html body .lg\:text-lg { font-size: calc(1.125rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-      html body .lg\:text-2xl { font-size: calc(1.5rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-      html body .lg\:text-3xl { font-size: calc(1.875rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
-    }
-
-    /* Hide element utility */
-    .widget-hidden {
-      display: none !important;
-    }
-
-    /* ================= RESPONSIVE ADAPTATION FOR ALL SCREENS ================= */
-    :root {
-      --footer-h: 74px;
-    }
-
-    @supports (height: 100dvh) {
-      html, body { height: 100dvh; }
-    }
-
-    /* The dashboard takes every free pixel and scrolls internally on short/narrow screens */
-    #dashboardMain {
-      width: 100%;
-      height: auto !important;
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding-top: 3.25rem;
-      padding-bottom: 3.25rem;
-      scrollbar-gutter: stable;
-    }
-
-    /* Keeps the lower cards readable on short screens; the dashboard scrolls instead */
-    #lowerWidgetsSection { min-height: 200px; }
-
-    /* Corner buttons and their popovers always sit just above the footer */
-    /* زر قائمة المهام: يبدأ الفوتر من الركن ويجاور شريط أدوات الذكاء مباشرة */
-    #tasksBtn { order: 0; flex-shrink: 0; }
-    #tasksPopover,
-    #azkarPopover,
-    #tasbihSettingsPopover,
-    #shortcutsPopover,
-    #themePopover {
-      bottom: calc(var(--footer-h) + 0.75rem);
-      max-height: calc(100dvh - var(--footer-h) - 1.5rem);
-    }
-
-    #cityPopover { max-height: calc(100dvh - 7rem); }
-
-    /* عناصر شرائط الأدوات المخفية من الإعدادات أو بزر الفأرة الأيمن */
-    .dock-item-hidden { display: none !important; }
-
-    /* لافتة رسائل الأذان والتنبيه تطفو فوق شريط الفوتر */
-    #prayerNoticeBanner {
-      bottom: calc(var(--footer-h) + 0.9rem);
-      animation: notice-pop .25s ease-out;
-    }
-    @keyframes notice-pop {
-      from { opacity: 0; transform: translate(-50%, 10px); }
-      to   { opacity: 1; transform: translate(-50%, 0); }
-    }
-
-    /* Fluid clock and prayer counters so they never collapse or overflow */
-    #digitalHours,
-    #digitalMinutes { font-size: calc(clamp(2.25rem, 5.6vw, 9rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
-    #widgetDigitalClock .colon-pulse { font-size: calc(clamp(1.8rem, 4.4vw, 7rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
-    #digitalSeconds { font-size: calc(clamp(1rem, 1.6vw, 2.6rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
-    #nextPrayerCountdown,
-    #prevPrayerElapsed { font-size: calc(clamp(0.95rem, 1.3vw, 1.7rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
-    #widgetDigitalClock { flex-wrap: wrap; gap: 0.75rem; }
-
-    /* ---------- Tasks popover: expand upward + drag resize handle ---------- */
-    #tasksPopover {
-      display: flex;
-      flex-direction: column;
-      max-height: calc(100dvh - var(--footer-h) - 1.5rem);
-    }
-    #tasksPopover.hidden { display: none; }
-    #tasksPopover.is-expanded {
-      top: 0.9rem;
-      max-height: none;
-      height: auto !important;
-    }
-    #tasksPopover.is-expanded #tasksListContainer { max-height: none !important; }
-    #tasksPopover.is-resized #tasksListContainer { max-height: none !important; }
-    #tasksResizeHandle { touch-action: none; }
-
-    /* ---------- Card layout customizer: move / resize / enlarge ---------- */
-    #layoutSpacer { display: none; }
-
-    .widget-card { position: relative; }
-
-    #dashboardMain.custom-layout {
-      position: relative;
-      justify-content: flex-start;
-      overflow-x: hidden;
-    }
-    #dashboardMain.custom-layout > .layout-group { display: contents; }
-    #dashboardMain.custom-layout .widget-card {
-      position: absolute;
-      margin: 0;
-      overflow: hidden;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    #dashboardMain.custom-layout #layoutSpacer { display: block; flex: 0 0 auto; }
-
-    #dashboardMain.layout-editing {
-      background-image: radial-gradient(rgb(var(--accent-rgb) / 0.18) 1px, transparent 1px);
-      background-size: 22px 22px;
-      background-position: 0 0;
-    }
-    #dashboardMain.layout-editing .widget-card {
-      outline: 1.5px dashed rgb(var(--accent-rgb) / 0.65);
-      outline-offset: 3px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
-    }
-    #dashboardMain.layout-editing .widget-card.layout-active {
-      outline-style: solid;
-      z-index: 25 !important;
-    }
-
-    .layout-handle {
-      position: absolute;
-      z-index: 40;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 27px;
-      height: 27px;
-      padding: 0;
-      border-radius: 9px;
-      background: var(--accent-color);
-      color: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-      font-size: 11px;
-      line-height: 1;
-      cursor: move;
-      touch-action: none;
-      transition: transform 0.15s ease;
-    }
-    .layout-handle:hover { transform: scale(1.1); }
-    .layout-drag-handle { top: 6px; left: 6px; }
-    .layout-resize-handle { bottom: 6px; left: 6px; cursor: nwse-resize; }
-    #dashboardMain.layout-editing .layout-handle { display: flex; }
-
-    #layoutToolbar { z-index: 55; }
-
-    /* Theme-aware range sliders (per-card enlargement) */
-    .tv-range {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 9999px;
-      background: rgba(127, 127, 127, 0.28);
-      outline: none;
-      cursor: pointer;
-      accent-color: var(--accent-color);
-    }
-    .tv-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--accent-color);
-      border: 2px solid var(--panel-bg);
-      box-shadow: 0 0 10px var(--glow-color);
-      cursor: pointer;
-    }
-    .tv-range::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--accent-color);
-      border: 2px solid var(--panel-bg);
-      box-shadow: 0 0 10px var(--glow-color);
-      cursor: pointer;
-    }
-    .tv-range:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    /* ---------- Bottom docks: adjustable width, order and height ---------- */
-    /* ملء تلقائي: تمتد البطاقات لتبلغ الأشرطة السفلية بلا فراغ */
-    #dashboardMain { height: auto !important; flex: 1 1 auto !important; min-height: 0; padding-bottom: .6rem; }
-    #mainFooter {
-      height: auto !important;
-      min-height: 74px;
-      flex-shrink: 0;
-      --ai-dock-width: 50%;
-    }
-    #widgetAiToolsDock {
-      flex: 0 1 var(--ai-dock-width, 50%);
-      min-width: 0;
-    }
-    #widgetSocialDock {
-      flex: 1 1 0;
-      min-width: 0;
-      overflow-x: auto;
-    }
-    #themeSwitcherWrap { order: 3; flex-shrink: 0; }
-    #widgetAiToolsDock { order: 1; }
-    #widgetSocialDock { order: 2; }
-    #mainFooter.docks-swapped #widgetAiToolsDock { order: 2; }
-    #mainFooter.docks-swapped #widgetSocialDock { order: 1; }
-
-    /* ---------- Settings tabs & widget rows ---------- */
-    .settings-tab {
-      opacity: 0.7;
-      transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease;
-    }
-    .settings-tab:hover { opacity: 1; }
-    .settings-tab.is-active {
-      background: var(--accent-color);
-      color: #0f172a;
-      font-weight: 900;
-      opacity: 1;
-    }
-    .widget-setting-row input[type="range"] { min-width: 0; }
-
-    /* City online search results */
-    .city-result-btn {
-      background: var(--dock-pill-bg);
-      border: 1px solid var(--dock-pill-border);
-      color: var(--dock-pill-text);
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-    .city-result-btn:hover {
-      border-color: var(--accent-color);
-      background: rgb(var(--accent-rgb) / 0.18);
-    }
-
-    /* Theme-aware select used in the settings */
-    .theme-select {
-      background: var(--dock-pill-bg);
-      color: var(--dock-pill-text);
-      border: 1px solid var(--dock-pill-border);
-      outline: none;
-      cursor: pointer;
-      max-width: 60%;
-    }
-    .theme-select:focus { border-color: var(--accent-color); box-shadow: 0 0 0 2px var(--glow-color); }
-    .theme-select option { background: var(--modal-bg); color: var(--text-main); }
-
-    @media (min-width: 1700px) {
-      :root { --fs: 1.2; }
-    }
-    @media (min-width: 2300px) {
-      :root { --fs: 1.32; }
-      #dashboardMain { padding-inline: 1rem; }
-    }
-
-    /* ---------- Tablets / small laptops ---------- */
-    @media (max-width: 1279px) {
-      :root { --fs: 1.05; }
-      html body { padding: 0.6rem; }
-      #dashboardMain { padding-top: 3.1rem; }
-      #widgetDigitalClock { padding: 0.75rem; }
-    }
-
-    @media (max-width: 1023px) {
-      :root { --footer-h: 128px; --fs: 1; }
-
-      #widgetCityHeader,
-      #widgetRamadanCountdown { grid-column: span 6 !important; }
-      #widgetDatesCalendar { grid-column: span 12 !important; }
-      #widgetDigitalClock,
-      #widgetPrayerStatusCards,
-      #widgetAyahCard,
-      #widgetDhikrCard,
-      #widgetWeatherCard { grid-column: span 12 !important; }
-
-      /* Stacked cards keep their natural height and let the dashboard scroll */
-      #lowerWidgetsSection { flex: 0 0 auto !important; }
-
-      #dashboardMain { padding-bottom: 3.4rem; }
-
-      #mainFooter {
-        height: auto !important;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        padding-top: 0.15rem;
-      }
-      /* الشاشات الصغيرة: أدوات الذكاء صفاً كاملاً فوق شريط التواصل وزر المهام */
-      #widgetAiToolsDock { order: -1; flex: 1 1 100%; }
-      #tasksBtn { order: 1; flex-shrink: 0; }
-      #widgetSocialDock { order: 2; flex: 1 1 0; min-width: 0; overflow-x: auto; }
-      #themeSwitcherWrap { order: 3; }
-
-      #googlePopover { max-height: calc(100dvh - 5rem); overflow-y: auto; }
-    }
-
-    /* ---------- Phones ---------- */
-    @media (max-width: 639px) {
-      :root { --footer-h: 124px; --fs: 0.95; }
-      html body { padding: 0.4rem; }
-
-      #dashboardMain { padding-top: 3.2rem; padding-bottom: 3.2rem; gap: 0.5rem; }
-      header, section { gap: 0.5rem !important; }
-
-      #widgetCityHeader,
-      #widgetRamadanCountdown { grid-column: span 12 !important; }
-
-      /* Icon-only corner buttons keep the small screen clean */
-      .corner-btn > span:not([id]) { display: none; }
-      #googleBtn, #settingsBtn, #shortcutsBtn, #tasksBtn { padding: 0.5rem 0.65rem; }
-
-      /* All popovers become edge-to-edge sheets */
-      #googlePopover,
-      #settingsPopover,
-      #tasksPopover,
-      #azkarPopover,
-      #tasbihSettingsPopover,
-      #shortcutsPopover,
-      #cityPopover,
-      #themePopover {
-        left: 0.5rem !important;
-        right: 0.5rem !important;
-        width: auto !important;
-        min-width: 0;
-      }
-
-      #prayersRowGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-      #weatherSevenDaysGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
-      #widgetPrayerStatusCards > div { flex-wrap: wrap; gap: 0.5rem; }
-      #widgetDigitalClock { justify-content: center; }
-      #widgetDhikrCard { min-height: 9rem; }
-    }
-
-    /* ---------- بحث قوقل العلوي ---------- */
-    #googleSearchBar { direction: rtl; }
-    #googleSearchBar input { outline: none; border: none; background: transparent; }
-    #googleSearchBar input::placeholder { opacity: .55; }
-
-    /* ---------- مؤقت التركيز (بومودورو) بجانب الوقت الآن ---------- */
-    .pomodoro-btn {
-      width: 1.35rem; height: 1.35rem; border-radius: .45rem;
-      background: var(--accent-color); color: #0f172a;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-      transition: opacity .15s ease, transform .15s ease;
-    }
-    .pomodoro-btn:hover { opacity: .9; transform: scale(1.08); }
-    .pomodoro-btn-alt { background: var(--card-subtle-bg); color: var(--accent-color); border: 1px solid rgb(var(--accent-rgb) / .4); }
-
-    /* ---------- تباين الألوان: حدود أوضح وخطوط باهتة أقرب للقراءة ---------- */
-    .tv-panel, .tv-accent-panel {
-      border-color: var(--panel-border);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, .28), 0 0 0 1px rgba(0, 0, 0, .03);
-    }
-    .footer-dock, .corner-btn {
-      box-shadow: 0 10px 24px rgba(0, 0, 0, .25), 0 0 0 1px rgba(0, 0, 0, .04);
-    }
-    .opacity-55, .opacity-60, .opacity-65 { opacity: .74 !important; }
-
-    /* ---------- مفكرة سريعة ---------- */
-    #scratchArea { direction: rtl; resize: none; user-select: text; }
-
-    /* ---------- تلميح الطقس التفصيلي ---------- */
-    #weatherTooltip {
-      position: absolute;
-      pointer-events: none;
-      z-index: 45;
-      opacity: 0;
-      transition: opacity .15s ease;
-      white-space: nowrap;
-    }
-
-    /* شريط تقدم ورد التسبيح */
-    #tasbihProgressBar { min-width: 0; border-radius: 9999px; }
-
-    /* ================================================================
-       حجم الواجهة العام: معامل محتوى موحّد يضرب كل مقاسات الخط
-       (--ui-scale) فيتكبر محتوى كل البطاقات والأشرطة مع بقاء أماكنها
-       ثابتة، وعند الامتلاء يصبح لوح البطاقات قابلاً للتمرير دون قطع.
-       ================================================================ */
-    html[data-ui-scale] #dashboardMain { overflow-y: auto !important; }
-  
-    /* =====================================================================
-       v1.2 — اللغات (LTR) + مؤقت التركيز + تكيّف بطاقة التواصل
-       ===================================================================== */
-
-    /* ---------- اتجاه LTR (الإنجليزية/الفرنسية): قلب هوامش الأيقونات ---------- */
-    html[dir="ltr"] .ml-0\.5 { margin-left: 0; margin-right: 0.125rem; }
-    html[dir="ltr"] .ml-1 { margin-left: 0; margin-right: 0.25rem; }
-    html[dir="ltr"] .ml-2 { margin-left: 0; margin-right: 0.5rem; }
-    html[dir="ltr"] .ml-3 { margin-left: 0; margin-right: 0.75rem; }
-    html[dir="ltr"] .mr-1 { margin-right: 0; margin-left: 0.25rem; }
-    html[dir="ltr"] .mr-auto { margin-right: 0; margin-left: auto; }
-    html[dir="ltr"] .pr-0\.5 { padding-right: 0; padding-left: 0.125rem; }
-    html[dir="ltr"] #googleSearchBar { direction: ltr; }
-    html[dir="ltr"] .text-right { text-align: left; }
-    html[dir="ltr"] body { font-family: 'Cairo', 'Tajawal', system-ui, sans-serif; }
-    .lang-en .font-amiri, .lang-fr .font-amiri { letter-spacing: 0; }
-
-    /* ---------- اختيار اللغة ---------- */
-    .lang-btn {
-      padding: 0.5rem 0.25rem; border-radius: 0.75rem; font-weight: 800; font-size: 11px;
-      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
-      transition: background .2s ease, color .2s ease, border-color .2s ease;
-    }
-    .lang-btn:hover { background: rgba(255,255,255,.1); }
-    .lang-btn.is-active { background: var(--accent-color); color: #0f172a; border-color: var(--accent-color); }
-
-    /* ---------- مؤقت التركيز المكبَّر داخل بطاقة الساعة ---------- */
-    #widgetDigitalClock { gap: 0.75rem 1rem; }
-    .pomo-card {
-      --pomo-size: calc(clamp(72px, 7vw, 124px) * var(--ui-scale, 1) * var(--wfs, 1));
-      --pomo-color: var(--accent-color);
-      display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
-      padding: 0.5rem 0.7rem; border-radius: 1.25rem;
-      background: rgba(0,0,0,.22); border: 1px solid rgb(var(--accent-rgb) / .35);
-      flex-shrink: 0; direction: ltr;
-    }
-    .pomo-card[data-mode="short"], .pomo-card[data-mode="long"] { --pomo-color: #34d399; }
-    .pomo-mode {
-      direction: rtl; font-weight: 800; white-space: nowrap; line-height: 1;
-      font-size: calc(10px * var(--ui-scale, 1) * var(--wfs, 1));
-      padding: 0.2rem 0.55rem; border-radius: 999px;
-      color: var(--pomo-color); background: rgb(var(--accent-rgb) / .12); border: 1px solid currentColor;
-    }
-    html[dir="ltr"] .pomo-mode { direction: ltr; }
-    .pomo-ring { position: relative; width: var(--pomo-size); height: var(--pomo-size); cursor: pointer; }
-    .pomo-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
-    .pomo-ring .track { fill: none; stroke: rgba(150,150,150,.22); stroke-width: 7; }
-    .pomo-ring .bar {
-      fill: none; stroke: var(--pomo-color); stroke-width: 7; stroke-linecap: round;
-      stroke-dasharray: 276.46; stroke-dashoffset: 0; transition: stroke-dashoffset .35s linear, stroke .3s ease;
-      filter: drop-shadow(0 0 4px var(--glow-color));
-    }
-    .pomo-time {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-family: ui-monospace, 'Cairo', monospace; font-weight: 900; color: var(--clock-num-color);
-      font-size: calc(var(--pomo-size) * .25); letter-spacing: -.02em;
-    }
-    .pomo-ctrls { display: flex; align-items: center; gap: 0.3rem; }
-    .pomo-btn2 {
-      width: calc(1.7rem * var(--ui-scale, 1)); height: calc(1.7rem * var(--ui-scale, 1));
-      border-radius: .6rem; display: flex; align-items: center; justify-content: center;
-      background: rgb(var(--accent-rgb) / .12); color: var(--accent-color);
-      border: 1px solid rgb(var(--accent-rgb) / .4); transition: transform .15s ease, background .15s ease;
-      font-size: calc(11px * var(--ui-scale, 1));
-    }
-    .pomo-btn2:hover { transform: scale(1.1); background: rgb(var(--accent-rgb) / .28); }
-    .pomo-btn2.primary { background: var(--pomo-color); color: #0f172a; border-color: transparent; width: calc(2.1rem * var(--ui-scale, 1)); height: calc(2.1rem * var(--ui-scale, 1)); }
-    .pomo-dots { display: flex; gap: 4px; direction: ltr; }
-    .pomo-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(150,150,150,.35); }
-    .pomo-dot.done { background: var(--pomo-color); }
-    .pomo-dot.now { background: transparent; border: 1.5px solid var(--pomo-color); }
-
-    /* ---------- لوحة التركيز الكاملة ---------- */
-    #focusOverlay {
-      position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
-      padding: 1rem; background: rgba(0,0,0,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      overflow-y: auto;
-    }
-    #focusOverlay.hidden { display: none; }
-    #focusOverlay .focus-panel {
-      --pomo-color: var(--accent-color);
-      width: min(100%, 560px); max-height: calc(100dvh - 2rem); overflow-y: auto;
-      border-radius: 1.75rem; padding: 1.25rem; background: var(--modal-bg); color: var(--text-main);
-      border: 1.5px solid var(--panel-border); box-shadow: 0 20px 60px rgba(0,0,0,.55);
-    }
-    #focusOverlay .focus-panel[data-mode="short"], #focusOverlay .focus-panel[data-mode="long"] { --pomo-color: #34d399; }
-    .focus-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; padding: .3rem; border-radius: 1rem; background: var(--card-subtle-bg); }
-    .focus-tab { padding: .5rem .25rem; border-radius: .75rem; font-weight: 800; font-size: 12px; opacity: .75; transition: all .2s ease; }
-    .focus-tab:hover { opacity: 1; }
-    .focus-tab.is-active { background: var(--pomo-color); color: #0f172a; opacity: 1; }
-    .focus-ring { position: relative; width: min(68vw, 300px); height: min(68vw, 300px); margin: 1rem auto; direction: ltr; }
-    .focus-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .focus-ring .track { fill: none; stroke: rgba(150,150,150,.2); stroke-width: 5; }
-    .focus-ring .bar {
-      fill: none; stroke: var(--pomo-color); stroke-width: 5; stroke-linecap: round;
-      stroke-dasharray: 276.46; transition: stroke-dashoffset .35s linear, stroke .3s ease;
-      filter: drop-shadow(0 0 8px var(--glow-color));
-    }
-    .focus-ring .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; }
-    .focus-big { font-family: ui-monospace, 'Cairo', monospace; font-weight: 900; font-size: clamp(2.6rem, 14vw, 4.6rem); line-height: 1; color: var(--clock-num-color); letter-spacing: -.03em; }
-    .focus-ctrl-row { display: flex; align-items: center; justify-content: center; gap: .6rem; flex-wrap: wrap; }
-    .focus-round-btn {
-      width: 3rem; height: 3rem; border-radius: 1rem; display: flex; align-items: center; justify-content: center;
-      background: rgb(var(--accent-rgb) / .12); color: var(--accent-color); border: 1px solid rgb(var(--accent-rgb) / .4);
-      font-size: 1rem; transition: transform .15s ease, background .15s ease;
-    }
-    .focus-round-btn:hover { transform: scale(1.08); background: rgb(var(--accent-rgb) / .28); }
-    .focus-round-btn.primary { width: 4.2rem; height: 4.2rem; border-radius: 1.4rem; background: var(--pomo-color); color: #0f172a; border-color: transparent; font-size: 1.5rem; }
-    .focus-adj { min-width: 2.9rem; padding: .35rem .5rem; border-radius: .7rem; font-weight: 800; font-size: 11px; font-family: ui-monospace, monospace;
-      background: var(--card-subtle-bg); border: 1px solid rgb(var(--accent-rgb) / .3); transition: background .15s ease; direction: ltr; }
-    .focus-adj:hover { background: rgb(var(--accent-rgb) / .25); }
-    .focus-num {
-      width: 4.2rem; text-align: center; padding: .35rem .25rem; border-radius: .6rem; font-weight: 800; font-family: ui-monospace, monospace;
-      background: var(--card-subtle-bg); border: 1px solid rgb(var(--accent-rgb) / .35); color: var(--text-main); outline: none; direction: ltr;
-    }
-    .focus-num:focus { border-color: var(--accent-color); box-shadow: 0 0 0 2px var(--glow-color); }
-    .focus-row { background: var(--card-subtle-bg); }
-    .focus-stat { padding: .55rem; border-radius: .9rem; background: var(--card-subtle-bg); text-align: center; }
-    #focusOverlay:fullscreen { background: var(--bg-gradient, #000); }
-    @media (max-width: 639px) { .pomo-card { flex-direction: row; flex-wrap: wrap; justify-content: center; } }
-
-    /* ---------- بطاقة التواصل: تكيّف ذكي مع تكبير/تصغير الصفحة ---------- */
-    #widgetSocialDock {
-      --soc-size: 46px; --soc-gap: 8px;
-      gap: var(--soc-gap);
-      flex-wrap: nowrap; overflow: hidden;
-      justify-content: center;
-      container-type: inline-size;
-    }
-    #widgetSocialDock a {
-      width: var(--soc-size); height: var(--soc-size); min-width: 0; flex: 0 0 auto;
-      border-radius: calc(var(--soc-size) * .3);
-    }
-    #widgetSocialDock a i { font-size: calc(var(--soc-size) * .46); line-height: 1; }
-    #widgetSocialDock.is-wrapped { flex-wrap: wrap; align-content: center; row-gap: var(--soc-gap); }
-    #widgetSocialDock.is-compact { padding-inline: .4rem; }
-    @media (max-width: 1023px) {
-      #widgetSocialDock { overflow: hidden; }
-    }
-  
-    /* =====================================================================
-       v1.3 — صلوات أكبر وأوضح • عدّاد تسبيح مكبّر • مؤقت بإطار فقط • تعتيم اللوحة
-       ===================================================================== */
-
-    /* ---------- شريط مواقيت الصلاة ---------- */
-    #widgetPrayerRowBar { padding: .6rem .6rem .95rem; }
-    #prayersRowGrid { gap: .65rem; }
-    .prayer-tile {
-      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: calc(.3rem * var(--ui-scale, 1));
-      padding: clamp(.45rem, 1.3vh, .9rem) .3rem;
-      min-height: clamp(4.8rem, 12vh, 7.6rem);
-      border-radius: 1.15rem;
-      background: var(--card-subtle-bg); border: 1.5px solid var(--panel-border);
-      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-    }
-    .pt-name {
-      font-weight: 800; line-height: 1.2; color: var(--text-main);
-      font-size: calc(clamp(.95rem, 1.35vw, 1.3rem) * var(--ui-scale, 1) * var(--wfs, 1));
-    }
-    .pt-icon {
-      line-height: 1; color: var(--accent-color);
-      font-size: calc(clamp(1.5rem, 2.5vw, 2.4rem) * var(--ui-scale, 1) * var(--wfs, 1));
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,.18));
-    }
-    .prayer-tile[data-prayer="fajr"] .pt-icon { color: #8b5cf6; }
-    .prayer-tile[data-prayer="sunrise"] .pt-icon { color: #f97316; }
-    .prayer-tile[data-prayer="dhuhr"] .pt-icon { color: #eab308; }
-    .prayer-tile[data-prayer="asr"] .pt-icon { color: #f59e0b; }
-    .prayer-tile[data-prayer="maghrib"] .pt-icon { color: #ea580c; }
-    .prayer-tile[data-prayer="isha"] .pt-icon { color: #d4a017; }
-    .pt-time {
-      font-family: ui-monospace, 'Cairo', monospace; font-weight: 900; line-height: 1.1; letter-spacing: -.01em;
-      color: var(--text-main); opacity: .92; white-space: nowrap;
-      font-size: calc(clamp(1.05rem, 1.65vw, 1.65rem) * var(--ui-scale, 1) * var(--wfs, 1));
-    }
-    .prayer-tile.is-next {
-      background: rgb(var(--accent-rgb) / .16); border-color: var(--accent-color);
-      box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / .35), 0 10px 26px var(--glow-color);
-      transform: translateY(-2px);
-    }
-    .prayer-tile.is-next .pt-name, .prayer-tile.is-next .pt-time { color: var(--accent-color); opacity: 1; }
-    .pt-badge {
-      position: absolute; bottom: -.62rem; left: 50%; transform: translateX(-50%);
-      padding: .12rem .8rem; border-radius: 999px; white-space: nowrap; font-weight: 800;
-      background: var(--accent-color); color: #0f172a;
-      font-size: calc(.72rem * var(--ui-scale, 1) * var(--wfs, 1));
-      box-shadow: 0 3px 8px rgba(0,0,0,.25);
-    }
-
-    /* ---------- بطاقة ذكر الساعة وعدّاد التسبيح (مكبّرة) ---------- */
-    .tasbih-main-btn {
-      padding: .8rem .6rem;
-      font-size: calc(1.05rem * var(--ui-scale, 1) * var(--wfs, 1));
-      border: 1.5px solid rgb(var(--accent-rgb) / .45);
-    }
-    .tasbih-main-count { font-size: calc(1.45rem * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.15; min-width: 2.4rem; }
-    .tasbih-wird { margin-top: .6rem; padding: .55rem .6rem .5rem; border-radius: 1rem; background: var(--card-subtle-bg); border: 1px solid rgb(var(--accent-rgb) / .25); }
-    .tw-head { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .4rem; }
-    .tw-label { font-weight: 800; font-size: calc(.82rem * var(--ui-scale, 1) * var(--wfs, 1)); flex: 1; text-align: start; }
-    .tw-pct { font-weight: 800; color: var(--accent-color); font-size: calc(.8rem * var(--ui-scale, 1) * var(--wfs, 1)); }
-    .tw-count { font-family: ui-monospace, 'Cairo', monospace; font-weight: 800; font-size: calc(1.05rem * var(--ui-scale, 1) * var(--wfs, 1)); display: inline-flex; align-items: baseline; gap: 2px; }
-    .tw-count b { color: var(--accent-color); font-size: 1.2em; }
-    .tw-count i { opacity: .5; font-style: normal; }
-    .tw-track { position: relative; height: calc(.8rem * var(--ui-scale, 1)); border-radius: 999px; background: rgba(0,0,0,.18); overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,.25); }
-    .tw-fill {
-      height: 100%; border-radius: 999px; min-width: 0;
-      background: linear-gradient(90deg, rgb(var(--accent-rgb) / .65), var(--accent-color));
-      box-shadow: 0 0 10px var(--glow-color); transition: width .35s ease;
-    }
-    .tasbih-wird.is-done .tw-fill { background: linear-gradient(90deg, #34d399, #10b981); box-shadow: 0 0 12px rgba(16,185,129,.6); }
-    .tasbih-wird.is-done .tw-pct { color: #10b981; }
-    .tw-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .45rem; min-height: 1.3rem; }
-    .tw-reset {
-      display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: 999px; font-weight: 700;
-      font-size: calc(.72rem * var(--ui-scale, 1) * var(--wfs, 1)); color: var(--text-main); opacity: .8;
-      border: 1px solid rgb(var(--accent-rgb) / .4); background: transparent; transition: all .15s ease;
-    }
-    .tw-reset:hover { opacity: 1; background: rgb(var(--accent-rgb) / .18); }
-    .tw-note { font-weight: 700; color: #10b981; font-size: calc(.72rem * var(--ui-scale, 1) * var(--wfs, 1)); }
-
-    /* ---------- مؤقت التركيز: إطار فقط، يتمدّد ليملأ الفراغ ---------- */
-    .pomo-card {
-      background: transparent !important; box-shadow: none;
-      border: 2px solid rgb(var(--accent-rgb) / .55); border-radius: 1.6rem;
-      flex: 1 1 150px; min-width: 130px; align-self: stretch;
-      margin-inline: .25rem; padding: .7rem .6rem;
-      justify-content: space-evenly; gap: .5rem;
-      container-type: size;            /* لا يزيد ارتفاع البطاقة: يتمدّد فقط ليملأ الفراغ */
-      transition: border-color .3s ease, box-shadow .3s ease;
-    }
-    .pomo-card.is-running { border-color: var(--pomo-color); box-shadow: 0 0 16px var(--glow-color), inset 0 0 14px rgb(var(--accent-rgb) / .08); }
-    .pomo-ring { --pomo-size: clamp(56px, min(66cqw, calc(100cqh - 124px)), 210px); }
-    .pomo-time { font-size: calc(var(--pomo-size) * .26); }
-    .pomo-mode { font-size: calc(12px * var(--ui-scale, 1) * var(--wfs, 1)); padding: .25rem .8rem; }
-    .pomo-btn2 { width: calc(2rem * var(--ui-scale, 1)); height: calc(2rem * var(--ui-scale, 1)); font-size: calc(12px * var(--ui-scale, 1)); }
-    .pomo-btn2.primary { width: calc(2.6rem * var(--ui-scale, 1)); height: calc(2.6rem * var(--ui-scale, 1)); }
-    .pomo-dot { width: 7px; height: 7px; }
-
-    /* ---------- تعتيم بقية اللوحة (وضع التركيز) ---------- */
-    body.focus-dim .widget-card:not(#widgetDigitalClock),
-    body.focus-dim #widgetDigitalClock > *:not(#pomodoroWidget),
-    body.focus-dim #googleBtn, body.focus-dim #settingsBtn, body.focus-dim #googleSearchBar,
-    body.focus-dim #tasksBtn, body.focus-dim #scratchBtn, body.focus-dim #widgetAiToolsDock,
-    body.focus-dim #widgetSocialDock, body.focus-dim #themeSwitcherWrap > button {
-      opacity: .16; filter: grayscale(.7) blur(.4px);
-      transition: opacity .4s ease, filter .4s ease;
-    }
-    body.focus-dim .widget-card:not(#widgetDigitalClock):hover,
-    body.focus-dim #googleBtn:hover, body.focus-dim #settingsBtn:hover, body.focus-dim #googleSearchBar:hover,
-    body.focus-dim #tasksBtn:hover, body.focus-dim #scratchBtn:hover, body.focus-dim #widgetAiToolsDock:hover,
-    body.focus-dim #widgetSocialDock:hover, body.focus-dim #themeSwitcherWrap > button:hover {
-      opacity: .85; filter: none;
-    }
-    body.focus-dim #pomodoroWidget { border-width: 3px; box-shadow: 0 0 28px var(--glow-color); }
-  
-    /* مؤقت التركيز: يتوزّع أفقياً (حلقة + عناصر تحكم) ويتحوّل رأسياً إن ضاق عرضه */
-    .pomo-card { align-items: center; justify-content: center; flex-direction: row; overflow: hidden; }
-    .pomo-body { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: clamp(.6rem, 2cqw, 1.2rem); width: 100%; }
-    .pomo-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; min-width: 0; }
-    .pomo-ring { --pomo-size: clamp(54px, min(calc(100cqh - 4px), 46cqw), 210px); flex-shrink: 0; }
-    @container (max-width: 235px) {
-      .pomo-body { flex-direction: column; gap: .4rem; }
-      .pomo-ring { --pomo-size: clamp(54px, min(62cqw, calc(100cqh - 118px)), 180px); }
-      .pomo-btn2 { width: 1.7rem; height: 1.7rem; }
-      .pomo-btn2.primary { width: 2.2rem; height: 2.2rem; }
-    }
-  
-    /* بطاقة ذكر الساعة: تتكيّف مع الارتفاع المتاح حتى لا يُقصّ شريط الورد */
-    #widgetDhikrCard { container-type: size; }
-    @container (max-height: 300px) {
-      #quickDhikrVirtue { display: none; }
-      .tasbih-main-btn { padding: .5rem .5rem; }
-      .tasbih-wird { margin-top: .35rem; padding: .35rem .5rem .3rem; }
-      .tw-head { margin-bottom: .25rem; }
-      .tw-track { height: .6rem; }
-      .tw-foot { margin-top: .25rem; min-height: 1.1rem; }
-      .tw-note { display: none; }
-    }
-    @container (max-height: 235px) {
-      #quickDhikrText { font-size: calc(.95rem * var(--ui-scale, 1) * var(--wfs, 1)) !important; }
-      .tasbih-main-count { font-size: calc(1.2rem * var(--ui-scale, 1) * var(--wfs, 1)); }
-      .tw-label { font-size: .72rem; }
-      .tw-count { font-size: .9rem; }
-    }
-  
-    .tw-reset-mini { display: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; align-items: center; justify-content: center; font-size: .65rem;
-      border: 1px solid rgb(var(--accent-rgb) / .45); color: var(--accent-color); }
-    @container (max-height: 235px) {
-      .tw-foot { display: none; }
-      .tw-reset-mini { display: inline-flex; }
-      #widgetDhikrCard .my-auto { padding-block: 0; }
-      #quickDhikrText { line-height: 1.25 !important; }
-      .tasbih-main-btn { padding: .4rem .5rem; }
-    }
-  
-    /* ---------- v1.4: خط صلوات أصغر ليبقى الشكل العام، ومؤقت بعرض أضيق ---------- */
-    #widgetPrayerRowBar { padding: .5rem .5rem .85rem; }
-    #prayersRowGrid { gap: .5rem; }
-    .prayer-tile { min-height: clamp(3.9rem, 10vh, 5.9rem); padding: clamp(.35rem, 1vh, .65rem) .25rem; gap: calc(.2rem * var(--ui-scale, 1)); border-radius: 1rem; }
-    .pt-name { font-size: calc(clamp(.8rem, 1.02vw, 1rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
-    .pt-icon { font-size: calc(clamp(1.1rem, 1.7vw, 1.65rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
-    .pt-time { font-size: calc(clamp(.9rem, 1.28vw, 1.25rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
-    .pt-badge { font-size: calc(.64rem * var(--ui-scale, 1) * var(--wfs, 1)); padding: .08rem .65rem; bottom: -.55rem; }
-    .pomo-card { flex: 0 1 clamp(236px, 21vw, 300px); margin-inline: auto; }
-    @container (max-width: 320px) {
-      .pomo-btn2 { width: 1.7rem; height: 1.7rem; font-size: 11px; }
-      .pomo-btn2.primary { width: 2.2rem; height: 2.2rem; }
-      .pomo-ctrls { gap: .2rem; }
-      .pomo-body { gap: .6rem; }
-    }
-
-    /* ---------- v1.5: بداية رمضان • إعدادات المسبحة • سورة الكهف • تلميحات الاختصارات ---------- */
-    .kbd-hint {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.08rem 0.36rem;
-      border-radius: 0.35rem;
-      font-family: ui-monospace, 'Cairo', monospace;
-      font-size: 9px;
-      font-weight: 800;
-      line-height: 1.15;
-      background: rgba(0, 0, 0, 0.28);
-      color: var(--accent-color);
-      border: 1px solid rgb(var(--accent-rgb) / 0.45);
-      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
-      pointer-events: none;
-      white-space: nowrap;
-      direction: ltr;
-    }
-    :is(body.theme-light, body.theme-beige) .kbd-hint {
-      background: rgba(15, 23, 42, 0.08);
-      color: var(--text-main);
-      border-color: rgba(15, 23, 42, 0.22);
-    }
-    .tasbih-main-btn .kbd-hint,
-    .bg-accent .kbd-hint {
-      background: rgba(15, 23, 42, 0.2);
-      color: #0f172a;
-      border-color: rgba(15, 23, 42, 0.35);
-    }
-    body.hide-shortcut-hints .kbd-hint {
-      display: none !important;
-    }
-    @media (max-width: 767px) {
-      .kbd-hint { display: none !important; }
-    }
-
-    .ramadan-offset-btn {
-      padding: 0.38rem 0.5rem;
-      border-radius: 0.7rem;
-      font-weight: 900;
-      font-size: 11px;
-      font-family: ui-monospace, 'Cairo', monospace;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      transition: all 0.2s ease;
-      direction: ltr;
-    }
-    :is(body.theme-light, body.theme-beige) .ramadan-offset-btn {
-      background: rgba(15, 23, 42, 0.06);
-      border-color: rgba(15, 23, 42, 0.16);
-    }
-    .ramadan-offset-btn:hover {
-      background: rgb(var(--accent-rgb) / 0.2);
-      border-color: var(--accent-color);
-    }
-    .ramadan-offset-btn.is-active {
-      background: var(--accent-color);
-      color: #0f172a;
-      border-color: var(--accent-color);
-      box-shadow: 0 0 12px var(--glow-color);
-    }
-
-    /* ---------- تنظيم عناصر مؤقت التركيز في وضع الجوال والشاشات الصغيرة ---------- */
-    @media (max-width: 767px) {
-      #widgetDigitalClock {
-        display: grid !important;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 0.65rem !important;
-      }
-      #widgetDigitalClock > div:first-child {
-        grid-column: 1 / 2;
-      }
-      #widgetAnalogClock {
-        grid-column: 2 / 3;
-        --dial-size: clamp(78px, 22vw, 104px);
-      }
-      #pomodoroWidget.pomo-card {
-        grid-column: 1 / -1;
-        width: 100% !important;
-        max-width: 100% !important;
-        flex: 1 1 100% !important;
-        margin-inline: 0 !important;
-        padding: 0.55rem 0.75rem !important;
-        border-radius: 1.15rem !important;
-        container-type: normal !important;
-        min-height: 76px;
-      }
-      #pomodoroWidget .pomo-body {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 0.75rem !important;
-        width: 100% !important;
-      }
-      #pomodoroWidget .pomo-ring {
-        --pomo-size: 64px !important;
-        width: 64px !important;
-        height: 64px !important;
-        flex-shrink: 0 !important;
-      }
-      #pomodoroWidget .pomo-time {
-        font-size: 16px !important;
-      }
-      #pomodoroWidget .pomo-side {
-        flex: 1 1 auto !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        justify-content: center !important;
-        gap: 0.4rem !important;
-      }
-      #pomodoroWidget .pomo-mode {
-        align-self: flex-start;
-        font-size: 11px !important;
-        padding: 0.18rem 0.65rem !important;
-      }
-      #pomodoroWidget .pomo-ctrls {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        gap: 0.4rem !important;
-        width: 100%;
-      }
-      #pomodoroWidget .pomo-btn2 {
-        width: 2rem !important;
-        height: 2rem !important;
-        font-size: 11px !important;
-      }
-      #pomodoroWidget .pomo-btn2.primary {
-        width: 2.5rem !important;
-        height: 2.5rem !important;
-      }
-      #pomodoroWidget .pomo-dots {
-        align-self: flex-start;
-      }
-
-      /* لوحة التركيز الكاملة (#focusOverlay) في وضع الجوال */
-      #focusOverlay {
-        padding: 0.5rem !important;
-        align-items: flex-start !important;
-      }
-      #focusOverlay .focus-panel {
-        padding: 0.9rem !important;
-        border-radius: 1.35rem !important;
-        max-height: calc(100dvh - 1rem) !important;
-        margin: auto 0;
-      }
-      .focus-tabs {
-        gap: 0.25rem;
-        padding: 0.25rem;
-      }
-      .focus-tab {
-        font-size: 11px;
-        padding: 0.4rem 0.2rem;
-      }
-      .focus-ring {
-        width: min(46vw, 175px) !important;
-        height: min(46vw, 175px) !important;
-        margin: 0.55rem auto !important;
-      }
-      .focus-big {
-        font-size: clamp(1.85rem, 9vw, 2.5rem) !important;
-      }
-      .focus-ctrl-row {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 0.25rem !important;
-        margin-bottom: 0.65rem !important;
-      }
-      .focus-adj {
-        min-width: 2.1rem !important;
-        padding: 0.35rem 0.3rem !important;
-        font-size: 10px !important;
-        flex: 1 1 0;
-        text-align: center;
-      }
-      .focus-round-btn {
-        width: 2.35rem !important;
-        height: 2.35rem !important;
-        border-radius: 0.75rem !important;
-        font-size: 0.85rem !important;
-        flex-shrink: 0;
-      }
-      .focus-round-btn.primary {
-        width: 3rem !important;
-        height: 3rem !important;
-        border-radius: 0.95rem !important;
-        font-size: 1.15rem !important;
-        flex-shrink: 0;
-      }
-      #focusPanel .focus-num {
-        width: 3.6rem !important;
-        padding: 0.25rem 0.2rem !important;
-        font-size: 11px !important;
-      }
-    }
-  
-    /* Kahf player v2 (merged from v1.5) */
-    #kahfBtn:not(.hidden) { display: flex; }
-    #kahfBtn.is-playing #kahfPulse { display: inline-block; }
-    .kahf-reciter { padding: .55rem .4rem; border-radius: .8rem; font-weight: 800; font-size: 11px; background: var(--card-subtle-bg); border: 1px solid rgb(var(--accent-rgb) / .25); transition: all .15s ease; line-height: 1.25; }
-    .kahf-reciter:hover { background: rgb(var(--accent-rgb) / .2); }
-    .kahf-reciter.is-active { background: var(--accent-color); color: #0f172a; border-color: transparent; }
-
-    /* =====================================================================
-       v1.6.1 — تحسينات: خط الآية العثماني مع فراغ واضح • تكبير التقويم الميلادي •
-       بطاقة التركيز بلا مكوّن مخفي • إدارة نوافذ الأزرار حسب اتجاه اللغة
-       ===================================================================== */
-
-    /* آية كريمة بخط المصحف العثماني (حفص — الإصدار 22) مع فراغ واضح حولها */
-    @font-face {
-      font-family: 'UthmanicHafs';
-      src: url('https://fonts.quran.ws/assets/fonts/uthmanic-hafs-v22.ttf') format('truetype');
-      font-display: swap;
-      font-weight: 400; font-style: normal;
-    }
-    #ayahQuranicText {
-      font-family: 'UthmanicHafs', 'Amiri Quran', Amiri, serif;
-      font-size: calc(clamp(1.55rem, 2.15vw, 2.05rem) * var(--ayah-fit, 1) * var(--ui-scale, 1) * var(--wfs, 1));
-      line-height: 2.05;
-      padding: .55rem .95rem;
-      letter-spacing: 0;
-      /* v1.6.4: علامات ﴿﴾ والوقوف لا تنعكس في اللغات الأخرى — الاتجاه من أول حرف قوي */
-      unicode-bidi: plaintext;
-    }
-    #widgetAyahCard .my-auto { max-height: 7.75rem; padding-block: .3rem; scrollbar-width: thin; }
-
-    /* تكبير خط التقويم الميلادي */
-    #gregorianDateFull {
-      font-size: calc(1.02rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    #widgetDatesCalendar[data-date-focus="gregorian"] #gregorianDateFull {
-      font-size: calc(1.16rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
-    }
-
-    /* بطاقة التركيز: توزيع مرن لا يُخفي أي مكوّن في الشاشات الصغيرة */
-    @media (max-width: 767px) {
-      .focus-ctrl-row {
-        flex-wrap: wrap !important;
-        justify-content: center !important;
-        row-gap: 0.42rem;
-      }
-      .focus-adj { flex: 0 0 auto; }
-      #focusPanel .focus-num { width: 3.2rem !important; }
-      #focusPanel .focus-row > span { min-width: 0; font-size: 11px; }
-    }
-    .focus-row { flex-wrap: wrap; row-gap: .3rem; }
-
-    /* الإنجليزية/الفرنسية (LTR): نوافذ الأزرار السفلية تفتح بجوار زرها نفسه */
-    html[dir="ltr"] #tasksPopover,
-    html[dir="ltr"] #scratchPopover {
-      right: auto;
-      left: 0.75rem;
-      transform-origin: bottom left;
-    }
-
-    /* الإنجليزية/الفرنسية: نافذة الثيم تفتح بجوار زرها (زر الثيم آخر عناصر الفوتر فيصير يمينًا) */
-    html[dir="ltr"] #themePopover {
-      left: auto;
-      right: 0.75rem;
-      transform-origin: bottom right;
-    }
-
-    /* الإنجليزية/الفرنسية: نافذة المدينة تفتح جهة رأس الطقس نفسه — يسار الشاشة */
-    html[dir="ltr"] #cityPopover {
-      right: auto;
-      left: 0.75rem;
-      transform-origin: top left;
-    }
-
-    /* =====================================================================
-       v1.6.2 — تأثير قارب ماك: تكبير أيقونات الأشرطة السفلية عند المرور
-       ===================================================================== */
-    #widgetAiToolsDock a,
-    #widgetSocialDock a {
-      transition: transform .28s cubic-bezier(.34, 1.56, .645, 1),
-                  box-shadow .2s ease, border-color .2s ease;
-    }
-    #widgetAiToolsDock a:hover,
-    #widgetSocialDock a:hover {
-      transform: translateY(-4px) scale(1.27);
-      z-index: 10;
-    }
-    #widgetAiToolsDock a:hover + a,
-    #widgetAiToolsDock a:has(+ a:hover),
-    #widgetSocialDock a:hover + a,
-    #widgetSocialDock a:has(+ a:hover) {
-      transform: translateY(-1px) scale(1.12);
-    }
-    /* تفريغ رأسي حتى لا تُقصّ الأيقونة المكبَّرة داخل الشرائح الدوّاجة */
-    #widgetSocialDock { padding-top: .8rem; padding-bottom: .65rem; }
-    #aiToolsScroll { padding-top: .65rem; padding-bottom: .65rem; margin-block: -.525rem; }
-
-    /* لطفةٌ وتدبّر: خط أكبر للنص مع قصّ أنيق إلى ثلاثة أسطر */
-    #ayahTadabburText {
-      font-size: calc(.86rem * var(--ui-scale, 1) * var(--wfs, 1));
-      opacity: .95;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* ترجمة الآية تحت النص الرمزي — تظهر فقط في اللغات غير العربية (v1.6.5) */
-    #ayahTranslationText {
-      display: none;
-      font-size: calc(.78rem * var(--ui-scale, 1) * var(--wfs, 1));
-      line-height: 1.6;
-      opacity: .85;
-      letter-spacing: 0.01em;
-    }
-    #ayahTranslationText.on { display: block; }
-    @keyframes kahfPulseAnim { 50% { opacity: .5; } }
-    #kahfPulse { animation: kahfPulseAnim 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-
-    /* =====================================================================
-       v3.1 APK & Screensaver Edition:
-       - بطاقات مستقلة للساعة الرقمية، والتناظرية، ومؤقت التركيز
-       - بطاقة التسبيح في منتصف الشاشة مع نبض اهتزازي بصري
-       - وضع شاشة التوقف الكامل (Screensaver Mode) مع إخفاء تلقائي للأزرار العلوية
-       - نافذة مشاركة البطاقات كصور عالية الدقة
-       ===================================================================== */
-    :root {
-      --footer-h: 74px;
-    }
-    #dashboardMain {
-      height: calc(100vh - 16px - var(--footer-h)) !important;
-      padding-top: 3.1rem !important;
-      padding-bottom: 0.25rem !important;
-      transition: transform 2.4s cubic-bezier(0.4, 0, 0.2, 1), padding-top 0.35s ease, height 0.35s ease !important;
-    }
-    @supports (height: 100dvh) {
-      #dashboardMain {
-        height: calc(100dvh - 16px - var(--footer-h)) !important;
-      }
-    }
-
-    /* وضع شاشة التوقف: إخفاء الأزرار العلوية وشريط البحث والروابط السفلية عند الخمول لترك الشاشة صافية تماماً */
-    body.screensaver-idle .top-corner-bar,
-    body.screensaver-idle #googleSearchBar {
-      opacity: 0 !important;
-      pointer-events: none !important;
-      transform: translateY(-10px);
-    }
-    body.screensaver-idle #mainFooter {
-      opacity: 0 !important;
-      pointer-events: none !important;
-      transform: translateY(14px);
-    }
-    body.screensaver-idle {
-      --footer-h: 0px !important;
-    }
-    #mainFooter, #googleSearchBar {
-      transition: opacity 0.45s ease, transform 0.45s ease;
-    }
-    body.screensaver-idle #dashboardMain {
-      padding-top: 0.5rem !important;
-      cursor: none;
-    }
-    .top-corner-bar {
-      transition: opacity 0.45s ease, transform 0.45s ease;
-    }
-    body.screensaver-active #screensaverBtn {
-      background: var(--accent-color) !important;
-      color: #0f172a !important;
-      border-color: var(--accent-color) !important;
-      box-shadow: 0 0 18px var(--glow-color) !important;
-    }
-
-    /* ضبط مقاسات البطاقات الثلاث المستقلة (الساعة الرقمية، التناظرية، التركيز) */
-    #digitalHours,
-    #digitalMinutes {
-      font-size: calc(clamp(2.1rem, 4.1vw, 5.6rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-    }
-    #widgetDigitalClock .colon-pulse {
-      font-size: calc(clamp(1.7rem, 3.3vw, 4.5rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-    }
-    #digitalSeconds {
-      font-size: calc(clamp(0.95rem, 1.35vw, 2.1rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-    }
-    #widgetAnalogClockCard .analog-dial {
-      --dial-size: clamp(92px, 8.2vw, 148px);
-      margin-inline: auto;
-    }
-    #widgetPomodoroCard .pomo-card {
-      border: none !important;
-      box-shadow: none !important;
-      width: 100% !important;
-      flex: 1 1 auto !important;
-      margin: 0 !important;
-      padding: 0.15rem 0.25rem !important;
-    }
-
-    /* تعتيم بقية اللوحة أثناء التركيز يترك بطاقة التركيز المستقلة مضيئة */
-    body.focus-dim .widget-card:not(#widgetPomodoroCard) {
-      opacity: .16;
-      filter: grayscale(.7) blur(.4px);
-      transition: opacity .4s ease, filter .4s ease;
-    }
-    body.focus-dim .widget-card:not(#widgetPomodoroCard):hover {
-      opacity: .85;
-      filter: none;
-    }
-    body.focus-dim #widgetPomodoroCard {
-      border-width: 2.5px;
-      border-color: var(--accent-color);
-      box-shadow: 0 0 28px var(--glow-color);
-    }
-
-    /* بطاقة التسبيح في منتصف الشاشة: تصميم مركزي بارز مع نبضة لمسية */
-    #widgetDhikrCard {
-      border: 1.5px solid rgb(var(--accent-rgb) / 0.45);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), 0 0 22px rgb(var(--accent-rgb) / 0.12);
-    }
-    .tasbih-center-orb {
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
-    }
-    .tasbih-center-orb.is-pulsing {
-      transform: scale(0.95);
-      box-shadow: 0 0 28px var(--glow-color), inset 0 0 15px rgb(var(--accent-rgb) / 0.35);
-    }
-    .share-card-btn {
-      width: 1.65rem;
-      height: 1.65rem;
-      border-radius: 0.55rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: rgb(var(--accent-rgb) / 0.14);
-      color: var(--accent-color);
-      border: 1px solid rgb(var(--accent-rgb) / 0.35);
-      font-size: 0.7rem;
-      transition: all 0.18s ease;
-      flex-shrink: 0;
-    }
-    .share-card-btn:hover {
-      background: var(--accent-color);
-      color: #0f172a;
-      transform: scale(1.08);
-    }
-
-    /* توسيط نافذة المسبحة الإلكترونية وإعداداتها في منتصف الشاشة */
-    #azkarPopover,
-    #tasbihSettingsPopover {
-      top: 50% !important;
-      left: 50% !important;
-      right: auto !important;
-      bottom: auto !important;
-      transform: translate(-50%, -50%) !important;
-      max-height: 86dvh !important;
-      animation: none !important;
-    }
-
-
-    /* =====================================================================
-       v3.2 — إصلاح شامل لأبعاد البطاقات وشاشات الجوال + تكبير وتوسيط نافذة الاستغفار/التسبيح
-       ===================================================================== */
-
-    /* 1. إلغاء container-type: size الذي كان يضغط ارتفاع بطاقة الذكر والاستغفار ومؤقت التركيز */
-    #widgetDhikrCard,
-    .pomo-card,
-    #pomodoroWidget {
-      container-type: normal !important;
-    }
-
-    /* 2. تكبير وتوسيط بطاقة الاستغفار والتسبيح (#widgetDhikrCard) في جميع الشاشات */
-    #widgetDhikrCard {
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      align-items: stretch !important;
-      padding: 1.15rem 1.15rem !important;
-      gap: 0.75rem !important;
-      min-height: 280px !important;
-    }
-    #widgetDhikrCard #quickDhikrText {
-      font-size: calc(clamp(1.2rem, 2.2vw, 1.55rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-      line-height: 1.65 !important;
-      text-align: center !important;
-      margin-inline: auto !important;
-      padding: 0.25rem 0.4rem !important;
-    }
-    #widgetDhikrCard #quickDhikrVirtue {
-      display: block !important;
-      font-size: calc(clamp(0.82rem, 1.2vw, 0.95rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-      line-height: 1.5 !important;
-      opacity: 0.85 !important;
-      margin-top: 0.35rem !important;
-      text-align: center !important;
-    }
-    #widgetDhikrCard #tasbihCenterBtn {
-      width: min(100%, 360px) !important;
-      min-height: 3.7rem !important;
-      margin-inline: auto !important;
-      padding: 0.85rem 1.35rem !important;
-      border-radius: 1.25rem !important;
-      font-size: calc(1.15rem * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 0.75rem !important;
-      border: 2px solid rgb(var(--accent-rgb) / 0.55) !important;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22) !important;
-    }
-    #widgetDhikrCard #quickDhikrCount {
-      font-size: calc(1.5rem * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-      padding: 0.2rem 0.85rem !important;
-      border-radius: 0.85rem !important;
-      min-width: 2.8rem !important;
-    }
-    #widgetDhikrCard .tasbih-wird {
-      margin-top: 0.25rem !important;
-      padding: 0.65rem 0.8rem !important;
-      border-radius: 1.1rem !important;
-    }
-    #widgetDhikrCard .tw-foot {
-      display: flex !important;
-      margin-top: 0.45rem !important;
-    }
-    #widgetDhikrCard .tw-reset-mini {
-      display: none !important;
-    }
-
-    /* 3. إصلاح أبعاد بطاقة الساعة الرقمية والتناظرية ومؤقت التركيز */
-    #widgetDigitalClock {
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      align-items: stretch !important;
-    }
-    #widgetAnalogClockCard {
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-      min-height: 170px;
-    }
-    #widgetPomodoroCard {
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      align-items: stretch !important;
-      min-height: 170px;
-    }
-    #widgetPomodoroCard #pomodoroWidget {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      width: 100% !important;
-      min-height: 110px !important;
-      padding: 0.35rem 0.25rem !important;
-    }
-    #widgetPomodoroCard .pomo-body {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 1rem !important;
-      width: 100% !important;
-    }
-    #widgetPomodoroCard .pomo-ring {
-      --pomo-size: 92px !important;
-      width: 92px !important;
-      height: 92px !important;
-      flex-shrink: 0 !important;
-    }
-    #widgetPomodoroCard .pomo-time {
-      font-size: 21px !important;
-    }
-    #widgetPomodoroCard .pomo-side {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 0.5rem !important;
-    }
-    #widgetPomodoroCard .pomo-ctrls {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 0.45rem !important;
-    }
-
-    /* 4. ضبط متكامل لشاشات الأجهزة اللوحية والجوال (أقل من 1024 بكسل) */
-    @media (max-width: 1023px) {
-      html, body {
-        overflow-y: auto !important;
-        height: auto !important;
-        min-height: 100dvh !important;
-      }
-      #dashboardMain {
-        height: auto !important;
-        min-height: calc(100dvh - 16px) !important;
-        overflow-y: visible !important;
-        padding-top: 3.35rem !important;
-        padding-bottom: 1.75rem !important;
-        gap: 0.75rem !important;
-      }
-      #widgetCityHeader,
-      #widgetRamadanCountdown {
-        grid-column: span 6 !important;
-      }
-      #widgetDatesCalendar,
-      #widgetDigitalClock,
-      #widgetPrayerStatusCards,
-      #widgetDhikrCard,
-      #widgetAyahCard,
-      #widgetWeatherCard,
-      #widgetPrayerRowBar {
-        grid-column: span 12 !important;
-      }
-      /* في التابلت: الساعة التناظرية ومؤقت التركيز متجاورتان بنصف العرض لكل منهما */
-      #widgetAnalogClockCard,
-      #widgetPomodoroCard {
-        grid-column: span 6 !important;
-        min-height: 195px !important;
-      }
-      #widgetAnalogClockCard .analog-dial {
-        --dial-size: 132px !important;
-      }
-      /* إبراز بطاقة الاستغفار والتسبيح في قلب الشاشة قبل بطاقتي الآية والطقس */
-      #lowerWidgetsSection > #widgetDhikrCard {
-        order: -1 !important;
-      }
-      /* إلغاء قصّ الآية القرآنية على الشاشات اللمسية */
-      #widgetAyahCard .my-auto,
-      #ayahTextContainer {
-        max-height: none !important;
-        overflow: visible !important;
-        padding-block: 0.65rem !important;
-      }
-    }
-
-    /* 5. ضبط مخصص ودقيق لشاشات هواتف الجوال (أقل من 640 بكسل) */
-    @media (max-width: 639px) {
-      html body {
-        padding: 0.5rem !important;
-      }
-      #dashboardMain {
-        padding-top: 3.3rem !important;
-        padding-bottom: 1.5rem !important;
-        gap: 0.65rem !important;
-      }
-      header.layout-group,
-      section.layout-group {
-        gap: 0.65rem !important;
-      }
-
-      /* كل بطاقة تأخذ العرض الكامل (12 عموداً) بأبعاد مريحة ومتناسقة */
-      #widgetCityHeader,
-      #widgetRamadanCountdown,
-      #widgetDatesCalendar,
-      #widgetDigitalClock,
-      #widgetAnalogClockCard,
-      #widgetPomodoroCard,
-      #widgetPrayerStatusCards,
-      #widgetDhikrCard,
-      #widgetAyahCard,
-      #widgetWeatherCard,
-      #widgetPrayerRowBar {
-        grid-column: span 12 !important;
-        width: 100% !important;
-      }
-
-      /* بطاقة الساعة الرقمية على الجوال: العنوان بالأعلى والأرقام كبيرة في المنتصف */
-      #widgetDigitalClock {
-        padding: 0.9rem 1rem !important;
-      }
-      #widgetDigitalClock > div:first-child {
-        margin-bottom: 0.35rem !important;
-      }
-      #digitalHours,
-      #digitalMinutes {
-        font-size: calc(clamp(3rem, 14vw, 4.25rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-      }
-      #widgetDigitalClock .colon-pulse {
-        font-size: calc(clamp(2.4rem, 11vw, 3.4rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-      }
-      #digitalSeconds {
-        font-size: calc(clamp(1.25rem, 5vw, 1.65rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-      }
-
-      /* بطاقة الساعة التناظرية على الجوال: قرص كبير ومتمركز بوضوح */
-      #widgetAnalogClockCard {
-        padding: 0.9rem 1rem 1.1rem !important;
-        min-height: 205px !important;
-      }
-      #widgetAnalogClockCard .analog-dial {
-        --dial-size: clamp(136px, 38vw, 160px) !important;
-      }
-
-      /* بطاقة مؤقت التركيز على الجوال: الحلقة والأزرار متجاورة بتوازن كامل */
-      #widgetPomodoroCard {
-        padding: 0.9rem 1rem !important;
-        min-height: 155px !important;
-      }
-      #widgetPomodoroCard .pomo-body {
-        flex-direction: row !important;
-        justify-content: space-around !important;
-        gap: 1rem !important;
-        padding: 0.25rem 0.25rem !important;
-      }
-      #widgetPomodoroCard .pomo-ring {
-        --pomo-size: 94px !important;
-        width: 94px !important;
-        height: 94px !important;
-      }
-      #widgetPomodoroCard .pomo-time {
-        font-size: 21px !important;
-      }
-      #widgetPomodoroCard .pomo-side {
-        align-items: center !important;
-        flex: 0 1 auto !important;
-      }
-      #widgetPomodoroCard .pomo-mode {
-        align-self: center !important;
-        font-size: 12px !important;
-        padding: 0.22rem 0.85rem !important;
-      }
-      #widgetPomodoroCard .pomo-ctrls {
-        justify-content: center !important;
-        gap: 0.5rem !important;
-      }
-      #widgetPomodoroCard .pomo-btn2 {
-        width: 2.3rem !important;
-        height: 2.3rem !important;
-        font-size: 13px !important;
-      }
-      #widgetPomodoroCard .pomo-btn2.primary {
-        width: 2.85rem !important;
-        height: 2.85rem !important;
-      }
-
-      /* تكبير وتوسيط بطاقة الاستغفار والتسبيح على الجوال */
-      #widgetDhikrCard {
-        padding: 1.25rem 1.1rem !important;
-        min-height: 300px !important;
-        gap: 0.85rem !important;
-      }
-      #widgetDhikrCard #quickDhikrText {
-        font-size: calc(clamp(1.3rem, 5.2vw, 1.65rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-        line-height: 1.65 !important;
-      }
-      #widgetDhikrCard #quickDhikrVirtue {
-        font-size: calc(0.9rem * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-      }
-      #widgetDhikrCard #tasbihCenterBtn {
-        width: 100% !important;
-        min-height: 3.9rem !important;
-        padding: 0.95rem 1.25rem !important;
-        font-size: calc(1.22rem * var(--ui-scale, 1) * var(--wfs, 1)) !important;
-      }
-
-      /* توسيط وتكبير نافذة المسبحة والاستغفار المنبثقة (#azkarPopover) وإعداداتها على الجوال */
-      #azkarPopover,
-      #tasbihSettingsPopover {
-        position: fixed !important;
-        top: 50% !important;
-        left: 50% !important;
-        right: auto !important;
-        bottom: auto !important;
-        transform: translate(-50%, -50%) !important;
-        width: calc(100vw - 1.25rem) !important;
-        max-width: 440px !important;
-        max-height: 88dvh !important;
-      }
-    }
-
-
-    /* تنسيق مكبّر وموسّط لنافذة المسبحة والاستغفار المنبثقة (#azkarPopover) */
-    #azkarPopover button[data-action="incrementTasbih"] {
-      min-height: 3.6rem !important;
-      padding: 0.85rem 1.5rem !important;
-      font-size: 1.15rem !important;
-      border-radius: 1.15rem !important;
-    }
-    #azkarPopover button[data-action="resetTasbih"] {
-      width: 3.6rem !important;
-      height: 3.6rem !important;
-      border-radius: 1.15rem !important;
-      flex-shrink: 0 !important;
-    }
-    #azkarPopover button[data-action="setTasbihZikr"] {
-      padding: 0.6rem 0.5rem !important;
-      border-radius: 0.85rem !important;
-      font-size: 0.8rem !important;
-    }
-
-
-    /* تنسيق محكم لنافذة مشاركة البطاقات وجدول المواقيت (#shareCardModal) */
-    #shareCardModal {
-      z-index: 95 !important;
-      background: rgba(0, 0, 0, 0.76) !important;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-    #shareCardModal.hidden {
-      display: none !important;
-    }
-    #shareCardModal:not(.hidden) {
-      display: flex !important;
-    }
-    #shareCardDialog {
-      background: var(--modal-bg) !important;
-      color: var(--text-main) !important;
-      width: min(95vw, 480px) !important;
-      max-height: 92dvh !important;
-    }
-    #shareTabsGrid {
-      display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 0.4rem !important;
-    }
-    #shareTabsGrid .share-tab-wide {
-      grid-column: span 2 !important;
-    }
-    #sharePreviewBox {
-      width: 100% !important;
-      max-height: 50dvh !important;
-      min-height: 220px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      padding: 0.35rem !important;
-    }
-    #shareCardCanvas {
-      max-width: 100% !important;
-      max-height: 48dvh !important;
-      width: auto !important;
-      height: auto !important;
-      object-fit: contain !important;
-      border-radius: 0.85rem !important;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
-    }
-
-
-    /* شريط ونافذة المتاجر الرسمية الذكية (تتعرف على المتصفح وتبرز رابطه وتخفف البقية) */
-    #smartStoreTopBar {
-      background: linear-gradient(90deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.96) 50%, rgba(15, 23, 42, 0.96) 100%);
-      border-bottom: 1.5px solid var(--accent-color);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(16px);
-    }
-    .store-primary-card {
-      background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.2) 0%, rgba(15, 23, 42, 0.92) 100%);
-      border: 2px solid var(--accent-color);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgb(var(--accent-rgb) / 0.22);
-    }
-    .store-secondary-item {
-      opacity: 0.55;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      transition: all 0.2s ease;
-    }
-    .store-secondary-item:hover {
-      opacity: 1;
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgb(var(--accent-rgb) / 0.5);
-      transform: translateY(-1px);
-    }
-
-</style>
+  <!-- Modular Application Stylesheets (Phase 1 Refactor) -->
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/components.css">
 </head>
 
 <body class="theme-beige relative w-screen h-screen flex flex-col justify-between p-3 lg:p-4 overflow-hidden">
 
   <!-- ================= أزرار التحكم العلوية + أدوات قوقل + شريط البحث ================= -->
 
-  <!-- 1. الركن الأيمن العلوي: أدوات قوقل + شاشة التوقف + مشاركة كصورة -->
+  <!-- 1. الركن الأيمن العلوي: أدوات قوقل + مشاركة كصورة -->
   <div class="top-corner-bar absolute top-2.5 right-3 z-30 flex items-center gap-1.5">
     <button id="googleBtn" type="button" data-action="togglePopover" data-arg="googlePopover" title="أدوات قوقل (اختصار: G)" class="corner-btn px-3.5 py-1.5 rounded-2xl flex items-center gap-2 shadow-lg">
       <i class="fa-brands fa-google text-base text-accent"></i>
       <span class="font-bold text-xs lg:text-sm">أدوات قوقل</span>
       <kbd class="kbd-hint">G</kbd>
       <span class="w-2 h-2 rounded-full bg-accent"></span>
-    </button>
-    <button id="screensaverBtn" type="button" data-action="toggleScreensaverMode" title="إعدادات وتفعيل شاشة التوقف" class="corner-btn px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-lg">
-      <i class="fa-solid fa-tv text-sm text-accent"></i>
-      <span class="font-bold text-xs">شاشة توقف</span>
     </button>
     <button id="shareMainBtn" type="button" data-action="shareCardImage" data-arg="ayah" title="مشاركة البطاقات وجدول المواقيت كصورة" class="corner-btn px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-lg">
       <i class="fa-solid fa-camera text-sm text-accent"></i>
@@ -2127,6 +53,10 @@
       <span class="font-bold text-xs hidden sm:inline">سورة الكهف</span>
       <span id="kahfPulse" class="hidden w-2 h-2 rounded-full bg-accent"></span>
     </button>
+    <button id="viewModeBtn" type="button" data-action="toggleViewMode" title="التبديل إلى الوضع الهادئ (إخفاء البطاقات الثانوية)" class="corner-btn px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-lg">
+      <i class="fa-solid fa-spa text-sm text-accent"></i>
+      <span class="vm-label font-bold text-xs hidden md:inline">وضع هادئ</span>
+    </button>
     <button id="settingsBtn" type="button" data-action="togglePopover" data-arg="settingsPopover" title="الإعدادات وتخصيص الواجهة (اختصار: S)" class="corner-btn px-3.5 py-1.5 rounded-2xl flex items-center gap-2 shadow-lg">
       <i class="fa-solid fa-gear text-base text-accent"></i>
       <span class="font-bold text-xs lg:text-sm">الإعدادات</span>
@@ -2139,13 +69,13 @@
     </button>
   </div>
 
-  <!-- 2b. البحث العالي في قوقل: بين الزرّين في الأعلى -->
+  <!-- 2b. شريط البحث السريع (يحترم محرّك البحث الافتراضي للمتصفح عبر Search API) -->
   <form id="googleSearchBar" class="hidden md:flex absolute top-2.5 left-1/2 -translate-x-1/2 z-30 items-center gap-1.5 theme-dock rounded-2xl px-2.5 py-1 shadow-lg w-[min(390px,34vw)]">
-    <i class="fa-brands fa-google text-accent text-sm flex-shrink-0"></i>
-    <input id="googleSearchInput" type="text" placeholder="ابحث في قوقل أو اكتب سؤالك..." title="اضغط / للبحث السريع" autocomplete="off" spellcheck="false"
+    <i class="fa-solid fa-magnifying-glass text-accent text-sm flex-shrink-0"></i>
+    <input id="googleSearchInput" type="text" placeholder="ابحث في الويب..." title="اضغط / للبحث السريع" autocomplete="off" spellcheck="false"
       class="flex-grow min-w-0 text-sm font-bold">
     <kbd class="kbd-hint" title="اختصار التركيز على البحث">/</kbd>
-    <button type="submit" title="بحث (Enter)" aria-label="بحث في قوقل" class="w-7 h-7 rounded-lg bg-accent text-slate-950 flex items-center justify-center flex-shrink-0 hover:opacity-90 transition">
+    <button type="submit" title="بحث (Enter)" aria-label="بحث في الويب" class="w-7 h-7 rounded-lg bg-accent text-slate-950 flex items-center justify-center flex-shrink-0 hover:opacity-90 transition">
       <i class="fa-solid fa-magnifying-glass text-xs"></i>
     </button>
   </form>
@@ -2176,9 +106,9 @@
             <span id="currentRegionSubtitle" class="text-[11px] opacity-80 font-tajawal truncate max-w-[170px] block">منطقة القصيم • توقيت أم القرى</span>
           </div>
         </div>
-        <button id="fullscreenBtn" title="ملء الشاشة (اختصار: F)" class="px-2.5 h-9 rounded-xl bg-accent-subtle hover:bg-accent/30 text-accent flex items-center justify-center gap-1 transition border border-accent/30">
+        <button id="fullscreenBtn" title="ملء الشاشة (اختصار: U)" class="px-2.5 h-9 rounded-xl bg-accent-subtle hover:bg-accent/30 text-accent flex items-center justify-center gap-1 transition border border-accent/30">
           <i class="fa-solid fa-expand text-sm"></i>
-          <kbd class="kbd-hint">F</kbd>
+          <kbd class="kbd-hint">U</kbd>
         </button>
       </div>
 
@@ -2197,25 +127,23 @@
       </div>
 
       <!-- Hijri & Gregorian Calendar (5 Cols) -->
-      <div id="widgetDatesCalendar" class="widget-card col-span-5 tv-panel rounded-2xl px-4 py-2 flex items-center justify-between border-r-4 border-r-accent">
-        <div>
-          <span class="text-[11px] opacity-70 font-tajawal block">اليوم</span>
-          <div class="flex items-center gap-2">
-            <span id="dayOfWeekName" class="text-xl lg:text-2xl font-black">--</span>
+      <div id="widgetDatesCalendar" class="widget-card col-span-5 tv-panel rounded-2xl px-4 lg:px-5 py-2 flex items-center justify-between gap-3 border-r-4 border-r-accent">
+        <div class="dates-day-col flex-shrink-0">
+          <span class="dates-day-label text-xs opacity-70 font-tajawal block leading-tight">اليوم</span>
+          <span id="dayOfWeekName" class="font-black leading-none block mt-0.5">--</span>
+        </div>
+        <div class="dates-divider h-10 w-[1px] bg-accent/25 flex-shrink-0"></div>
+        <div class="dates-main-col flex-1 min-w-0 flex flex-col justify-center items-center text-center">
+          <div class="dates-hijri-row flex items-center justify-center gap-2 text-accent font-black leading-tight">
+            <i class="fa-solid fa-calendar-check text-sm lg:text-base flex-shrink-0"></i>
+            <span id="hijriDateFull" class="truncate">--</span>
+          </div>
+          <div class="dates-greg-row font-tajawal mt-1 flex items-center justify-center gap-1.5 opacity-90 leading-tight">
+            <span class="dates-greg-prefix text-xs opacity-65">الموافق:</span>
+            <span id="gregorianDateFull" class="font-bold truncate">--</span>
           </div>
         </div>
-        <div class="h-7 w-[1px] bg-white/10 mx-2"></div>
-        <div class="text-left flex-grow pl-1">
-          <div class="flex items-center justify-end gap-2 text-accent font-bold text-base lg:text-lg">
-            <i class="fa-solid fa-calendar-check text-xs"></i>
-            <span id="hijriDateFull">--</span>
-          </div>
-          <div class="text-[11px] font-tajawal mt-0.5 text-right flex justify-end gap-1.5 items-center opacity-85">
-            <span class="opacity-60">الموافق:</span>
-            <span id="gregorianDateFull" class="font-medium">--</span>
-          </div>
-        </div>
-        <button type="button" data-action="shareCardImage" data-arg="dates" title="مشاركة بطاقة التاريخ ورمضان كصورة" class="share-card-btn mr-2">
+        <button type="button" data-action="shareCardImage" data-arg="dates" title="مشاركة بطاقة التاريخ ورمضان كصورة" class="share-card-btn flex-shrink-0">
           <i class="fa-solid fa-share-nodes"></i>
         </button>
       </div>
@@ -2351,18 +279,18 @@
 
     </section>
 
-    <!-- CENTER ROW: Tadabbur Ayah (4 Cols) + CENTERED TASBIH & DHIKR (4 Cols in Exact Screen Center) + Weather (4 Cols) -->
-    <section id="lowerWidgetsSection" class="layout-group grid grid-cols-12 gap-2.5 flex-grow items-stretch min-h-0">
+    <!-- CENTER ROW: Tadabbur Ayah (4.5) + CENTERED TASBIH & DHIKR (3 in Exact Screen Center) + Weather (4.5) -->
+    <section id="lowerWidgetsSection" class="layout-group grid gap-2.5 flex-grow items-stretch min-h-0">
 
-      <!-- 1. تدبّر آية (4 Cols - Right) -->
-      <div id="widgetAyahCard" class="widget-card col-span-4 tv-accent-panel rounded-3xl p-3.5 flex flex-col justify-between relative overflow-hidden">
-        <div class="flex items-center justify-between border-b border-white/10 pb-2">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-lg bg-accent-subtle flex items-center justify-center text-accent">
-              <i class="fa-solid fa-book-open-reader text-base"></i>
+      <!-- 1. تدبّر آية (4.5 - Right) -->
+      <div id="widgetAyahCard" class="widget-card tv-accent-panel rounded-3xl p-4 flex flex-col justify-between relative overflow-hidden">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-accent-subtle flex items-center justify-center text-accent">
+              <i class="fa-solid fa-book-open-reader text-lg"></i>
             </div>
             <div>
-              <h2 class="text-sm lg:text-base font-black">تَدَبُّرُ آيَة</h2>
+              <h2 class="text-base lg:text-lg font-black">تَدَبُّرُ آيَة</h2>
               <span id="ayahCountNote" class="text-[10px] opacity-75 font-tajawal">تتجدد تلقائياً</span>
             </div>
           </div>
@@ -2389,10 +317,10 @@
           <p id="ayahTranslationText" class="font-tajawal px-2 mt-1" aria-label="ترجمة الآية"></p>
         </div>
 
-        <div class="bg-black/20 rounded-xl p-2 border border-accent/40 flex items-start gap-2">
-          <i class="fa-solid fa-seedling text-accent text-sm mt-0.5 flex-shrink-0"></i>
+        <div class="bg-black/20 rounded-2xl p-3 border border-accent/40 flex items-start gap-2.5">
+          <i class="fa-solid fa-seedling text-accent text-base lg:text-lg mt-1 flex-shrink-0"></i>
           <div class="overflow-hidden">
-            <span class="text-[11px] text-accent font-black block">لَطِيفَةٌ وَتَدَبُّر:</span>
+            <span id="ayahTadabburLabel" class="text-sm text-accent font-black block">لَطِيفَةٌ وَتَدَبُّر:</span>
             <p id="ayahTadabburText" class="font-tajawal font-medium leading-relaxed">
               --
             </p>
@@ -2400,8 +328,8 @@
         </div>
       </div>
 
-      <!-- 2. بطاقة التسبيح والذكر التفاعلية — في منتصف الشاشة تماماً (4 Cols - Center) -->
-      <div id="widgetDhikrCard" class="widget-card col-span-4 tv-panel rounded-3xl p-3.5 flex flex-col justify-between text-center relative overflow-hidden">
+      <!-- 2. بطاقة التسبيح والذكر التفاعلية — في منتصف الشاشة تماماً (3 - Center) -->
+      <div id="widgetDhikrCard" class="widget-card tv-panel rounded-3xl p-3.5 flex flex-col justify-between text-center relative overflow-hidden">
         <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
           <div class="flex items-center gap-1.5 min-w-0">
             <i class="fa-solid fa-fingerprint text-accent text-sm"></i>
@@ -2418,7 +346,7 @@
             <button type="button" data-action="togglePopover" data-arg="azkarPopover" title="المسبحة الإلكترونية والأذكار (اختصار: M)" class="w-6 h-6 rounded-lg bg-white/5 hover:bg-accent hover:text-slate-950 text-accent border border-white/10 flex items-center justify-center text-[11px] transition">
               <i class="fa-solid fa-hand-holding-heart"></i>
             </button>
-            <button type="button" data-action="nextQuickDhikr" title="تغيير الذكر (اختصار: D)" class="text-accent hover:opacity-80 text-xs p-1">
+            <button type="button" data-action="nextQuickDhikr" title="تغيير الذكر (اختصار: Z)" class="text-accent hover:opacity-80 text-xs p-1">
               <i class="fa-solid fa-arrows-rotate"></i>
             </button>
           </div>
@@ -2458,34 +386,66 @@
         </div>
       </div>
 
-      <!-- 3. توقعات الطقس لـ 7 أيام (4 Cols - Left) -->
-      <div id="widgetWeatherCard" class="widget-card col-span-4 tv-panel rounded-3xl p-3 flex flex-col justify-between">
+      <!-- 3. توقعات الطقس لـ 7 أيام (ممتلئة ومتوازنة رأسياً) -->
+      <div id="widgetWeatherCard" class="widget-card tv-panel rounded-3xl p-3.5 flex flex-col justify-between gap-2.5">
         
-        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-          <div class="flex items-center gap-2.5">
-            <div id="currentWeatherIcon" class="text-2xl text-yellow-400">
+        <!-- الرأس المكبّر: الحرارة الحالية + الحالة + العظمى والصغرى -->
+        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5 flex-shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="currentWeatherIcon" class="text-4xl text-yellow-400 flex-shrink-0">
               <i class="fa-solid fa-sun"></i>
             </div>
-            <div>
-              <div class="flex items-baseline gap-1.5">
-                <span id="currentTemp" class="text-2xl font-black">--°</span>
-                <span id="currentWeatherDesc" class="text-xs font-bold font-tajawal opacity-90">جارٍ التحميل...</span>
+            <div class="min-w-0">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span id="currentTemp" class="text-3xl lg:text-4xl font-black leading-none">--°</span>
+                <span id="currentWeatherDesc" class="text-xs lg:text-sm font-bold font-tajawal opacity-90 truncate">جارٍ التحميل...</span>
               </div>
-              <span class="text-[10px] opacity-60 font-tajawal">الطقس المباشر</span>
+              <div class="flex items-center gap-2 mt-1 text-[10px] font-tajawal">
+                <span class="opacity-60">الطقس المباشر</span>
+                <span id="weatherTodayRange" class="text-accent font-bold"></span>
+              </div>
             </div>
-          </div>
-
-          <div data-weather-day="0" title="مرّر للمزيد: الرطوبة والرياح والشروق/الغروب" class="flex items-center gap-2 text-[10px] font-tajawal bg-black/20 px-2.5 py-1 rounded-lg border border-white/10 cursor-help">
-            <div><i class="fa-solid fa-droplet text-blue-400 ml-0.5"></i><span id="humidityVal" class="font-bold">--%</span></div>
-            <div><i class="fa-solid fa-wind text-teal-400 ml-0.5"></i><span id="windVal" class="font-bold">--</span></div>
           </div>
         </div>
 
-        <div class="grid grid-flow-col auto-cols-fr gap-1.5 my-1.5 w-full items-stretch" id="weatherSevenDaysGrid">
+        <!-- شبكة تفاصيل الطقس اليومية (4 بطاقات متناسقة تملأ المساحة) -->
+        <div id="weatherMetricsGrid" data-weather-day="0" class="grid grid-cols-2 gap-1.5 flex-shrink-0 font-tajawal cursor-help" title="تفاصيل الطقس اليوم">
+          <div class="weather-metric-tile">
+            <i class="fa-solid fa-droplet text-blue-400 text-xs"></i>
+            <div class="min-w-0">
+              <span class="block text-[9px] opacity-65 leading-tight">الرطوبة</span>
+              <span id="humidityVal" class="font-black text-xs leading-tight">--%</span>
+            </div>
+          </div>
+          <div class="weather-metric-tile">
+            <i class="fa-solid fa-wind text-teal-400 text-xs"></i>
+            <div class="min-w-0">
+              <span class="block text-[9px] opacity-65 leading-tight">الرياح</span>
+              <span id="windVal" class="font-black text-xs leading-tight">--</span>
+            </div>
+          </div>
+          <div class="weather-metric-tile">
+            <i class="fa-solid fa-sun text-amber-400 text-xs"></i>
+            <div class="min-w-0">
+              <span class="block text-[9px] opacity-65 leading-tight">الشروق</span>
+              <span id="weatherSunriseVal" class="font-black text-xs font-mono leading-tight" dir="ltr">--:--</span>
+            </div>
+          </div>
+          <div class="weather-metric-tile">
+            <i class="fa-solid fa-moon text-indigo-400 text-xs"></i>
+            <div class="min-w-0">
+              <span class="block text-[9px] opacity-65 leading-tight">الغروب</span>
+              <span id="weatherSunsetVal" class="font-black text-xs font-mono leading-tight" dir="ltr">--:--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- توقعات 7 أيام (شبكة 4×2 متناظرة تملأ المساحة المتبقية بالكامل) -->
+        <div class="grid gap-1.5 w-full flex-1 min-h-0 items-stretch" id="weatherSevenDaysGrid">
           <!-- Populated via API -->
         </div>
 
-        <div class="text-center text-[10px] opacity-60 font-tajawal">
+        <div class="text-center text-[10px] opacity-60 font-tajawal flex-shrink-0">
           توقعات الطقس الأسبوعية عبر الأقمار الاصطناعية
         </div>
 
@@ -2493,29 +453,29 @@
         <div id="weatherTooltip" class="hidden theme-dock rounded-xl px-2.5 py-1.5 text-[10px] leading-relaxed shadow-lg"></div>
       </div>
 
-    </section>
+      <!-- 4. مواقيت الصلاة اليومية (تحت بطاقة تدبر آية مباشرة) -->
+      <div id="widgetPrayerRowBar" class="widget-card tv-panel rounded-2xl p-2 flex-shrink-0">
+        <div class="flex items-center justify-between px-2 pt-0.5 pb-1 border-b border-white/5 mb-1.5">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-kaaba text-accent text-xs"></i>
+            <span class="text-xs font-bold font-tajawal">مواقيت الصلاة اليومية</span>
+            <span id="prayerBarCityName" class="text-[10px] opacity-70 font-tajawal"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-action="shareCardImage" data-arg="prayers" title="مشاركة بطاقة مواقيت الصلاة كصورة" class="share-card-btn">
+              <i class="fa-solid fa-share-nodes"></i>
+            </button>
+            <button id="openPrayerScheduleBtn" type="button" data-action="togglePopover" data-arg="prayerScheduleModal" class="flex items-center gap-1.5 text-[11px] font-bold text-accent hover:text-white bg-accent-subtle hover:bg-accent/40 border border-accent/30 px-2.5 py-1 rounded-xl transition cursor-pointer" title="عرض جدول مواقيت الصلاة (30 يوماً / شهري)">
+              <i class="fa-regular fa-calendar-days text-xs"></i>
+              <span>جدول المواقيت</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-6 gap-2" id="prayersRowGrid">
+          <!-- Rendered dynamically without overflowing borders -->
+        </div>
+      </div>
 
-    <!-- BOTTOM ROW: Complete 6-Prayers Full Bar with Share as Image -->
-    <section id="widgetPrayerRowBar" class="widget-card tv-panel rounded-2xl p-2 flex-shrink-0">
-      <div class="flex items-center justify-between px-2 pt-0.5 pb-1 border-b border-white/5 mb-1.5">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-kaaba text-accent text-xs"></i>
-          <span class="text-xs font-bold font-tajawal">مواقيت الصلاة اليومية</span>
-          <span id="prayerBarCityName" class="text-[10px] opacity-70 font-tajawal"></span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" data-action="shareCardImage" data-arg="prayers" title="مشاركة بطاقة مواقيت الصلاة كصورة" class="share-card-btn">
-            <i class="fa-solid fa-share-nodes"></i>
-          </button>
-          <button id="openPrayerScheduleBtn" type="button" data-action="togglePopover" data-arg="prayerScheduleModal" class="flex items-center gap-1.5 text-[11px] font-bold text-accent hover:text-white bg-accent-subtle hover:bg-accent/40 border border-accent/30 px-2.5 py-1 rounded-xl transition cursor-pointer" title="عرض جدول مواقيت الصلاة (30 يوماً / شهري)">
-            <i class="fa-regular fa-calendar-days text-xs"></i>
-            <span>جدول المواقيت</span>
-          </button>
-        </div>
-      </div>
-      <div class="grid grid-cols-6 gap-2" id="prayersRowGrid">
-        <!-- Rendered dynamically without overflowing borders -->
-      </div>
     </section>
 
     <!-- Spacer used only in the custom free-layout mode so the dashboard can scroll to the last card -->
@@ -2527,11 +487,11 @@
   <footer id="mainFooter" class="w-full h-[74px] z-20 flex items-center justify-between gap-3 px-1 pt-1">
 
     <!-- 0. Tasks Button (قائمة المهام — يجاور شريط أدوات الذكاء في الركن تماماً) -->
-    <button id="tasksBtn" data-action="togglePopover" data-arg="tasksPopover" title="قائمة المهام اليومية (اختصار: T)" class="corner-btn flex-shrink-0 px-3.5 py-2 rounded-2xl flex items-center gap-2 shadow-lg">
+    <button id="tasksBtn" data-action="togglePopover" data-arg="tasksPopover" title="قائمة المهام اليومية (اختصار: L)" class="corner-btn flex-shrink-0 px-3.5 py-2 rounded-2xl flex items-center gap-2 shadow-lg">
       <i class="fa-solid fa-list-check text-base text-accent"></i>
       <span class="font-bold text-xs lg:text-sm">قائمة المهام</span>
       <span id="pendingTasksBadge" class="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
-      <kbd class="kbd-hint">T</kbd>
+      <kbd class="kbd-hint">L</kbd>
     </button>
 
     <!-- 0b. زر المفكرة السريعة (بجانب قائمة المهام في الركن) -->
@@ -2565,7 +525,7 @@
           <i class="fa-solid fa-certificate text-amber-600 text-sm"></i>
           <span>Claude</span>
         </a>
-        <a href="https://x.ai" target="_blank" rel="noopener noreferrer" class="theme-pill-btn flex items-center gap-2 px-3.5 py-2 rounded-xl whitespace-nowrap">
+        <a href="https://grok.com/" target="_blank" rel="noopener noreferrer" class="theme-pill-btn flex items-center gap-2 px-3.5 py-2 rounded-xl whitespace-nowrap">
           <i class="fa-brands fa-x-twitter text-sm"></i>
           <span>Grok</span>
         </a>
@@ -2657,32 +617,39 @@
     <!-- 2. Social Dock (Enlarged & Harmonized) -->
     <div id="widgetSocialDock" class="footer-dock theme-dock flex items-center gap-2 rounded-2xl px-3 py-2 flex-shrink-0">
       
-      <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" title="Facebook" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
+      <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" data-social-shortcut="f" title="Facebook (اختصار: F)" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
         <i class="fa-brands fa-facebook text-lg text-sky-500"></i>
+        <kbd class="kbd-hint social-kbd-hint">F</kbd>
       </a>
 
-      <a href="https://x.com" target="_blank" rel="noopener noreferrer" title="X (Twitter)" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
+      <a href="https://x.com" target="_blank" rel="noopener noreferrer" data-social-shortcut="x" title="X (اختصار: X)" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
         <i class="fa-brands fa-x-twitter text-base"></i>
+        <kbd class="kbd-hint social-kbd-hint">X</kbd>
       </a>
 
-      <a href="https://web.whatsapp.com" target="_blank" rel="noopener noreferrer" title="WhatsApp" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
+      <a href="https://web.whatsapp.com" target="_blank" rel="noopener noreferrer" data-social-shortcut="w" title="WhatsApp (اختصار: W)" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
         <i class="fa-brands fa-whatsapp text-lg text-emerald-500"></i>
+        <kbd class="kbd-hint social-kbd-hint">W</kbd>
       </a>
 
-      <a href="https://web.telegram.org" target="_blank" rel="noopener noreferrer" title="Telegram" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
+      <a href="https://web.telegram.org" target="_blank" rel="noopener noreferrer" data-social-shortcut="t" title="Telegram (اختصار: T)" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
         <i class="fa-brands fa-telegram text-lg text-blue-400"></i>
+        <kbd class="kbd-hint social-kbd-hint">T</kbd>
       </a>
 
-      <a href="https://mail.google.com" target="_blank" rel="noopener noreferrer" title="Gmail" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
+      <a href="https://mail.google.com" target="_blank" rel="noopener noreferrer" data-social-shortcut="e" title="Gmail (اختصار: E)" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
         <i class="fa-solid fa-envelope text-base text-red-400"></i>
+        <kbd class="kbd-hint social-kbd-hint">E</kbd>
       </a>
 
-      <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" title="YouTube" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
+      <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" data-social-shortcut="y" title="YouTube (اختصار: Y)" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
         <i class="fa-brands fa-youtube text-base text-red-500"></i>
+        <kbd class="kbd-hint social-kbd-hint">Y</kbd>
       </a>
 
-      <a href="https://discord.com" target="_blank" rel="noopener noreferrer" title="Discord" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
+      <a href="https://discord.com" target="_blank" rel="noopener noreferrer" data-social-shortcut="d" title="Discord (اختصار: D)" class="theme-pill-btn w-10 h-10 rounded-xl flex items-center justify-center">
         <i class="fa-brands fa-discord text-base text-indigo-400"></i>
+        <kbd class="kbd-hint social-kbd-hint">D</kbd>
       </a>
 
     </div>
@@ -2954,6 +921,19 @@
           <p class="text-[10px] opacity-60 leading-relaxed mb-1.5">
             انقر بالزر الأيمن على أي أيقونة في الشريط لإخفائها فوراً، أو استخدم القائمة أدناه لاستعادتها.
           </p>
+          <p class="text-[10px] opacity-60 leading-relaxed mb-1.5">
+            اسحب أي أداة في شريط الذكاء لإعادة ترتيبها، أو استخدم عجلة الفأرة للتمرير. من لوحة المفاتيح: Ctrl+Shift+السهم لنقل الأداة المحددة.
+          </p>
+          <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white/5 mb-1.5">
+            <span class="min-w-0">
+              <span class="font-bold block text-[10px]">ترتيب ذكي حسب الاستخدام</span>
+              <span class="opacity-60 text-[9px] block">تتقدم الأدوات الأكثر فتحاً عند فتح كل تبويب جديد</span>
+            </span>
+            <input type="checkbox" id="dockSmartSortToggle" class="w-3.5 h-3.5 accent-accent flex-shrink-0">
+          </div>
+          <button data-action="resetDockOrder" class="w-full mb-1.5 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-[10px] transition">
+            إعادة الترتيب الافتراضي
+          </button>
           <div id="dockItemsList" class="space-y-1 max-h-44 overflow-y-auto pr-0.5"></div>
         </div>
       </div>
@@ -3074,16 +1054,9 @@
       </div>
       <p id="uiScaleHint" class="text-[10px] opacity-60 leading-relaxed mb-3">الحجم الافتراضي.</p>
 
-      <!-- Screensaver & Vibration Controls -->
-      <div class="p-3 rounded-2xl bg-accent-subtle border border-accent/40 mb-4 text-xs font-tajawal space-y-2">
-        <div class="flex items-center justify-between">
-          <div>
-            <span class="font-black text-accent block"><i class="fa-solid fa-tv ml-1"></i> وضع شاشة التوقف ومنع قفل الشاشة</span>
-            <span class="opacity-75 text-[10px]">إبقاء الشاشة مضاءة وإخفاء الأزرار العلوية تلقائياً عند السكون</span>
-          </div>
-          <button type="button" data-action="toggleScreensaverMode" class="px-2.5 py-1 rounded-lg bg-accent text-slate-950 font-black text-[10px]">تفعيل الآن</button>
-        </div>
-        <label class="flex items-center justify-between gap-2 pt-2 border-t border-white/10 cursor-pointer">
+      <!-- Vibration Controls -->
+      <div class="p-3 rounded-2xl bg-accent-subtle border border-accent/40 mb-4 text-xs font-tajawal">
+        <label class="flex items-center justify-between gap-2 cursor-pointer">
           <div>
             <span class="font-bold block">تفعيل الاهتزاز اللمسي (Haptic)</span>
             <span class="opacity-70 text-[10px]">اهتزاز خفيف عند كل تسبيحة واهتزاز مميز عند بلوغ الهدف</span>
@@ -3139,28 +1112,33 @@
         </div>
       </div>
 
-      <!-- Shortcut Hints Toggle -->
-      <div class="pt-3 border-t border-white/10 text-xs font-tajawal">
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
+      <!-- Calm Mode & Shortcut Controls -->
+      <div class="pt-3 border-t border-white/10 text-xs font-tajawal space-y-2">
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 cursor-pointer">
           <div>
-            <span class="font-bold block">إظهار تلميحات الاختصارات</span>
-            <span class="opacity-60 text-[10px]">عرض شارات مفاتيح الاختصار السريعة على الأزرار</span>
+            <span class="font-bold block text-accent">الوضع الهادئ (إخفاء البطاقات الثانوية)</span>
+            <span class="opacity-60 text-[10px]">إبقاء الساعة والصلاة والآية والبحث فقط لصفحة أكثر هدوءاً</span>
+          </div>
+          <input type="checkbox" id="calmModeToggle" class="w-4 h-4 accent-accent">
+        </label>
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 cursor-pointer">
+          <div>
+            <span class="font-bold block">تفعيل اختصارات لوحة المفاتيح</span>
+            <span class="opacity-60 text-[10px]">تعطيلها يمنع الفتح العرضي عند الضغط على الأحرف المفردة</span>
+          </div>
+          <input type="checkbox" id="shortcutsEnabledToggle" checked class="w-4 h-4 accent-accent">
+        </label>
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 cursor-pointer">
+          <div>
+            <span class="font-bold block">إظهار الاختصارات وتلميحاتها</span>
+            <span class="opacity-60 text-[10px]">عرض شارات مفاتيح الاختصار والتلميحات المنبثقة على الأزرار</span>
           </div>
           <input type="checkbox" id="shortcutHintsToggle" checked class="w-4 h-4 accent-accent">
-        </div>
+        </label>
         <button type="button" data-action="togglePopover" data-arg="shortcutsPopover" class="mt-2 w-full py-2 rounded-xl bg-accent-subtle hover:bg-accent hover:text-slate-950 text-accent border border-accent/40 font-bold text-xs flex items-center justify-center gap-2 transition">
           <i class="fa-regular fa-keyboard"></i>
           <span>عرض قائمة اختصارات لوحة المفاتيح</span>
         </button>
-      </div>
-
-      <!-- Screen burn-in (Enabled by default) -->
-      <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-tajawal">
-        <div>
-          <span class="font-bold block text-accent">تحريك البكسلات التلقائي (Pixel Shift)</span>
-          <span id="burnInStatusHint" class="opacity-70 text-[10px]">مفعّل افتراضياً لحماية شاشات OLED وAMOLED في شاشة التوقف</span>
-        </div>
-        <input type="checkbox" id="burnInToggle" checked class="w-4 h-4 accent-accent">
       </div>
       <!-- ===== بطاقة المطوّر والمشروع (تبويب المظهر فقط) ===== -->
       <div class="mt-4 pt-3 border-t border-white/10">
@@ -3430,40 +1408,130 @@
   </div>
 
 
-  <!-- 3. TASKS POPOVER (Anchored Bottom-Right above Tasks button) -->
-  <div id="tasksPopover" class="hidden fixed bottom-20 right-3 z-50 w-80 lg:w-96 rounded-3xl p-5 popover-card popover-anchor-bottom-right">
+  <!-- 3. TASKS POPOVER (Upgraded: Priorities, Filters, Progress, Daily Recurring, Due Date/Time, Subtasks, Notes, Edit, Reorder, Pin) -->
+  <div id="tasksPopover" class="hidden fixed bottom-20 right-3 z-50 w-[340px] lg:w-[440px] max-w-[94vw] rounded-3xl p-4 sm:p-5 popover-card popover-anchor-bottom-right font-tajawal">
     
     <!-- Drag handle: pull upward to extend the list toward the top of the screen -->
     <div id="tasksResizeHandle" title="اسحب لأعلى لتوسيع قائمة المهام" class="absolute -top-2.5 left-1/2 -translate-x-1/2 w-20 h-5 cursor-ns-resize flex items-center justify-center group z-10">
       <span class="w-12 h-1.5 rounded-full bg-white/30 group-hover:bg-accent transition"></span>
     </div>
 
-    <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-3 flex-shrink-0">
+    <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-2.5 flex-shrink-0">
       <div class="flex items-center gap-2">
-        <i class="fa-solid fa-list-check text-accent text-xl"></i>
+        <i class="fa-solid fa-list-check text-accent text-lg"></i>
         <h3 class="text-base font-black">قائمة المهام اليومية</h3>
+        <span id="tasksCountSummary" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-accent-subtle text-accent border border-accent/30">0/0</span>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button data-action="toggleTasksExpand" id="tasksExpandBtn" title="توسيع القائمة لأعلى الشاشة" class="w-7 h-7 rounded-lg bg-accent-subtle hover:bg-accent text-accent hover:text-slate-950 flex items-center justify-center transition">
-          <i id="tasksExpandIcon" class="fa-solid fa-up-right-and-down-left-from-center text-sm"></i>
+      <div class="flex items-center gap-1">
+        <button type="button" data-action="toggleTasksPinned" id="tasksPinBtn" title="تثبيت قائمة المهام كبطاقة على اللوحة" class="w-7 h-7 rounded-lg bg-accent-subtle hover:bg-accent text-accent hover:text-slate-950 flex items-center justify-center transition">
+          <i class="fa-solid fa-thumbtack text-xs"></i>
         </button>
-        <button data-action="closeAllPopovers" class="w-7 h-7 rounded-lg bg-accent-subtle hover:bg-accent text-accent hover:text-slate-950 flex items-center justify-center transition">
+        <button type="button" data-action="toggleTasksExpand" id="tasksExpandBtn" title="توسيع القائمة لأعلى الشاشة" class="w-7 h-7 rounded-lg bg-accent-subtle hover:bg-accent text-accent hover:text-slate-950 flex items-center justify-center transition">
+          <i id="tasksExpandIcon" class="fa-solid fa-up-right-and-down-left-from-center text-xs"></i>
+        </button>
+        <button type="button" data-action="closeAllPopovers" class="w-7 h-7 rounded-lg bg-accent-subtle hover:bg-accent text-accent hover:text-slate-950 flex items-center justify-center transition">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
     </div>
 
-    <!-- Add Task Input -->
-    <div class="flex items-center gap-2 mb-3 flex-shrink-0">
-      <input type="text" id="newTaskInput" placeholder="أضف مهمة جديدة..." class="flex-grow bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-accent">
-      <button data-action="addNewTask" class="px-3 py-2 rounded-xl bg-accent text-slate-950 font-bold text-xs hover:opacity-90">
-        <i class="fa-solid fa-plus"></i>
+    <!-- Progress Bar -->
+    <div class="mb-2.5 flex-shrink-0">
+      <div class="flex items-center justify-between text-[10px] opacity-75 mb-1">
+        <span>نسبة الإنجاز</span>
+        <span id="tasksProgressPct" class="font-mono font-black text-accent">0%</span>
+      </div>
+      <div class="tasks-progress-track">
+        <div id="tasksProgressFill" class="tasks-progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Add Task Input + Collapsible Rich Options -->
+    <div class="mb-2.5 flex-shrink-0 space-y-2">
+      <div class="flex items-center gap-1.5">
+        <input type="text" id="newTaskInput" placeholder="أضف مهمة جديدة..." class="flex-grow min-w-0 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-accent">
+        <button type="button" id="taskOptionsToggleBtn" data-action="toggleNewTaskOptions" title="خيارات المهمة (أولوية، موعد، تكرار، ملاحظة)" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-accent flex items-center justify-center flex-shrink-0 transition">
+          <i class="fa-solid fa-sliders text-xs"></i>
+        </button>
+        <button type="button" data-action="addNewTask" class="px-3 h-9 rounded-xl bg-accent text-slate-950 font-bold text-xs hover:opacity-90 flex-shrink-0 transition">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </div>
+
+      <div id="newTaskOptions" class="hidden p-2.5 rounded-2xl bg-black/20 border border-white/10 space-y-2 text-[11px]">
+        <input type="hidden" id="newTaskPriority" value="normal">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1">
+            <button type="button" data-action="selectNewTaskPriority" data-arg="normal" data-new-priority="normal" class="task-prio-pill is-selected">عادي</button>
+            <button type="button" data-action="selectNewTaskPriority" data-arg="medium" data-new-priority="medium" class="task-prio-pill">متوسط</button>
+            <button type="button" data-action="selectNewTaskPriority" data-arg="high" data-new-priority="high" class="task-prio-pill">عاجل</button>
+          </div>
+          <label class="flex items-center gap-1.5 cursor-pointer text-[10px] font-bold">
+            <input type="checkbox" id="newTaskDaily" class="w-3.5 h-3.5 accent-accent">
+            <span>مهمة يومية (تُعاد كل صباح)</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <input type="date" id="newTaskDueDate" class="bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[10px]" aria-label="تاريخ الاستحقاق">
+          <input type="time" id="newTaskDueTime" class="bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[10px]" aria-label="وقت الاستحقاق">
+        </div>
+        <input type="text" id="newTaskNote" placeholder="ملاحظة قصيرة (اختياري)..." class="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] focus:outline-none focus:border-accent">
+      </div>
+    </div>
+
+    <!-- Filters & Clear Completed -->
+    <div class="flex items-center justify-between gap-1.5 mb-2.5 flex-wrap flex-shrink-0">
+      <div class="flex items-center gap-1 flex-wrap">
+        <button type="button" data-action="setTaskFilter" data-arg="all" data-task-filter="all" class="task-filter-btn is-active">
+          <span>الكل</span><span class="tf-count">0</span>
+        </button>
+        <button type="button" data-action="setTaskFilter" data-arg="active" data-task-filter="active" class="task-filter-btn">
+          <span>قيد التنفيذ</span><span class="tf-count">0</span>
+        </button>
+        <button type="button" data-action="setTaskFilter" data-arg="done" data-task-filter="done" class="task-filter-btn">
+          <span>المنجزة</span><span class="tf-count">0</span>
+        </button>
+        <button type="button" data-action="setTaskFilter" data-arg="daily" data-task-filter="daily" class="task-filter-btn">
+          <span>يومية</span><span class="tf-count">0</span>
+        </button>
+      </div>
+      <button type="button" id="clearCompletedTasksBtn" data-action="clearCompletedTasks" class="text-[10px] font-bold text-red-400 hover:underline px-1 transition">
+        مسح المنجزة
       </button>
     </div>
 
     <!-- Tasks List Container -->
-    <div id="tasksListContainer" class="space-y-1.5 max-h-56 overflow-y-auto pr-1 flex-1 min-h-0">
+    <div id="tasksListContainer" class="space-y-1.5 max-h-64 overflow-y-auto pr-0.5 flex-1 min-h-0">
       <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- 3a. PINNED DASHBOARD TASKS CARD (اختياري: يُثبَّت على اللوحة من زر الدبوس في قائمة المهام) -->
+  <div id="widgetPinnedTasksCard" class="hidden tv-panel rounded-3xl p-3.5 font-tajawal border border-accent/35">
+    <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-2 flex-shrink-0">
+      <div class="flex items-center gap-1.5">
+        <i class="fa-solid fa-list-check text-accent text-sm"></i>
+        <span class="text-xs font-black">المهام اليومية</span>
+        <span id="pinnedTasksPct" class="text-[10px] font-mono font-black text-accent">0%</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" data-action="togglePopover" data-arg="tasksPopover" title="فتح قائمة المهام الكاملة" class="w-6 h-6 rounded-lg bg-white/5 hover:bg-accent hover:text-slate-950 text-accent flex items-center justify-center text-[10px] transition">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+        <button type="button" data-action="toggleTasksPinned" title="إلغاء تثبيت البطاقة على اللوحة" class="w-6 h-6 rounded-lg bg-white/5 hover:bg-red-500/25 hover:text-red-400 flex items-center justify-center text-[10px] transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+    <div class="tasks-progress-track mb-2 flex-shrink-0">
+      <div id="pinnedTasksProgressFill" class="tasks-progress-fill" style="width: 0%"></div>
+    </div>
+    <div id="pinnedTasksList" class="space-y-1 overflow-y-auto flex-1 min-h-0 pr-0.5 mb-2"></div>
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <input type="text" id="pinnedTaskInput" placeholder="أضف مهمة سريعة..." class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-2.5 py-1.5 text-[11px] focus:outline-none focus:border-accent">
+      <button type="button" data-action="addPinnedTask" class="w-7 h-7 rounded-xl bg-accent text-slate-950 flex items-center justify-center text-xs font-bold hover:opacity-90 flex-shrink-0">
+        <i class="fa-solid fa-plus"></i>
+      </button>
     </div>
   </div>
 
@@ -3654,7 +1722,15 @@
         <i class="fa-solid fa-xmark text-sm"></i>
       </button>
     </div>
-    <p class="text-[11px] opacity-75 leading-relaxed mb-3">يُستحب قراءة سورة الكهف يوم الجمعة. اختر القارئ لتبدأ التلاوة، وتستمر حتى لو أغلقت هذه النافذة.</p>
+    <p class="text-[11px] opacity-75 leading-relaxed mb-2.5">يُستحب قراءة سورة الكهف يوم الجمعة. اختر القارئ لتبدأ التلاوة، وتستمر حتى لو أغلقت هذه النافذة.</p>
+
+    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 border border-accent/30 mb-3 text-[11px]">
+      <span class="flex items-center gap-1.5 opacity-85 font-bold">
+        <i class="fa-solid fa-star text-amber-400"></i>
+        <span>قارئ هذا الأسبوع:</span>
+      </span>
+      <span id="kahfWeeklyName" class="font-black text-accent truncate">--</span>
+    </div>
 
     <div class="p-3 rounded-2xl bg-accent-subtle border border-accent/40 mb-3">
       <div class="flex items-center justify-between gap-2 mb-2">
@@ -3698,6 +1774,23 @@
       </button>
     </div>
 
+    <div class="space-y-1.5 mb-3">
+      <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+        <div>
+          <span class="font-bold block">تفعيل اختصارات لوحة المفاتيح</span>
+          <span class="opacity-65 text-[10px]">تعطيلها يمنع الفتح العرضي عند الضغط على الأحرف المفردة</span>
+        </div>
+        <input type="checkbox" id="shortcutsPopoverEnabledToggle" checked class="w-4 h-4 accent-accent flex-shrink-0">
+      </label>
+      <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-accent-subtle border border-accent/40 cursor-pointer">
+        <div>
+          <span class="font-bold block text-accent">إظهار الاختصارات وتلميحاتها</span>
+          <span class="opacity-70 text-[10px]">عرض شارات مفاتيح الاختصار والتلميحات المنبثقة على الأزرار</span>
+        </div>
+        <input type="checkbox" id="shortcutsPopoverHintsToggle" checked class="w-4 h-4 accent-accent flex-shrink-0">
+      </label>
+    </div>
+
     <p class="text-[11px] opacity-75 leading-relaxed mb-3">
       استخدم هذه الاختصارات للتحكم السريع باللوحة في أي وقت (أثناء عدم الكتابة في حقول الإدخال):
     </p>
@@ -3709,7 +1802,7 @@
       </div>
       <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
         <span>فتح / إغلاق قائمة المهام</span>
-        <kbd class="kbd-hint">T</kbd>
+        <kbd class="kbd-hint">L</kbd>
       </div>
       <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
         <span>فتح / إغلاق المفكرة السريعة</span>
@@ -3736,7 +1829,7 @@
         <kbd class="kbd-hint">V</kbd>
       </div>
       <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
-        <span>التركيز على شريط بحث قوقل</span>
+        <span>التركيز على شريط البحث</span>
         <kbd class="kbd-hint">/</kbd>
       </div>
       <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
@@ -3752,12 +1845,49 @@
         <kbd class="kbd-hint">K</kbd>
       </div>
       <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+        <span>تغيير الذكر</span>
+        <kbd class="kbd-hint">Z</kbd>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
         <span>وضع ملء الشاشة</span>
-        <kbd class="kbd-hint">F</kbd>
+        <kbd class="kbd-hint">U</kbd>
       </div>
       <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
         <span>فتح أدوات الذكاء الاصطناعي (1 إلى 9)</span>
         <kbd class="kbd-hint">1 - 9</kbd>
+      </div>
+      <div class="pt-2 pb-0.5 text-[11px] font-black text-accent">اختصارات مواقع التواصل</div>
+      <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+        <span>فتح فيسبوك</span>
+        <kbd class="kbd-hint">F</kbd>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+        <span>فتح إكس (X)</span>
+        <kbd class="kbd-hint">X</kbd>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+        <span>فتح واتساب</span>
+        <kbd class="kbd-hint">W</kbd>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+        <span>فتح تيليجرام</span>
+        <kbd class="kbd-hint">T</kbd>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+        <span>فتح البريد الإلكتروني (Gmail)</span>
+        <kbd class="kbd-hint">E</kbd>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+        <span>فتح يوتيوب</span>
+        <kbd class="kbd-hint">Y</kbd>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+        <span>فتح ديسكورد</span>
+        <kbd class="kbd-hint">D</kbd>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+        <span>نقل أداة الذكاء المحددة (أو اسحبها بالفأرة)</span>
+        <kbd class="kbd-hint">Ctrl + Shift + ← →</kbd>
       </div>
       <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
         <span>إغلاق النوافذ أو وضع التخصيص</span>
@@ -4010,105 +2140,6 @@
     </div>
   </div>
 
-  <!-- ================= نافذة إعدادات وضبط شاشة التوقف (Screensaver Settings Modal) ================= -->
-  <div id="screensaverModal" class="hidden fixed inset-0 flex items-center justify-center p-3" style="z-index: 95;">
-    <div class="tv-panel rounded-3xl p-5 w-full max-w-[460px] flex flex-col justify-between border-2 border-accent/50 shadow-2xl font-tajawal">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-3.5">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-tv text-accent text-lg"></i>
-          <h3 class="text-base font-black">إعدادات وضبط شاشة التوقف</h3>
-        </div>
-        <button type="button" data-action="closeAllPopovers" class="w-7 h-7 rounded-lg bg-accent-subtle hover:bg-accent text-accent hover:text-slate-950 flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark text-sm"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <div class="p-3 rounded-2xl bg-accent-subtle border border-accent/35 leading-relaxed">
-          <div class="font-black text-accent mb-1 flex items-center gap-1.5">
-            <i class="fa-solid fa-shield-halved"></i>
-            <span>حماية الشاشة وتحريك البكسلات (OLED Protection)</span>
-          </div>
-          <p class="opacity-85 text-[11px]">لا يتم تحريك البكسلات أثناء الاستخدام العادي للوحة، وإنما يعمل حصرياً عند تفعيل وضع شاشة التوقف.</p>
-        </div>
-
-        <label class="flex items-center justify-between p-3 rounded-2xl bg-black/25 border border-white/10">
-          <div>
-            <span class="font-bold block text-accent">تفعيل شاشة التوقف تلقائياً عند الخمول</span>
-            <span class="opacity-70 text-[10px]">تحويل التبويب إلى شاشة توقف مع تحريك البكسلات عند عدم تحريك الماوس</span>
-          </div>
-          <select id="screensaverAutoMinutes" class="theme-select text-xs font-bold rounded-xl px-2.5 py-1.5">
-            <option value="0">يدوي فقط (متوقف)</option>
-            <option value="1">بعد دقيقة واحدة</option>
-            <option value="3">بعد 3 دقائق</option>
-            <option value="5">بعد 5 دقائق</option>
-            <option value="10">بعد 10 دقائق</option>
-            <option value="15">بعد 15 دقيقة</option>
-          </select>
-        </label>
-
-        <label class="flex items-center justify-between p-3 rounded-2xl bg-black/25 border border-white/10 cursor-pointer">
-          <div>
-            <span class="font-bold block text-accent">تحريك البكسلات أثناء شاشة التوقف</span>
-            <span class="opacity-70 text-[10px]">إزاحة طفيفة دورية لمنع ثبات الصورة على شاشات OLED</span>
-          </div>
-          <input type="checkbox" id="screensaverBurnInModalToggle" checked class="w-4 h-4 accent-accent">
-        </label>
-
-        <div class="grid grid-cols-1 gap-2 pt-1">
-          <button type="button" data-action="startScreensaverNow" class="w-full py-3 px-4 rounded-2xl bg-accent text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg hover:opacity-95 active:scale-95 transition">
-            <i class="fa-solid fa-play"></i>
-            <span>تشغيل كشاشة توقف الآن (ملء الشاشة + تحريك البكسلات)</span>
-          </button>
-          <button type="button" data-action="openSystemScreensaverSettings" class="w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-xs flex items-center justify-center gap-2 transition">
-            <i class="fa-solid fa-gear text-accent"></i>
-            <span>فتح إعدادات شاشة التوقف في النظام (Windows / Android)</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= الشريط العلوي الذكي لتحميل الإضافة حسب نوع المتصفح ================= -->
-  <div id="smartStoreTopBar" class="hidden fixed top-0 inset-x-0 z-[92] px-4 py-2 font-tajawal">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2">
-        <i class="fa-solid fa-mosque text-accent text-base"></i>
-        <span class="font-cairo font-black text-xs sm:text-sm">إضافة اللوحة الذكية</span>
-        <span id="extTopDetectedBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent-subtle text-accent border border-accent/40">متصفحك: Google Chrome</span>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <!-- رابط المتصفح الحالي بشكل كبير وبارز -->
-        <a id="extTopPrimaryBtn" href="https://chromewebstore.google.com/detail/ignfobommhkomkpbkapkkdeiagonncnl" target="_blank" rel="noopener noreferrer"
-           class="px-4 py-1.5 rounded-xl bg-accent text-slate-950 font-cairo font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-lg hover:opacity-95 transition">
-          <i id="extTopPrimaryIcon" class="fa-brands fa-chrome text-sm"></i>
-          <span id="extTopPrimaryLabel">تثبيت لمتصفح Google Chrome</span>
-        </a>
-        <!-- بقية المتصفحات بشكل خفيف وهادئ -->
-        <span class="text-[10px] opacity-55 hidden md:inline">أو لـ:</span>
-        <a id="extTopSec1" href="https://microsoftedge.microsoft.com/addons/detail/kokmcciagfmldaminnbmnmmookeipdkn" target="_blank" rel="noopener noreferrer"
-           class="store-secondary-item px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1">
-          <i id="extTopSec1Icon" class="fa-brands fa-edge text-xs"></i>
-          <span id="extTopSec1Name">Edge</span>
-        </a>
-        <a id="extTopSec2" href="https://addons.mozilla.org/en-US/firefox/addon/new-tab-smart/" target="_blank" rel="noopener noreferrer"
-           class="store-secondary-item px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1">
-          <i id="extTopSec2Icon" class="fa-brands fa-firefox-browser text-xs"></i>
-          <span id="extTopSec2Name">Firefox</span>
-        </a>
-        <a id="extTopSec3" href="https://github.com/Alhlhli/New-Tab-Smart/blob/main/Smart-Dashboard-Screensaver-v2_1_2.apk?raw=true" download="Smart-Dashboard-Screensaver-v2_1_2.apk" target="_blank" rel="noopener noreferrer"
-           class="store-secondary-item px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1">
-          <i id="extTopSec3Icon" class="fa-brands fa-android text-xs"></i>
-          <span id="extTopSec3Name">Android APK</span>
-        </a>
-        <button type="button" data-action="openSmartStoreModal" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] text-accent font-bold">النافذة</button>
-        <button type="button" data-action="dismissSmartStoreTopBar" class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-xs opacity-75 hover:opacity-100">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- ================= النافذة المنبثقة الذكية للمتاجر الرسمية (تبرز متصفحك الحالي وتخفف البقية) ================= -->
   <div id="smartStoreModal" class="hidden fixed inset-0 flex items-center justify-center p-3" style="z-index: 96;">
     <div class="tv-panel rounded-3xl p-5 w-full max-w-[490px] flex flex-col justify-between border-2 border-accent/55 shadow-2xl font-tajawal">
@@ -4150,45 +2181,30 @@
       <div class="pt-2.5 border-t border-white/10">
         <div class="flex items-center justify-between mb-2">
           <span class="text-[11px] font-bold opacity-65">متوفرة أيضاً للمتصفحات الأخرى:</span>
-          <button type="button" data-action="showSmartStoreTopBar" class="text-[10px] text-accent hover:underline font-bold">
-            إظهار كشريط أعلى الصفحة
-          </button>
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <a id="extModalSec1" href="https://microsoftedge.microsoft.com/addons/detail/kokmcciagfmldaminnbmnmmookeipdkn" target="_blank" rel="noopener noreferrer"
-             class="store-secondary-item rounded-xl p-2.5 flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <i id="extModalSec1Icon" class="fa-brands fa-edge text-sm text-accent"></i>
+             class="store-secondary-item rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <i id="extModalSec1Icon" class="fa-brands fa-edge text-base text-accent"></i>
               <div class="leading-tight truncate">
-                <span id="extModalSec1Title" class="font-bold text-[11px] block truncate">Microsoft Edge</span>
+                <span id="extModalSec1Title" class="font-bold text-xs block truncate">Microsoft Edge</span>
                 <span class="text-[9px] opacity-65 block">المتجر الرسمي</span>
               </div>
             </div>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-70"></i>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-70"></i>
           </a>
 
           <a id="extModalSec2" href="https://addons.mozilla.org/en-US/firefox/addon/new-tab-smart/" target="_blank" rel="noopener noreferrer"
-             class="store-secondary-item rounded-xl p-2.5 flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <i id="extModalSec2Icon" class="fa-brands fa-firefox-browser text-sm text-accent"></i>
+             class="store-secondary-item rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <i id="extModalSec2Icon" class="fa-brands fa-firefox-browser text-base text-accent"></i>
               <div class="leading-tight truncate">
-                <span id="extModalSec2Title" class="font-bold text-[11px] block truncate">Mozilla Firefox</span>
+                <span id="extModalSec2Title" class="font-bold text-xs block truncate">Mozilla Firefox</span>
                 <span class="text-[9px] opacity-65 block">المتجر الرسمي</span>
               </div>
             </div>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-70"></i>
-          </a>
-
-          <a id="extModalSec3" href="https://github.com/Alhlhli/New-Tab-Smart/blob/main/Smart-Dashboard-Screensaver-v2_1_2.apk?raw=true" download="Smart-Dashboard-Screensaver-v2_1_2.apk" target="_blank" rel="noopener noreferrer"
-             class="store-secondary-item rounded-xl p-2.5 flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <i id="extModalSec3Icon" class="fa-brands fa-android text-sm text-accent"></i>
-              <div class="leading-tight truncate">
-                <span id="extModalSec3Title" class="font-bold text-[11px] block truncate">أندرويد APK</span>
-                <span class="text-[9px] opacity-65 block">تنزيل مباشر</span>
-              </div>
-            </div>
-            <i class="fa-solid fa-download text-[9px] opacity-70"></i>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-70"></i>
           </a>
         </div>
       </div>
@@ -4249,13 +2265,23 @@
         <label class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row cursor-pointer"><span>صوت عند انتهاء الجلسة</span><input type="checkbox" data-focus-cfg="sound" class="w-4 h-4 accent-accent"></label>
         <label class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row cursor-pointer"><span>تعتيم بقية اللوحة أثناء التركيز</span><input type="checkbox" data-focus-cfg="dimRest" class="w-4 h-4 accent-accent"></label>
         <label class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row cursor-pointer"><span>إظهار الوقت في عنوان التبويب</span><input type="checkbox" data-focus-cfg="titleTime" class="w-4 h-4 accent-accent"></label>
-        <p class="text-[10px] opacity-55 leading-relaxed px-1">اختصارات: مسافة = بدء/إيقاف • R = إعادة • S = تخطّي • F = ملء الشاشة • Esc = إغلاق</p>
+        <p class="focus-shortcuts-hint text-[10px] opacity-55 leading-relaxed px-1">اختصارات: مسافة = بدء/إيقاف • R = إعادة • S = تخطّي • F = ملء الشاشة • Esc = إغلاق</p>
       </div>
     </div>
   </div>
 
   <!-- ================= LOGIC & CORE JAVASCRIPT ENGINE ================= -->
+  <script src="shared-data.js"></script>
+  <script src="prayer-engine.js"></script>
+  <script src="backup-utils.js"></script>
   <script src="i18n.js"></script>
-  <script src="app.js"></script>
+  <script src="app/quran.js"></script>
+  <script src="app/migrations.js"></script>
+  <script src="app/core.js"></script>
+  <script src="app/productivity.js"></script>
+  <script src="app/interface.js"></script>
+  <script src="app/prayer-weather.js"></script>
+  <script src="app/audio-settings.js"></script>
+  <script src="app/lifecycle.js"></script>
 </body>
 </html>

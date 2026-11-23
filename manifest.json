@@ -1,20 +1,10 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "2.1.2",
+  "version": "2.3.1",
   "description": "__MSG_extDesc__",
   "default_locale": "ar",
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "new-tab-smart@alhlhli.github.io",
-      "strict_min_version": "142.0",
-      "data_collection_permissions": {
-        "required": [
-          "none"
-        ]
-      }
-    }
-  },
+  "minimum_chrome_version": "109",
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",
@@ -24,17 +14,14 @@
     "newtab": "index.html"
   },
   "background": {
-    "service_worker": "service-worker.js",
-    "scripts": [
-      "offscreen.js",
-      "service-worker.js"
-    ]
+    "service_worker": "service-worker.js"
   },
   "permissions": [
     "storage",
     "alarms",
     "notifications",
-    "offscreen"
+    "offscreen",
+    "search"
   ],
   "action": {
     "default_title": "__MSG_extName__",
@@ -43,5 +30,8 @@
       "48": "icons/icon-48.png",
       "128": "icons/icon-128.png"
     }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.quran.ws https://cdnjs.cloudflare.com; connect-src 'self' https://api.alquran.cloud https://api.open-meteo.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org https://api.met.no https://wttr.in; media-src 'self' blob: https://file.garden https://download.tvquran.com https://*.mp3quran.net https://everyayah.com; img-src 'self' data: blob:; base-uri 'self'; form-action 'self'"
   }
 }

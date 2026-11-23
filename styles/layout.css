@@ -1,0 +1,554 @@
+/* New Tab Smart — Responsive Grid, Layout, Popovers & Breakpoints */
+    /* ================= RESPONSIVE ADAPTATION FOR ALL SCREENS ================= */
+    :root {
+      --footer-h: 74px;
+    }
+
+    @supports (height: 100dvh) {
+      html, body { height: 100dvh; }
+    }
+
+    /* The dashboard takes every free pixel and scrolls internally on short/narrow screens */
+    #dashboardMain {
+      width: 100%;
+      height: auto !important;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-top: 3.25rem;
+      padding-bottom: 3.25rem;
+      scrollbar-gutter: stable;
+    }
+
+    /* Keeps the lower cards readable on short screens; the dashboard scrolls instead */
+    #lowerWidgetsSection {
+      min-height: 200px;
+      grid-template-columns: minmax(0, 5.2fr) minmax(0, 2.3fr) minmax(0, 2.5fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+    #lowerWidgetsSection > #widgetAyahCard {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    #lowerWidgetsSection > #widgetPrayerRowBar {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    #lowerWidgetsSection > #widgetDhikrCard {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    #lowerWidgetsSection > #widgetWeatherCard {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+    }
+
+    /* Corner buttons and their popovers always sit just above the footer */
+    /* زر قائمة المهام: يبدأ الفوتر من الركن ويجاور شريط أدوات الذكاء مباشرة */
+    #tasksBtn { order: 0; flex-shrink: 0; }
+    #tasksPopover,
+    #azkarPopover,
+    #tasbihSettingsPopover,
+    #shortcutsPopover,
+    #themePopover {
+      bottom: calc(var(--footer-h) + 0.75rem);
+      max-height: calc(100dvh - var(--footer-h) - 1.5rem);
+    }
+
+    #cityPopover { max-height: calc(100dvh - 7rem); }
+
+    /* عناصر شرائط الأدوات المخفية من الإعدادات أو بزر الفأرة الأيمن */
+    .dock-item-hidden { display: none !important; }
+
+    /* لافتة رسائل الأذان والتنبيه تطفو فوق شريط الفوتر */
+    #prayerNoticeBanner {
+      bottom: calc(var(--footer-h) + 0.9rem);
+      animation: notice-pop .25s ease-out;
+    }
+    @keyframes notice-pop {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to   { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Fluid clock and prayer counters so they never collapse or overflow */
+    #digitalHours,
+    #digitalMinutes { font-size: calc(clamp(2.25rem, 5.6vw, 9rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
+    #widgetDigitalClock .colon-pulse { font-size: calc(clamp(1.8rem, 4.4vw, 7rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
+    #digitalSeconds { font-size: calc(clamp(1rem, 1.6vw, 2.6rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
+    #nextPrayerCountdown,
+    #prevPrayerElapsed { font-size: calc(clamp(0.95rem, 1.3vw, 1.7rem) * var(--ui-scale, 1) * var(--wfs, 1)); }
+    #widgetDigitalClock { flex-wrap: wrap; gap: 0.75rem; }
+
+    /* ---------- Tasks popover: expand upward + drag resize handle ---------- */
+    #tasksPopover {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100dvh - var(--footer-h) - 1.5rem);
+    }
+    #tasksPopover.hidden { display: none; }
+    #tasksPopover.is-expanded {
+      top: 0.9rem;
+      max-height: none;
+      height: auto !important;
+    }
+    #tasksPopover.is-expanded #tasksListContainer { max-height: none !important; }
+    #tasksPopover.is-resized #tasksListContainer { max-height: none !important; }
+    #tasksResizeHandle { touch-action: none; }
+
+    /* ---------- Upgraded Tasks System Styles ---------- */
+    .tasks-progress-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    :is(body.theme-light, body.theme-beige) .tasks-progress-track {
+      background: rgba(15, 23, 42, 0.1);
+    }
+    .tasks-progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--accent-color);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .tasks-progress-fill.is-complete {
+      background: linear-gradient(90deg, #34d399, #10b981);
+    }
+    .task-filter-btn {
+      padding: 0.28rem 0.5rem;
+      border-radius: 0.65rem;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: all 0.15s ease;
+    }
+    :is(body.theme-light, body.theme-beige) .task-filter-btn {
+      background: rgba(15, 23, 42, 0.05);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .task-filter-btn.is-active {
+      background: var(--accent-color);
+      color: #0f172a;
+      border-color: transparent;
+    }
+    .task-filter-btn .tf-count {
+      font-family: ui-monospace, monospace;
+      font-size: 9px;
+      opacity: 0.85;
+    }
+    .task-prio-pill {
+      padding: 0.22rem 0.55rem;
+      border-radius: 0.55rem;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      transition: all 0.15s ease;
+    }
+    :is(body.theme-light, body.theme-beige) .task-prio-pill {
+      border-color: rgba(15, 23, 42, 0.14);
+      background: rgba(15, 23, 42, 0.04);
+    }
+    .task-prio-pill.is-selected[data-new-priority="high"] { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; color: #f87171; }
+    .task-prio-pill.is-selected[data-new-priority="medium"] { background: rgba(245, 158, 11, 0.22); border-color: #f59e0b; color: #fbbf24; }
+    .task-prio-pill.is-selected[data-new-priority="normal"] { background: rgb(var(--accent-rgb) / 0.22); border-color: var(--accent-color); color: var(--accent-color); }
+    :is(body.theme-light, body.theme-beige) .task-prio-pill.is-selected[data-new-priority="high"] { color: #b91c1c; }
+    :is(body.theme-light, body.theme-beige) .task-prio-pill.is-selected[data-new-priority="medium"] { color: #b45309; }
+
+    .task-item {
+      padding: 0.5rem 0.6rem;
+      border-radius: 0.85rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-inline-start: 3px solid rgba(255, 255, 255, 0.18);
+      transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    :is(body.theme-light, body.theme-beige) .task-item {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: rgba(15, 23, 42, 0.12);
+      border-inline-start-color: rgba(15, 23, 42, 0.2);
+    }
+    .task-item.task-prio-high { border-inline-start-color: #ef4444; }
+    .task-item.task-prio-medium { border-inline-start-color: #f59e0b; }
+    .task-item.is-done { opacity: 0.72; }
+    .task-item.is-dragging { opacity: 0.4; }
+    .task-item.drag-over { border-color: var(--accent-color); box-shadow: 0 0 0 1px var(--accent-color); }
+    .task-check-btn {
+      width: 1.05rem;
+      height: 1.05rem;
+      border-radius: 0.38rem;
+      border: 1.5px solid rgba(148, 163, 184, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .task-check-btn.is-done {
+      background: #10b981;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+    .task-act-btn {
+      width: 1.45rem;
+      height: 1.45rem;
+      border-radius: 0.45rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      opacity: 0.55;
+      transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .task-act-btn:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+    :is(body.theme-light, body.theme-beige) .task-act-btn:hover { background: rgba(15, 23, 42, 0.08); }
+    .task-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.06rem 0.38rem;
+      border-radius: 9999px;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .task-chip-high { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .task-chip-medium { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .task-chip-daily { background: rgb(var(--accent-rgb) / 0.16); color: var(--accent-color); border: 1px solid rgb(var(--accent-rgb) / 0.35); }
+    .task-chip-due { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.32); }
+    .task-chip-overdue { background: rgba(239, 68, 68, 0.22); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5); }
+    .task-chip-sub { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); }
+    :is(body.theme-light, body.theme-beige) .task-chip-high,
+    :is(body.theme-light, body.theme-beige) .task-chip-overdue { color: #b91c1c; }
+    :is(body.theme-light, body.theme-beige) .task-chip-medium { color: #b45309; }
+    :is(body.theme-light, body.theme-beige) .task-chip-due { color: #0369a1; }
+    :is(body.theme-light, body.theme-beige) .task-chip-sub { background: rgba(15, 23, 42, 0.07); border-color: rgba(15, 23, 42, 0.15); }
+    #tasksPinBtn.is-pinned,
+    #taskOptionsToggleBtn.is-active {
+      background: var(--accent-color);
+      color: #0f172a;
+    }
+
+    /* بطاقة المهام المثبّتة على اللوحة الرئيسية */
+    #widgetPinnedTasksCard {
+      position: fixed;
+      bottom: calc(var(--footer-h) + 0.75rem);
+      right: 0.75rem;
+      width: min(330px, calc(100vw - 1.5rem));
+      max-height: 48vh;
+      z-index: 26;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+    }
+    #widgetPinnedTasksCard.hidden { display: none; }
+    html[dir="ltr"] #widgetPinnedTasksCard { right: auto; left: 0.75rem; }
+    .task-pinned-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      padding: 0.38rem 0.48rem;
+      border-radius: 0.7rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-inline-start: 2.5px solid rgba(255, 255, 255, 0.15);
+    }
+    :is(body.theme-light, body.theme-beige) .task-pinned-row {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: rgba(15, 23, 42, 0.1);
+      border-inline-start-color: rgba(15, 23, 42, 0.18);
+    }
+    .task-pinned-row.task-prio-high { border-inline-start-color: #ef4444; }
+    .task-pinned-row.task-prio-medium { border-inline-start-color: #f59e0b; }
+
+    /* ---------- Card layout customizer: move / resize / enlarge ---------- */
+    #layoutSpacer { display: none; }
+
+    .widget-card { position: relative; }
+
+    #dashboardMain.custom-layout {
+      position: relative;
+      justify-content: flex-start;
+      overflow-x: hidden;
+    }
+    #dashboardMain.custom-layout > .layout-group { display: contents; }
+    #dashboardMain.custom-layout .widget-card {
+      position: absolute;
+      margin: 0;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    #dashboardMain.custom-layout #layoutSpacer { display: block; flex: 0 0 auto; }
+
+    #dashboardMain.layout-editing {
+      background-image: radial-gradient(rgb(var(--accent-rgb) / 0.18) 1px, transparent 1px);
+      background-size: 22px 22px;
+      background-position: 0 0;
+    }
+    #dashboardMain.layout-editing .widget-card {
+      outline: 1.5px dashed rgb(var(--accent-rgb) / 0.65);
+      outline-offset: 3px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    #dashboardMain.layout-editing .widget-card.layout-active {
+      outline-style: solid;
+      z-index: 25 !important;
+    }
+
+    .layout-handle {
+      position: absolute;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 27px;
+      height: 27px;
+      padding: 0;
+      border-radius: 9px;
+      background: var(--accent-color);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      font-size: 11px;
+      line-height: 1;
+      cursor: move;
+      touch-action: none;
+      transition: transform 0.15s ease;
+    }
+    .layout-handle:hover { transform: scale(1.1); }
+    .layout-drag-handle { top: 6px; left: 6px; }
+    .layout-resize-handle { bottom: 6px; left: 6px; cursor: nwse-resize; }
+    #dashboardMain.layout-editing .layout-handle { display: flex; }
+
+    #layoutToolbar { z-index: 55; }
+
+    /* Theme-aware range sliders (per-card enlargement) */
+    .tv-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(127, 127, 127, 0.28);
+      outline: none;
+      cursor: pointer;
+      accent-color: var(--accent-color);
+    }
+    .tv-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      border: 2px solid var(--panel-bg);
+      box-shadow: 0 0 10px var(--glow-color);
+      cursor: pointer;
+    }
+    .tv-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      border: 2px solid var(--panel-bg);
+      box-shadow: 0 0 10px var(--glow-color);
+      cursor: pointer;
+    }
+    .tv-range:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ---------- Bottom docks: adjustable width, order and height ---------- */
+    /* ملء تلقائي: تمتد البطاقات لتبلغ الأشرطة السفلية بلا فراغ */
+    #dashboardMain { height: auto !important; flex: 1 1 auto !important; min-height: 0; padding-bottom: .6rem; }
+    #mainFooter {
+      height: auto !important;
+      min-height: 74px;
+      flex-shrink: 0;
+      --ai-dock-width: 50%;
+    }
+    #widgetAiToolsDock {
+      flex: 0 1 var(--ai-dock-width, 50%);
+      min-width: 0;
+    }
+    #widgetSocialDock {
+      flex: 1 1 0;
+      min-width: 0;
+      overflow-x: auto;
+    }
+    #themeSwitcherWrap { order: 3; flex-shrink: 0; }
+    #widgetAiToolsDock { order: 1; }
+    #widgetSocialDock { order: 2; }
+    #mainFooter.docks-swapped #widgetAiToolsDock { order: 2; }
+    #mainFooter.docks-swapped #widgetSocialDock { order: 1; }
+
+    /* ---------- Settings tabs & widget rows ---------- */
+    .settings-tab {
+      opacity: 0.7;
+      transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .settings-tab:hover { opacity: 1; }
+    .settings-tab.is-active {
+      background: var(--accent-color);
+      color: #0f172a;
+      font-weight: 900;
+      opacity: 1;
+    }
+    .widget-setting-row input[type="range"] { min-width: 0; }
+
+    /* City online search results */
+    .city-result-btn {
+      background: var(--dock-pill-bg);
+      border: 1px solid var(--dock-pill-border);
+      color: var(--dock-pill-text);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .city-result-btn:hover {
+      border-color: var(--accent-color);
+      background: rgb(var(--accent-rgb) / 0.18);
+    }
+
+    /* Theme-aware select used in the settings */
+    .theme-select {
+      background: var(--dock-pill-bg);
+      color: var(--dock-pill-text);
+      border: 1px solid var(--dock-pill-border);
+      outline: none;
+      cursor: pointer;
+      max-width: 60%;
+    }
+    .theme-select:focus { border-color: var(--accent-color); box-shadow: 0 0 0 2px var(--glow-color); }
+    .theme-select option { background: var(--modal-bg); color: var(--text-main); }
+
+    @media (min-width: 1700px) {
+      :root { --fs: 1.2; }
+    }
+    @media (min-width: 2300px) {
+      :root { --fs: 1.32; }
+      #dashboardMain { padding-inline: 1rem; }
+    }
+
+    /* ---------- Tablets / small laptops ---------- */
+    @media (max-width: 1279px) {
+      :root { --fs: 1.05; }
+      html body { padding: 0.6rem; }
+      #dashboardMain { padding-top: 3.1rem; }
+      #widgetDigitalClock { padding: 0.75rem; }
+    }
+
+    @media (max-width: 1023px) {
+      :root { --footer-h: 128px; --fs: 1; }
+
+      #widgetCityHeader,
+      #widgetRamadanCountdown { grid-column: span 6 !important; }
+      #widgetDatesCalendar { grid-column: span 12 !important; }
+      #widgetDigitalClock,
+      #widgetPrayerStatusCards,
+      #widgetAyahCard,
+      #widgetDhikrCard,
+      #widgetWeatherCard { grid-column: span 12 !important; }
+
+      /* Stacked cards keep their natural height and let the dashboard scroll */
+      #lowerWidgetsSection { flex: 0 0 auto !important; grid-template-columns: 1fr !important; grid-template-rows: auto !important; }
+      #lowerWidgetsSection > .widget-card { grid-column: 1 !important; grid-row: auto !important; }
+
+      #dashboardMain { padding-bottom: 3.4rem; }
+
+      #mainFooter {
+        height: auto !important;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding-top: 0.15rem;
+      }
+      /* الشاشات الصغيرة: أدوات الذكاء صفاً كاملاً فوق شريط التواصل وزر المهام */
+      #widgetAiToolsDock { order: -1; flex: 1 1 100%; }
+      #tasksBtn { order: 1; flex-shrink: 0; }
+      #widgetSocialDock { order: 2; flex: 1 1 0; min-width: 0; overflow-x: auto; }
+      #themeSwitcherWrap { order: 3; }
+
+      #googlePopover { max-height: calc(100dvh - 5rem); overflow-y: auto; }
+    }
+
+    /* ---------- Phones ---------- */
+    @media (max-width: 639px) {
+      :root { --footer-h: 124px; --fs: 0.95; }
+      html body { padding: 0.4rem; }
+
+      #dashboardMain { padding-top: 3.2rem; padding-bottom: 3.2rem; gap: 0.5rem; }
+      header, section { gap: 0.5rem !important; }
+
+      #widgetCityHeader,
+      #widgetRamadanCountdown { grid-column: span 12 !important; }
+
+      /* Icon-only corner buttons keep the small screen clean */
+      .corner-btn > span:not([id]) { display: none; }
+      #googleBtn, #settingsBtn, #shortcutsBtn, #tasksBtn { padding: 0.5rem 0.65rem; }
+
+      /* All popovers become edge-to-edge sheets */
+      #googlePopover,
+      #settingsPopover,
+      #tasksPopover,
+      #azkarPopover,
+      #tasbihSettingsPopover,
+      #shortcutsPopover,
+      #cityPopover,
+      #themePopover {
+        left: 0.5rem !important;
+        right: 0.5rem !important;
+        width: auto !important;
+        min-width: 0;
+      }
+
+      #prayersRowGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+      #weatherSevenDaysGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      #widgetPrayerStatusCards > div { flex-wrap: wrap; gap: 0.5rem; }
+      #widgetDigitalClock { justify-content: center; }
+      #widgetDhikrCard { min-height: 9rem; }
+    }
+
+
+
+    /* ---------- Phase 3: الوضع الهادئ (Calm Mode) وتحسينات التحميل الكسول ---------- */
+    body.view-mode-calm #widgetRamadanCountdown,
+    body.view-mode-calm #widgetAnalogClockCard,
+    body.view-mode-calm #widgetPomodoroCard,
+    body.view-mode-calm #widgetDhikrCard,
+    body.view-mode-calm #widgetWeatherCard,
+    body.view-mode-calm #widgetAiToolsDock,
+    body.view-mode-calm #widgetSocialDock {
+      display: none !important;
+    }
+    body.view-mode-calm #widgetCityHeader {
+      grid-column: span 6 / span 6 !important;
+    }
+    body.view-mode-calm #widgetDatesCalendar {
+      grid-column: span 6 / span 6 !important;
+    }
+    body.view-mode-calm #widgetDigitalClock {
+      grid-column: span 7 / span 7 !important;
+    }
+    body.view-mode-calm #widgetPrayerStatusCards {
+      grid-column: span 5 / span 5 !important;
+    }
+    body.view-mode-calm #lowerWidgetsSection {
+      grid-template-columns: minmax(0, 1fr) !important;
+      grid-template-rows: minmax(0, 1fr) auto !important;
+      max-width: 980px;
+      width: 100%;
+      margin-inline: auto;
+    }
+    body.view-mode-calm #lowerWidgetsSection > #widgetAyahCard,
+    body.view-mode-calm #lowerWidgetsSection > #widgetPrayerRowBar {
+      grid-column: 1 !important;
+    }
+    body.view-mode-calm #viewModeBtn {
+      background: var(--accent-color);
+      color: #0f172a;
+      border-color: transparent;
+    }
+    body.view-mode-calm #viewModeBtn i {
+      color: #0f172a !important;
+    }

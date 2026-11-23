@@ -1,0 +1,422 @@
+/* New Tab Smart — Design Tokens, Themes & Base Surface Styles */
+    /* 1. Theme Gold (الملكي الذهبي) - default theme and shared dark tokens */
+    :root,
+    body.theme-gold {
+      --accent-color: #f59e0b;
+      --accent-rgb: 245 158 11;
+      --glow-color: rgba(245, 158, 11, 0.35);
+      --bg-gradient: radial-gradient(circle at 50% 15%, #1f1708 0%, #080604 100%);
+      --panel-bg: rgba(22, 17, 9, 0.94);
+      --panel-border: rgba(245, 158, 11, 0.25);
+      --card-subtle-bg: rgba(245, 158, 11, 0.05);
+      --dock-bg: rgba(26, 20, 11, 0.92);
+      --dock-border: rgba(245, 158, 11, 0.3);
+      --dock-pill-bg: rgba(245, 158, 11, 0.14);
+      --dock-pill-text: #fef3c7;
+      --dock-pill-border: rgba(245, 158, 11, 0.35);
+      --text-main: #f8fafc;
+      --clock-num-color: #ffffff;
+      --modal-bg: rgba(20, 15, 8, 0.97);
+    }
+
+    /* 2. Theme Emerald (الزمردي الإسلامي) */
+    body.theme-emerald {
+      --accent-color: #10b981;
+      --accent-rgb: 16 185 129;
+      --glow-color: rgba(16, 185, 129, 0.35);
+      --bg-gradient: radial-gradient(circle at 50% 15%, #05291d 0%, #020d09 100%);
+      --panel-bg: rgba(6, 32, 23, 0.94);
+      --panel-border: rgba(16, 185, 129, 0.25);
+      --card-subtle-bg: rgba(16, 185, 129, 0.05);
+      --dock-bg: rgba(8, 38, 28, 0.92);
+      --dock-border: rgba(16, 185, 129, 0.3);
+      --dock-pill-bg: rgba(16, 185, 129, 0.14);
+      --dock-pill-text: #d1fae5;
+      --dock-pill-border: rgba(16, 185, 129, 0.35);
+      --modal-bg: rgba(5, 28, 20, 0.97);
+    }
+
+    /* 3. Theme Sapphire (الأزرق الليلي) */
+    body.theme-sapphire {
+      --accent-color: #38bdf8;
+      --accent-rgb: 56 189 248;
+      --glow-color: rgba(56, 189, 248, 0.35);
+      --bg-gradient: radial-gradient(circle at 50% 15%, #0c2545 0%, #030d1a 100%);
+      --panel-bg: rgba(11, 29, 54, 0.94);
+      --panel-border: rgba(56, 189, 248, 0.25);
+      --card-subtle-bg: rgba(56, 189, 248, 0.05);
+      --dock-bg: rgba(14, 35, 64, 0.92);
+      --dock-border: rgba(56, 189, 248, 0.3);
+      --dock-pill-bg: rgba(56, 189, 248, 0.14);
+      --dock-pill-text: #e0f2fe;
+      --dock-pill-border: rgba(56, 189, 248, 0.35);
+      --modal-bg: rgba(10, 26, 48, 0.97);
+    }
+
+    /* 4. Theme Amethyst (البنفسجي الملكي) */
+    body.theme-amethyst {
+      --accent-color: #c084fc;
+      --accent-rgb: 192 132 252;
+      --glow-color: rgba(192, 132, 252, 0.35);
+      --bg-gradient: radial-gradient(circle at 50% 15%, #2b113e 0%, #0c0413 100%);
+      --panel-bg: rgba(33, 14, 48, 0.94);
+      --panel-border: rgba(192, 132, 252, 0.32);
+      --card-subtle-bg: rgba(192, 132, 252, 0.05);
+      --dock-bg: rgba(38, 17, 56, 0.92);
+      --dock-border: rgba(192, 132, 252, 0.3);
+      --dock-pill-bg: rgba(192, 132, 252, 0.14);
+      --dock-pill-text: #f3e8ff;
+      --dock-pill-border: rgba(192, 132, 252, 0.35);
+      --modal-bg: rgba(28, 12, 42, 0.97);
+    }
+
+    /* 5. Theme OLED (الأسود الفخم) */
+    body.theme-oled {
+      --accent-color: #f1f5f9;
+      --accent-rgb: 241 245 249;
+      --glow-color: rgba(255, 255, 255, 0.2);
+      --bg-gradient: radial-gradient(circle at 50% 15%, #111114 0%, #000000 100%);
+      --panel-bg: rgba(16, 16, 18, 0.95);
+      --panel-border: rgba(255, 255, 255, 0.20);
+      --card-subtle-bg: rgba(255, 255, 255, 0.04);
+      --dock-bg: rgba(18, 18, 20, 0.94);
+      --dock-border: rgba(255, 255, 255, 0.18);
+      --dock-pill-bg: rgba(255, 255, 255, 0.08);
+      --dock-pill-text: #f1f5f9;
+      --dock-pill-border: rgba(255, 255, 255, 0.22);
+      --modal-bg: rgba(12, 12, 14, 0.98);
+    }
+
+    /* 6. Theme Light (الثيم الفاتح الصباحي) */
+    body.theme-light {
+      --accent-color: #2563eb;
+      --accent-rgb: 37 99 235;
+      --glow-color: rgba(37, 99, 235, 0.22);
+      --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      --panel-bg: rgba(255, 255, 255, 0.96);
+      --panel-border: rgba(37, 99, 235, 0.26);
+      --card-subtle-bg: rgba(37, 99, 235, 0.04);
+      --dock-bg: rgba(255, 255, 255, 0.95);
+      --dock-border: rgba(30, 64, 175, 0.34);
+      --dock-pill-bg: #f1f5f9;
+      --dock-pill-text: #0f172a;
+      --dock-pill-border: rgba(15, 23, 42, 0.12);
+      --text-main: #0f172a;
+      --clock-num-color: #0f172a;
+      --modal-bg: rgba(255, 255, 255, 0.98);
+    }
+
+    /* 7. Theme Beige (الثيم البيج الدافئ) */
+    body.theme-beige {
+      --accent-color: #b45309;
+      --accent-rgb: 180 83 9;
+      --glow-color: rgba(180, 83, 9, 0.22);
+      --bg-gradient: radial-gradient(circle at 50% 15%, #fbf8f2 0%, #ebdcc7 100%);
+      --panel-bg: rgba(255, 253, 247, 0.94);
+      --panel-border: rgba(122, 82, 38, 0.34);
+      --card-subtle-bg: rgba(180, 83, 9, 0.05);
+      --dock-bg: rgba(254, 250, 242, 0.96);
+      --dock-border: rgba(180, 83, 9, 0.42);
+      --dock-pill-bg: #f6eedf;
+      --dock-pill-text: #292524;
+      --dock-pill-border: rgba(140, 95, 45, 0.30);
+      --text-main: #292524;
+      --clock-num-color: #292524;
+      --modal-bg: rgba(255, 252, 246, 0.98);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      user-select: none;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    /* Panel Styles */
+    .tv-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+      color: var(--text-main);
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .tv-accent-panel {
+      background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.16) 0%, var(--panel-bg) 100%);
+      border: 1.5px solid rgb(var(--accent-rgb) / 0.5);
+      box-shadow: 0 0 25px var(--glow-color);
+      color: var(--text-main);
+      transition: all 0.3s ease;
+    }
+
+    .bg-accent-subtle {
+      background-color: rgb(var(--accent-rgb) / 0.15);
+    }
+
+    /* Fixed LTR Clock Display */
+    .time-digits-container {
+      direction: ltr !important;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    @keyframes colonBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.2; transform: scale(0.9); }
+    }
+    .colon-pulse {
+      animation: colonBlink 1s ease-in-out infinite;
+    }
+    body.tab-hidden .colon-pulse {
+      animation: none !important;
+    }
+
+    /* Analog Clock: الشكل يتحكم فيه data-face / data-marks / data-hands / data-numerals */
+    .analog-dial {
+      --dial-size: clamp(94px, 10vw, 172px);
+      --mark-top: 4px; --mark-h: 6px; --mark-w: 1.5px;
+      --mark-major-h: 10px; --mark-major-w: 3px;
+      position: relative;
+      width: var(--dial-size);
+      height: var(--dial-size);
+      flex-shrink: 0;
+      cursor: pointer;
+      border-radius: 50%;
+      background: var(--card-subtle-bg);
+      border: 3px solid var(--accent-color);
+      box-shadow: 0 0 20px var(--glow-color), inset 0 0 15px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease, border-radius 0.3s ease;
+    }
+    .analog-center-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      background: var(--accent-color);
+      border: 2px solid #000;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 30;
+    }
+    .analog-hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      border-radius: 5px;
+      z-index: 20;
+    }
+    .analog-hand.hour { width: var(--hand-hour-w, 3.2%); height: var(--hand-hour-l, 27%); margin-left: calc(var(--hand-hour-w, 3.2%) / -2); background: var(--text-main); }
+    .analog-hand.minute { width: var(--hand-min-w, 2.1%); height: var(--hand-min-l, 38.5%); margin-left: calc(var(--hand-min-w, 2.1%) / -2); background: var(--accent-color); }
+    .analog-hand.second { width: var(--hand-sec-w, 1.1%); height: var(--hand-sec-l, 44%); margin-left: calc(var(--hand-sec-w, 1.1%) / -2); background: #ef4444; }
+
+    .analog-dial[data-hands="thin"] { --hand-hour-w: 2%; --hand-min-w: 1.3%; --hand-sec-w: 0.7%; }
+    .analog-dial[data-hands="bold"] { --hand-hour-w: 4.6%; --hand-hour-l: 25%; --hand-min-w: 3.2%; --hand-sec-w: 1.4%; }
+    .analog-dial[data-hands="sword"] { --hand-hour-w: 4.4%; --hand-min-w: 3%; }
+    .analog-dial[data-hands="sword"] .analog-hand.hour,
+    .analog-dial[data-hands="sword"] .analog-hand.minute {
+      border-radius: 0;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .analog-mark {
+      position: absolute;
+      width: var(--mark-w);
+      height: var(--mark-h);
+      background: rgba(150, 150, 150, 0.4);
+      left: calc(50% - var(--mark-w) / 2);
+      top: var(--mark-top);
+      transform-origin: 50% calc(var(--dial-size) / 2 - 3px - var(--mark-top));
+    }
+    .analog-mark.major {
+      width: var(--mark-major-w);
+      height: var(--mark-major-h);
+      background: var(--accent-color);
+      left: calc(50% - var(--mark-major-w) / 2);
+    }
+    .analog-dial[data-marks="dots"] { --mark-top: 6px; --mark-h: 3px; --mark-w: 3px; --mark-major-h: 6px; --mark-major-w: 6px; }
+    .analog-dial[data-marks="dots"] .analog-mark { border-radius: 50%; }
+
+    .analog-dial[data-face="filled"] { background: radial-gradient(circle at 50% 35%, rgb(var(--accent-rgb) / 0.3), var(--panel-bg)); }
+    .analog-dial[data-face="double"] { box-shadow: 0 0 20px var(--glow-color), inset 0 0 0 5px var(--panel-bg), inset 0 0 0 6.5px rgb(var(--accent-rgb) / 0.65); }
+    .analog-dial[data-face="square"] { border-radius: 24%; }
+    .analog-dial[data-face="glass"] {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-color: rgb(var(--accent-rgb) / 0.55);
+    }
+
+    .analog-num {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: calc(var(--dial-size) * 0.115);
+      line-height: 1;
+      color: var(--text-main);
+      opacity: 0.88;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .analog-dial[data-numerals="roman"] .analog-num { font-size: calc(var(--dial-size) * 0.085); }
+
+    /* City change button: clearly visible for immediate discoverability */
+    .city-change-btn {
+      opacity: 0.88;
+      transform: scale(0.96);
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+    #widgetCityHeader:hover .city-change-btn,
+    .city-change-btn:focus-visible { opacity: 1; transform: scale(1); }
+    .city-change-btn:hover { background-color: rgb(var(--accent-rgb) / 0.3); }
+    @media (hover: none) {
+      .city-change-btn { opacity: 0.85; transform: none; }
+    }
+
+    /* Date emphasis (Hijri / Gregorian) */
+    #widgetDatesCalendar[data-date-focus="gregorian"] #gregorianDateFull {
+      font-size: calc(1.125rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+    #widgetDatesCalendar[data-date-focus="gregorian"] #hijriDateFull {
+      font-size: calc(0.75rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1));
+      font-weight: 500;
+      color: var(--text-main);
+      opacity: 0.85;
+    }
+
+    /* Popover animations (the transform-origin classes below anchor each popover to its button) */
+    @keyframes popoverFromTop {
+      0% { opacity: 0; transform: scale(0.85) translateY(-8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes popoverFromBottom {
+      0% { opacity: 0; transform: scale(0.85) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .popover-anchor-top-right,
+    .popover-anchor-top-left {
+      animation: popoverFromTop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .popover-anchor-bottom-right,
+    .popover-anchor-bottom-left {
+      animation: popoverFromBottom 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .popover-anchor-top-right { transform-origin: top right; }
+    .popover-anchor-top-left { transform-origin: top left; }
+    .popover-anchor-bottom-right { transform-origin: bottom right; }
+    .popover-anchor-bottom-left { transform-origin: bottom left; }
+
+    /* Popover Card Styles */
+    .popover-card {
+      background: var(--modal-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid var(--panel-border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      color: var(--text-main);
+    }
+
+    /* Custom Scrollbar (Firefox + Chromium) */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-color) transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-color);
+      border-radius: 9999px;
+      opacity: 0.6;
+    }
+
+    /* Theme Dock Styling */
+    .theme-dock {
+      background: var(--dock-bg);
+      border: 1px solid var(--dock-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .theme-pill-btn {
+      background: var(--dock-pill-bg);
+      color: var(--dock-pill-text);
+      border: 1px solid var(--dock-pill-border);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .theme-pill-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--glow-color);
+      border-color: var(--accent-color);
+    }
+
+    /* Corner Buttons */
+    .corner-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                  box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                  border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                  background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                  color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .corner-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-color);
+      box-shadow: 0 0 18px var(--glow-color);
+    }
+
+    /* Inputs must stay selectable although the page disables selection (Safari bug) */
+    input {
+      user-select: text;
+    }
+
+    /* Light themes: translucent white fills/borders are invisible on light panels */
+    :is(body.theme-light, body.theme-beige) .bg-white\/5 { background-color: rgba(15, 23, 42, 0.05); }
+    :is(body.theme-light, body.theme-beige) .bg-white\/10,
+    :is(body.theme-light, body.theme-beige) .hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, 0.09); }
+    :is(body.theme-light, body.theme-beige) .border-white\/10,
+    :is(body.theme-light, body.theme-beige) .border-white\/20 { border-color: rgba(15, 23, 42, 0.14); }
+
+    /* تكبير الخطوط: --fs للمقاس العام، و--wfs لمقاس كل بطاقة/شريط على حدة */
+    :root { --fs: 1.12; --wfs: 1; }
+    html body .text-xs { font-size: calc(0.75rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+    html body .text-sm { font-size: calc(0.875rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+    html body .text-base { font-size: calc(1rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+    html body .text-lg { font-size: calc(1.125rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+    html body .text-xl { font-size: calc(1.25rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+    html body .text-2xl { font-size: calc(1.5rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+    html body .text-3xl { font-size: calc(1.875rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+    html body .text-\[9px\] { font-size: calc(9px * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); }
+    html body .text-\[10px\] { font-size: calc(10px * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); }
+    html body .text-\[11px\] { font-size: calc(11px * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); }
+    @media (min-width: 1024px) {
+      html body .lg\:text-sm { font-size: calc(0.875rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+      html body .lg\:text-base { font-size: calc(1rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+      html body .lg\:text-lg { font-size: calc(1.125rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+      html body .lg\:text-2xl { font-size: calc(1.5rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+      html body .lg\:text-3xl { font-size: calc(1.875rem * var(--fs) * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.4; }
+    }
+
+    /* Hide element utility */
+    .widget-hidden {
+      display: none !important;
+    }
+

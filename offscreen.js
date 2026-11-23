@@ -1,5 +1,5 @@
 /**
- * New Tab Smart v3.0.0 — Offscreen Audio Engine (Manifest V3)
+ * New Tab Smart v2.2.0 — Offscreen Audio Engine (Manifest V3)
  * يشغّل الأذان والتنبيهات ومؤقت التركيز في الخلفية حتى عند إغلاق جميع تبويبات الصفحة الجديدة.
  * يدعم:
  * 1) الملفات الصوتية المخصصة المحفوظة محلياً في IndexedDB (adhan-audio / remind-audio)
@@ -22,7 +22,9 @@ const ADHAN_FULL_TRACKS = [
 const SALAWAT_AUDIO_URL = 'https://file.garden/an5JdIrGtwwEoiH6/tab/sly.m4a';
 
 let activeAudio = null;
+let activeAudioCleanup = null;
 let audioCtx = null;
+const activeToneNodes = new Set();
 
 function getAudioCtx() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -44,6 +46,14 @@ function stopActiveAudio() {
     } catch (e) {}
     activeAudio = null;
   }
+  if (activeAudioCleanup) {
+    try { activeAudioCleanup(); } catch (e) {}
+    activeAudioCleanup = null;
+  }
+  activeToneNodes.forEach((node) => {
+    try { node.stop(); } catch (e) {}
+  });
+  activeToneNodes.clear();
 }
 
 // قراءة الملف المخصص من قاعدة IndexedDB المشتركة مع صفحة التبويب (متوافق مع Firefox و Chrome)
@@ -96,6 +106,8 @@ function playToneChime(variant = 1, volume = 80) {
   const note = (freq, start, duration, type, level) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
+    activeToneNodes.add(osc);
+    osc.addEventListener('ended', () => activeToneNodes.delete(osc), { once: true });
     osc.type = type;
     osc.frequency.value = freq;
     gain.gain.setValueAtTime(0.0001, t0 + start);
@@ -138,6 +150,8 @@ function playHourlyDing(volume = 70) {
   const stroke = (freq, start, duration, type, level) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
+    activeToneNodes.add(osc);
+    osc.addEventListener('ended', () => activeToneNodes.delete(osc), { once: true });
     osc.type = type;
     osc.frequency.value = freq;
     gain.gain.setValueAtTime(0.0001, t0 + start);
@@ -159,36 +173,69 @@ function randomItem(list) {
 async function playUrlWithFallback(url, volume, fallbackVariant = 4) {
   stopActiveAudio();
   return new Promise((resolve) => {
+    let settled = false;
+    const fallback = (audio) => {
+      if (audio && activeAudio !== audio) return;
+      if (audio) activeAudio = null;
+      const played = playToneChime(fallbackVariant, volume);
+      if (!settled) { settled = true; resolve(played); }
+    };
     try {
       const audio = new Audio(url);
+      audio.preload = 'auto';
       audio.volume = Math.min(1, Math.max(0, volume / 100));
       activeAudio = audio;
-      audio.play().then(() => resolve(true)).catch(() => {
-        activeAudio = null;
-        resolve(playToneChime(fallbackVariant, volume));
-      });
+      audio.addEventListener('error', () => fallback(audio), { once: true });
+      audio.addEventListener('ended', () => {
+        if (activeAudio === audio) activeAudio = null;
+      }, { once: true });
+      audio.play().then(() => {
+        if (!settled) { settled = true; resolve(true); }
+      }).catch(() => fallback(audio));
     } catch (e) {
-      resolve(playToneChime(fallbackVariant, volume));
+      fallback(null);
     }
   });
 }
 
 async function playBlobWithFallback(blob, volume, fallbackVariant = 4) {
-  if (!blob) return playToneChime(fallbackVariant, volume);
   stopActiveAudio();
-  const objUrl = URL.createObjectURL(blob);
+  if (!blob) return playToneChime(fallbackVariant, volume);
+  let objUrl;
+  try { objUrl = URL.createObjectURL(blob); } catch (e) { return playToneChime(fallbackVariant, volume); }
   return new Promise((resolve) => {
-    const audio = new Audio(objUrl);
+    let settled = false;
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      URL.revokeObjectURL(objUrl);
+      if (activeAudioCleanup === cleanup) activeAudioCleanup = null;
+    };
+    let audio;
+    try { audio = new Audio(objUrl); } catch (e) {
+      URL.revokeObjectURL(objUrl);
+      resolve(playToneChime(fallbackVariant, volume));
+      return;
+    }
     audio.volume = Math.min(1, Math.max(0, volume / 100));
     activeAudio = audio;
-    const cleanup = () => URL.revokeObjectURL(objUrl);
-    audio.addEventListener('ended', cleanup, { once: true });
-    audio.addEventListener('error', cleanup, { once: true });
-    audio.play().then(() => resolve(true)).catch(() => {
-      cleanup();
+    activeAudioCleanup = cleanup;
+    const fallback = () => {
+      if (activeAudio !== audio) return;
       activeAudio = null;
-      resolve(playToneChime(fallbackVariant, volume));
-    });
+      cleanup();
+      const played = playToneChime(fallbackVariant, volume);
+      if (!settled) { settled = true; resolve(played); }
+    };
+    audio.addEventListener('ended', () => {
+      cleanup();
+      if (activeAudio === audio) activeAudio = null;
+    }, { once: true });
+    audio.addEventListener('error', fallback, { once: true });
+    audio.play().then(() => {
+      if (!settled) { settled = true; resolve(true); }
+    }).catch(fallback);
   });
 }
 
@@ -201,40 +248,46 @@ async function handleAudioCommand(payload) {
   }
 
   if (kind === 'ADHAN') {
+    let played;
     if (source === 'custom') {
       const blob = await getCustomBlobFromIndexedDB('adhan-audio');
-      await playBlobWithFallback(blob, volume, 4);
+      played = await playBlobWithFallback(blob, volume, 4);
     } else if (source === 'full') {
-      await playUrlWithFallback(randomItem(ADHAN_FULL_TRACKS), volume, 4);
+      played = await playUrlWithFallback(randomItem(ADHAN_FULL_TRACKS), volume, 4);
     } else {
-      await playUrlWithFallback(randomItem(ADHAN_SHORT_TRACKS), volume, 4);
+      played = await playUrlWithFallback(randomItem(ADHAN_SHORT_TRACKS), volume, 4);
     }
-    return { ok: true };
+    return { ok: Boolean(played) };
   }
 
   if (kind === 'REMIND' || kind === 'HOURLY') {
+    let played = false;
     if (tone === 'custom') {
       const blob = await getCustomBlobFromIndexedDB('remind-audio');
-      await playBlobWithFallback(blob, volume, 1);
+      played = await playBlobWithFallback(blob, volume, 1);
     } else if (tone === 'salawat') {
-      await playUrlWithFallback(SALAWAT_AUDIO_URL, volume, 1);
+      played = await playUrlWithFallback(SALAWAT_AUDIO_URL, volume, 1);
     } else if (tone === 'adhan-short') {
-      await playUrlWithFallback(randomItem(ADHAN_SHORT_TRACKS), volume, 1);
+      played = await playUrlWithFallback(randomItem(ADHAN_SHORT_TRACKS), volume, 1);
     } else if (tone === 'hourly-ding') {
-      playHourlyDing(volume);
+      stopActiveAudio();
+      played = playHourlyDing(volume);
     } else if (tone === 'chime2') {
-      playToneChime(2, volume);
+      stopActiveAudio();
+      played = playToneChime(2, volume);
     } else if (tone === 'chime3') {
-      playToneChime(3, volume);
+      stopActiveAudio();
+      played = playToneChime(3, volume);
     } else {
-      playToneChime(1, volume);
+      stopActiveAudio();
+      played = playToneChime(1, volume);
     }
-    return { ok: true };
+    return { ok: Boolean(played) };
   }
 
   if (kind === 'POMODORO') {
-    playToneChime(3, volume);
-    return { ok: true };
+    stopActiveAudio();
+    return { ok: Boolean(playToneChime(3, volume)) };
   }
 
   return { ok: false };
@@ -246,10 +299,14 @@ if (typeof self !== 'undefined') {
 }
 
 if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+  let commandQueue = Promise.resolve();
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message && message.target === 'offscreen-audio') {
-      handleAudioCommand(message.payload).then(sendResponse);
-      return true;
-    }
+    if (!message || message.target !== 'offscreen-audio') return undefined;
+    const command = commandQueue.catch(() => {}).then(() => handleAudioCommand(message.payload));
+    commandQueue = command.then(() => undefined, () => undefined);
+    command.then(sendResponse).catch((error) => {
+      sendResponse({ ok: false, error: String(error && error.message || error) });
+    });
+    return true;
   });
 }

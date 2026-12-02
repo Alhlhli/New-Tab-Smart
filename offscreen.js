@@ -166,6 +166,34 @@ function playHourlyDing(volume = 70) {
   return true;
 }
 
+function playFocusEndTone(volume = 80) {
+  const ctx = getAudioCtx();
+  if (!ctx) return false;
+  const master = ctx.createGain();
+  master.gain.value = Math.min(1, Math.max(0.01, (volume / 100) * 0.85));
+  master.connect(ctx.destination);
+  const t0 = ctx.currentTime;
+  const chime = (freq, start, duration, type, level) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    activeToneNodes.add(osc);
+    osc.addEventListener('ended', () => activeToneNodes.delete(osc), { once: true });
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t0 + start);
+    gain.gain.exponentialRampToValueAtTime(level, t0 + start + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + duration);
+    osc.connect(gain).connect(master);
+    osc.start(t0 + start);
+    osc.stop(t0 + start + duration + 0.05);
+  };
+  chime(587.33, 0.0, 0.32, 'triangle', 0.65);
+  chime(739.99, 0.14, 0.36, 'sine', 0.7);
+  chime(880.0, 0.28, 0.45, 'sine', 0.75);
+  chime(1174.66, 0.44, 0.95, 'sine', 0.85);
+  return true;
+}
+
 function randomItem(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
@@ -287,7 +315,7 @@ async function handleAudioCommand(payload) {
 
   if (kind === 'POMODORO') {
     stopActiveAudio();
-    return { ok: Boolean(playToneChime(3, volume)) };
+    return { ok: Boolean(playFocusEndTone(volume)) };
   }
 
   return { ok: false };

@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/layout.css">
   <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/fit.css">
 </head>
 
 <body class="theme-beige relative w-screen h-screen flex flex-col justify-between p-3 lg:p-4 overflow-hidden">
@@ -87,7 +88,7 @@
   <div id="dashboardMain" class="w-full h-[calc(100vh-84px)] flex flex-col justify-between gap-2.5 z-10 px-1 pt-12 overflow-hidden">
 
     <!-- TOP ROW: City & Status, Ramadan Countdown, Full Dates & Fullscreen -->
-    <header class="layout-group grid grid-cols-12 gap-2.5 items-stretch flex-shrink-0">
+    <header id="topRowSection" class="layout-group grid grid-cols-12 gap-2.5 items-stretch flex-shrink-0">
       
       <!-- City & Status (3 Cols) -->
       <div id="widgetCityHeader" class="widget-card col-span-3 tv-panel rounded-2xl px-4 py-2 flex items-center justify-between">
@@ -133,6 +134,10 @@
           <span id="dayOfWeekName" class="font-black leading-none block mt-0.5">--</span>
         </div>
         <div class="dates-divider h-10 w-[1px] bg-accent/25 flex-shrink-0"></div>
+        <div id="fastingReminderBadge" class="hidden items-center justify-center gap-1.5 text-[11px] font-bold font-tajawal px-2.5 py-1 rounded-xl bg-accent-subtle text-accent border border-accent/35 text-center leading-tight max-w-[180px] flex-shrink-0">
+          <i class="fa-solid fa-moon text-[10px] flex-shrink-0"></i>
+          <span id="fastingReminderText" class="line-clamp-2"></span>
+        </div>
         <div class="dates-main-col flex-1 min-w-0 flex flex-col justify-center items-center text-center">
           <div class="dates-hijri-row flex items-center justify-center gap-2 text-accent font-black leading-tight">
             <i class="fa-solid fa-calendar-check text-sm lg:text-base flex-shrink-0"></i>
@@ -151,7 +156,7 @@
     </header>
 
     <!-- MIDDLE UPPER ROW: 3 Independent Cards (Digital Clock + Analog Clock + Pomodoro Focus) + Prayer Status -->
-    <section class="layout-group grid grid-cols-12 gap-2.5 flex-shrink-0 items-stretch">
+    <section id="middleWidgetsSection" class="layout-group grid grid-cols-12 gap-2.5 flex-shrink-0 items-stretch">
 
       <!-- 1. بطاقة الساعة الرقمية المستقلة (4 Cols) -->
       <div id="widgetDigitalClock" class="widget-card col-span-4 tv-panel rounded-3xl p-3.5 flex flex-col justify-between relative overflow-hidden">
@@ -353,6 +358,13 @@
         </div>
 
         <div class="my-auto py-1 px-1">
+          <div id="adhkarPeriodBar" class="hidden items-center justify-center gap-2 mb-1.5 flex-wrap">
+            <button id="adhkarPeriodBadge" type="button" data-action="toggleAdhkarMode" title="التبديل بين أذكار الوقت وذكر الساعة" class="inline-flex items-center gap-1.5 text-[11px] font-bold font-tajawal px-2.5 py-0.5 rounded-full bg-accent-subtle text-accent border border-accent/35 hover:opacity-90 transition">
+              <i id="adhkarPeriodIcon" class="fa-solid fa-sun text-[10px]"></i>
+              <span id="adhkarPeriodLabel">أذكار الصباح</span>
+            </button>
+            <span id="adhkarCompletionBadge" class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/5 border border-white/10 opacity-85" dir="ltr">0 / 8</span>
+          </div>
           <p id="quickDhikrText" class="font-cairo font-black text-base lg:text-xl text-accent leading-snug">
             سبحان الله وبحمده سبحان الله العظيم
           </p>
@@ -1094,6 +1106,13 @@
               <option value="hijri">الهجري</option>
               <option value="gregorian">الميلادي</option>
             </select>
+          </div>
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
+            <div>
+              <span class="font-bold block">تنبيه الصيام والأيام البيض</span>
+              <span class="opacity-60 text-[10px]">تذكير لطيف في بطاقة التاريخ قبل الإثنين والخميس والأيام البيض</span>
+            </div>
+            <input type="checkbox" id="fastingReminderToggle" class="w-4 h-4 accent-accent flex-shrink-0">
           </div>
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
             <div>

@@ -423,7 +423,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
           await chrome.storage.local.set({ tv_remind_hourly_last: marker });
           await playViaOffscreen({
             kind: 'HOURLY',
-            tone: state.tv_remind_hourly_tone || 'salawat',
+            tone: state.tv_remind_hourly_tone || 'hourly-ding',
             volume: Number(state.tv_remind_volume ?? 70)
           });
         }

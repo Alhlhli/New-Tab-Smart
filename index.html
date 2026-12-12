@@ -22,20 +22,20 @@
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/layout.css">
   <link rel="stylesheet" href="styles/components.css">
-  <link rel="stylesheet" href="styles/fit.css">
+  <link rel="stylesheet" href="styles/fit.css" media="(min-width: 1024px)">
+  <link rel="stylesheet" href="styles/dashboard.css">
 </head>
 
 <body class="theme-beige relative w-screen h-screen flex flex-col justify-between p-3 lg:p-4 overflow-hidden">
 
   <!-- ================= أزرار التحكم العلوية + أدوات قوقل + شريط البحث ================= -->
 
-  <!-- 1. الركن الأيمن العلوي: أدوات قوقل + مشاركة كصورة -->
-  <div class="top-corner-bar absolute top-2.5 right-3 z-30 flex items-center gap-1.5">
+  <header id="dashboardToolbar">
+  <div class="dashboard-tools dashboard-tools-start">
     <button id="googleBtn" type="button" data-action="togglePopover" data-arg="googlePopover" title="أدوات قوقل (اختصار: G)" class="corner-btn px-3.5 py-1.5 rounded-2xl flex items-center gap-2 shadow-lg">
       <i class="fa-brands fa-google text-base text-accent"></i>
       <span class="font-bold text-xs lg:text-sm">أدوات قوقل</span>
       <kbd class="kbd-hint">G</kbd>
-      <span class="w-2 h-2 rounded-full bg-accent"></span>
     </button>
     <button id="shareMainBtn" type="button" data-action="shareCardImage" data-arg="ayah" title="مشاركة البطاقات وجدول المواقيت كصورة" class="corner-btn px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-lg">
       <i class="fa-solid fa-camera text-sm text-accent"></i>
@@ -47,13 +47,23 @@
     </button>
   </div>
 
+  <!-- 2b. شريط البحث السريع (يحترم محرّك البحث الافتراضي للمتصفح عبر Search API) -->
+  <form id="googleSearchBar" class="theme-dock" role="search">
+    <input id="googleSearchInput" type="text" placeholder="ابحث في الويب..." title="اضغط / للبحث السريع" autocomplete="off" spellcheck="false"
+      class="flex-grow min-w-0 text-sm font-bold">
+    <kbd class="kbd-hint" title="اختصار التركيز على البحث">/</kbd>
+    <button type="submit" title="بحث (Enter)" aria-label="بحث في الويب" class="w-7 h-7 rounded-lg bg-accent text-slate-950 flex items-center justify-center flex-shrink-0 hover:opacity-90 transition">
+      <i class="fa-solid fa-magnifying-glass text-xs"></i>
+    </button>
+  </form>
+
   <!-- 2. الركن الأيسر العلوي: سورة الكهف + الإعدادات + الاختصارات -->
-  <div class="top-corner-bar absolute top-2.5 left-3 z-30 flex items-center gap-1.5">
+  <div class="dashboard-tools dashboard-tools-end">
     <button id="kahfBtn" type="button" data-action="togglePopover" data-arg="kahfPopover" title="سورة الكهف — يوم الجمعة" class="hidden corner-btn px-3 py-1.5 rounded-2xl items-center gap-1.5 shadow-lg">
       <i class="fa-solid fa-book-quran text-sm text-accent"></i>
       <span class="font-bold text-xs hidden sm:inline">سورة الكهف</span>
       <span id="kahfPulse" class="hidden w-2 h-2 rounded-full bg-accent"></span>
-    </button>
+    <kbd class="kbd-hint">K</kbd></button>
     <button id="viewModeBtn" type="button" data-action="toggleViewMode" title="التبديل إلى الوضع الهادئ (إخفاء البطاقات الثانوية)" class="corner-btn px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-lg">
       <i class="fa-solid fa-spa text-sm text-accent"></i>
       <span class="vm-label font-bold text-xs hidden md:inline">وضع هادئ</span>
@@ -70,16 +80,7 @@
     </button>
   </div>
 
-  <!-- 2b. شريط البحث السريع (يحترم محرّك البحث الافتراضي للمتصفح عبر Search API) -->
-  <form id="googleSearchBar" class="hidden md:flex absolute top-2.5 left-1/2 -translate-x-1/2 z-30 items-center gap-1.5 theme-dock rounded-2xl px-2.5 py-1 shadow-lg w-[min(390px,34vw)]">
-    <i class="fa-solid fa-magnifying-glass text-accent text-sm flex-shrink-0"></i>
-    <input id="googleSearchInput" type="text" placeholder="ابحث في الويب..." title="اضغط / للبحث السريع" autocomplete="off" spellcheck="false"
-      class="flex-grow min-w-0 text-sm font-bold">
-    <kbd class="kbd-hint" title="اختصار التركيز على البحث">/</kbd>
-    <button type="submit" title="بحث (Enter)" aria-label="بحث في الويب" class="w-7 h-7 rounded-lg bg-accent text-slate-950 flex items-center justify-center flex-shrink-0 hover:opacity-90 transition">
-      <i class="fa-solid fa-magnifying-glass text-xs"></i>
-    </button>
-  </form>
+  </header>
 
   <!-- 3. Bottom Right: Tasks — moved next to the AI tools dock in the footer corner -->
 
@@ -93,16 +94,13 @@
       <!-- City & Status (3 Cols) -->
       <div id="widgetCityHeader" class="widget-card col-span-3 tv-panel rounded-2xl px-4 py-2 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="relative flex h-3 w-3">
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-          </div>
           <div class="cursor-pointer group" data-action="togglePopover" data-arg="cityPopover" title="انقر لتغيير المدينة أو البحث عن أي مدينة في العالم (اختصار: C)">
             <div class="flex items-center gap-2">
               <i class="fa-solid fa-location-dot text-accent text-base"></i>
               <span id="currentCityName" class="font-black text-xl lg:text-2xl group-hover:text-accent transition">بريدة</span>
               <button id="cityChangeBtn" type="button" data-action="togglePopover" data-arg="cityPopover" title="تغيير المدينة وتحديد موقعك (اختصار: C)" aria-label="تغيير المدينة" class="city-change-btn w-6 h-6 rounded-lg bg-accent-subtle text-accent border border-accent/30 flex items-center justify-center flex-shrink-0 cursor-pointer">
                 <i class="fa-solid fa-location-crosshairs text-[11px]"></i>
-              </button>
+              <kbd class="kbd-hint">C</kbd></button>
             </div>
             <span id="currentRegionSubtitle" class="text-[11px] opacity-80 font-tajawal truncate max-w-[170px] block">منطقة القصيم • توقيت أم القرى</span>
           </div>
@@ -119,12 +117,12 @@
           <div class="w-10 h-10 rounded-xl bg-accent-subtle flex items-center justify-center border border-accent">
             <i class="fa-solid fa-moon text-accent text-xl"></i>
           </div>
-          <div>
-            <span class="text-xs opacity-90 font-tajawal font-bold block">متبقي على شهر رمضان المبارك</span>
+          <div class="ramadan-inline">
+            <span id="ramadanCaption" class="text-xs font-bold">متبقي على شهر رمضان</span>
             <span id="ramadanCountdown" class="text-xl lg:text-2xl font-black text-accent font-cairo">-- يوماً</span>
           </div>
+            <span id="ramadanPrayer" class="text-xs font-tajawal font-bold">اللهم بلّغنا رمضان</span>
         </div>
-        <span class="text-[11px] opacity-85 font-tajawal border border-accent/40 bg-accent-subtle px-2.5 py-0.5 rounded-full hidden xl:inline">اللهم بلغنا رمضان</span>
       </div>
 
       <!-- Hijri & Gregorian Calendar (5 Cols) -->
@@ -181,6 +179,53 @@
         </div>
       </div>
 
+      <!-- بطاقة الصلاة القادمة والسابقة (3 Cols) -->
+      <div id="widgetPrayerStatusCards" class="widget-card col-span-3 grid grid-rows-2 gap-2">
+        
+        <!-- Next Prayer Card -->
+        <div class="next-prayer-panel tv-accent-panel rounded-2xl p-3 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-accent-subtle flex items-center justify-center text-accent text-xl border border-accent">
+              <i class="fa-solid fa-kaaba"></i>
+            </div>
+            <div>
+              <span class="text-[11px] opacity-80 font-bold block font-tajawal">الصلاة القادمة</span>
+              <div class="flex items-baseline gap-2">
+                <span id="nextPrayerName" class="text-2xl font-black">--</span>
+                <span id="nextPrayerTime" class="text-lg font-black text-accent font-mono" dir="ltr">--:--</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="prayer-countdown px-3.5 py-1.5 rounded-xl text-center">
+            <span class="text-[10px] font-bold font-tajawal block">المتبقي للأذان</span>
+            <span id="nextPrayerCountdown" class="text-xl lg:text-2xl font-black font-mono" dir="ltr">00:00:00</span>
+          </div>
+        </div>
+
+        <!-- Elapsed Prayer Card -->
+        <div class="tv-panel rounded-2xl p-3 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-accent-subtle flex items-center justify-center text-accent text-xl border border-accent/30">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+              <span class="text-[11px] opacity-70 font-bold block font-tajawal">الصلاة السابقة</span>
+              <div class="flex items-baseline gap-2">
+                <span id="prevPrayerName" class="text-2xl font-bold opacity-90">--</span>
+                <span id="prevPrayerTime" class="text-lg font-bold opacity-75 font-mono" dir="ltr">--:--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="prayer-elapsed px-3.5 py-1.5 rounded-xl text-center">
+            <span class="text-[10px] opacity-70 font-tajawal block">مضى عليها</span>
+            <span id="prevPrayerElapsed" class="text-xl lg:text-2xl font-extrabold text-accent font-mono" dir="ltr">00:00:00</span>
+          </div>
+        </div>
+
+      </div>
+
       <!-- 2. بطاقة الساعة التناظرية المستقلة (2 Cols) -->
       <div id="widgetAnalogClockCard" class="widget-card col-span-2 tv-panel rounded-3xl p-3 flex flex-col items-center justify-between relative overflow-hidden">
         <div class="flex items-center justify-between w-full border-b border-white/10 pb-1">
@@ -223,6 +268,7 @@
               <span id="pomodoroDisplay" class="pomo-time">25:00</span>
             </div>
             <div class="pomo-side">
+        <select id="focusTaskChoice" data-focus-task aria-label="المهمة الحالية" title="المهمة الحالية" class="theme-select focus-choice"></select>
               <span id="pomodoroModeLabel" class="pomo-mode">تركيز</span>
               <div class="pomo-ctrls">
                 <button id="pomodoroResetBtn" data-action="pomodoroReset" title="إعادة" class="pomo-btn2"><i class="fa-solid fa-rotate-left"></i></button>
@@ -235,105 +281,35 @@
         </div>
       </div>
 
-      <!-- 4. بطاقة الصلاة القادمة والسابقة (3 Cols) -->
-      <div id="widgetPrayerStatusCards" class="widget-card col-span-3 grid grid-rows-2 gap-2">
-        
-        <!-- Next Prayer Card -->
-        <div class="tv-accent-panel rounded-2xl p-3 flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-accent-subtle flex items-center justify-center text-accent text-xl border border-accent">
-              <i class="fa-solid fa-kaaba"></i>
-            </div>
-            <div>
-              <span class="text-[11px] opacity-80 font-bold block font-tajawal">الصلاة القادمة</span>
-              <div class="flex items-baseline gap-2">
-                <span id="nextPrayerName" class="text-2xl font-black">--</span>
-                <span id="nextPrayerTime" class="text-lg font-black text-accent font-mono" dir="ltr">--:--</span>
-              </div>
-            </div>
-          </div>
-          
-          <div class="bg-slate-950/70 px-3.5 py-1.5 rounded-xl border border-accent/50 shadow-inner text-center">
-            <span class="text-[10px] font-bold font-tajawal block text-white/90">المتبقي للأذان</span>
-            <span id="nextPrayerCountdown" class="text-xl lg:text-2xl font-black text-emerald-300 font-mono drop-shadow" dir="ltr">00:00:00</span>
-          </div>
-        </div>
-
-        <!-- Elapsed Prayer Card -->
-        <div class="tv-panel rounded-2xl p-3 flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-accent-subtle flex items-center justify-center text-accent text-xl border border-accent/30">
-              <i class="fa-solid fa-clock-rotate-left"></i>
-            </div>
-            <div>
-              <span class="text-[11px] opacity-70 font-bold block font-tajawal">الصلاة السابقة</span>
-              <div class="flex items-baseline gap-2">
-                <span id="prevPrayerName" class="text-2xl font-bold opacity-90">--</span>
-                <span id="prevPrayerTime" class="text-lg font-bold opacity-75 font-mono" dir="ltr">--:--</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-black/30 px-3.5 py-1.5 rounded-xl border border-white/10 text-center">
-            <span class="text-[10px] opacity-70 font-tajawal block">مضى عليها</span>
-            <span id="prevPrayerElapsed" class="text-xl lg:text-2xl font-extrabold text-accent font-mono" dir="ltr">00:00:00</span>
-          </div>
-        </div>
-
-      </div>
-
     </section>
 
     <!-- CENTER ROW: Tadabbur Ayah (4.5) + CENTERED TASBIH & DHIKR (3 in Exact Screen Center) + Weather (4.5) -->
     <section id="lowerWidgetsSection" class="layout-group grid gap-2.5 flex-grow items-stretch min-h-0">
 
-      <!-- 1. تدبّر آية (4.5 - Right) -->
-      <div id="widgetAyahCard" class="widget-card tv-accent-panel rounded-3xl p-4 flex flex-col justify-between relative overflow-hidden">
-        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-accent-subtle flex items-center justify-center text-accent">
-              <i class="fa-solid fa-book-open-reader text-lg"></i>
-            </div>
-            <div>
-              <h2 class="text-base lg:text-lg font-black">تَدَبُّرُ آيَة</h2>
-              <span id="ayahCountNote" class="text-[10px] opacity-75 font-tajawal">تتجدد تلقائياً</span>
-            </div>
+      <!-- مواقيت الصلاة اليومية -->
+      <div id="widgetPrayerRowBar" class="widget-card tv-panel rounded-2xl p-2 flex-shrink-0">
+        <div class="flex items-center justify-between px-2 pt-0.5 pb-1 border-b border-white/5 mb-1.5">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-kaaba text-accent text-xs"></i>
+            <span class="text-xs font-bold font-tajawal">مواقيت الصلاة اليومية</span>
+            <span id="prayerBarCityName" class="text-[10px] opacity-70 font-tajawal"></span>
           </div>
-          
-          <div class="flex items-center gap-1">
-            <button type="button" data-action="shareCardImage" data-arg="ayah" title="مشاركة الآية والتدبر كصورة" class="share-card-btn">
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-action="shareCardImage" data-arg="prayers" title="مشاركة بطاقة مواقيت الصلاة كصورة" class="share-card-btn">
               <i class="fa-solid fa-share-nodes"></i>
             </button>
-            <button id="ayahPlayBtn" data-action="toggleAyahAudio" title="سماع الآية بصوت المنشاوي مرتّلاً (اختصار: P)" class="px-2 h-7 rounded-lg bg-accent-subtle hover:bg-accent hover:text-slate-950 text-accent border border-accent/40 flex items-center justify-center gap-1 transition flex-shrink-0">
-              <i id="ayahPlayIcon" class="fa-solid fa-play text-xs"></i>
+            <button id="openPrayerScheduleBtn" type="button" data-action="togglePopover" data-arg="prayerScheduleModal" class="flex items-center gap-1.5 text-[11px] font-bold text-accent hover:text-white bg-accent-subtle hover:bg-accent/40 border border-accent/30 px-2.5 py-1 rounded-xl transition cursor-pointer" title="عرض جدول مواقيت الصلاة (30 يوماً / شهري)">
+              <i class="fa-regular fa-calendar-days text-xs"></i>
+              <span>جدول المواقيت</span>
             </button>
-            <button data-action="displayRandomAyah" title="عرض آية أخرى (اختصار: A)" class="px-2 h-7 rounded-lg bg-accent-subtle hover:bg-accent hover:text-slate-950 text-accent border border-accent/40 text-[11px] font-bold transition flex items-center justify-center gap-1">
-              <i class="fa-solid fa-rotate text-xs"></i>
-              <span class="hidden sm:inline">آية أخرى</span>
-            </button>
-            <span id="ayahSurahBadge" class="bg-black/30 text-accent border border-accent/30 text-[10px] font-bold px-2 py-0.5 rounded-lg">--</span>
           </div>
         </div>
-
-        <div id="ayahTextContainer" class="flex-1 w-full my-auto py-1.5 text-center flex flex-col justify-center items-center overflow-hidden" style="overflow: hidden !important;">
-          <p id="ayahQuranicText" class="font-quran text-xl lg:text-2xl leading-relaxed drop-shadow-sm px-2 transition-opacity duration-300">
-            « ... »
-          </p>
-          <p id="ayahTranslationText" class="font-tajawal px-2 mt-1" aria-label="ترجمة الآية"></p>
-        </div>
-
-        <div class="bg-black/20 rounded-2xl p-3 border border-accent/40 flex items-start gap-2.5">
-          <i class="fa-solid fa-seedling text-accent text-base lg:text-lg mt-1 flex-shrink-0"></i>
-          <div class="overflow-hidden">
-            <span id="ayahTadabburLabel" class="text-sm text-accent font-black block">لَطِيفَةٌ وَتَدَبُّر:</span>
-            <p id="ayahTadabburText" class="font-tajawal font-medium leading-relaxed">
-              --
-            </p>
-          </div>
+        <div class="grid grid-cols-6 gap-2" id="prayersRowGrid">
+          <!-- Rendered dynamically without overflowing borders -->
         </div>
       </div>
 
-      <!-- 2. بطاقة التسبيح والذكر التفاعلية — في منتصف الشاشة تماماً (3 - Center) -->
+      <!-- المسبحة -->
       <div id="widgetDhikrCard" class="widget-card tv-panel rounded-3xl p-3.5 flex flex-col justify-between text-center relative overflow-hidden">
         <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -350,10 +326,10 @@
             </button>
             <button type="button" data-action="togglePopover" data-arg="azkarPopover" title="المسبحة الإلكترونية والأذكار (اختصار: M)" class="w-6 h-6 rounded-lg bg-white/5 hover:bg-accent hover:text-slate-950 text-accent border border-white/10 flex items-center justify-center text-[11px] transition">
               <i class="fa-solid fa-hand-holding-heart"></i>
-            </button>
+            <kbd class="kbd-hint">M</kbd></button>
             <button type="button" data-action="nextQuickDhikr" title="تغيير الذكر (اختصار: Z)" class="text-accent hover:opacity-80 text-xs p-1">
               <i class="fa-solid fa-arrows-rotate"></i>
-            </button>
+            <kbd class="kbd-hint">Z</kbd></button>
           </div>
         </div>
 
@@ -377,7 +353,7 @@
           <i class="fa-solid fa-fingerprint text-lg"></i>
           <span id="quickDhikrCta" class="text-sm lg:text-base">سَبِّح الآن</span>
           <span id="quickDhikrCount" class="tasbih-main-count font-mono font-black bg-accent text-slate-950 px-3 py-0.5 rounded-xl">0</span>
-        </button>
+        <kbd class="kbd-hint">␣</kbd></button>
 
         <!-- شريط تقدّم ورد التسبيح اليومي -->
         <div id="tasbihWird" class="tasbih-wird">
@@ -394,6 +370,53 @@
               <button type="button" data-action="togglePopover" data-arg="tasbihSettingsPopover" class="tw-reset" title="إعدادات المسبحة"><i class="fa-solid fa-sliders"></i><span>الإعدادات</span></button>
             </div>
             <span id="tasbihWirdNote" class="tw-note"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- تدبّر آية -->
+      <div id="widgetAyahCard" class="widget-card tv-accent-panel rounded-3xl p-4 flex flex-col justify-between relative overflow-hidden">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-accent-subtle flex items-center justify-center text-accent">
+              <i class="fa-solid fa-book-open-reader text-lg"></i>
+            </div>
+            <div>
+              <h2 class="text-base lg:text-lg font-black">تَدَبُّرُ آيَة</h2>
+              <span id="ayahCountNote" class="text-[10px] opacity-75 font-tajawal">تتجدد تلقائياً</span>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-1">
+            <button type="button" data-action="shareCardImage" data-arg="ayah" title="مشاركة الآية والتدبر كصورة" class="share-card-btn">
+              <i class="fa-solid fa-share-nodes"></i>
+            </button>
+            <button id="openTafsir" class="theme-pill-btn text-xs">تفسير مختصر</button>
+            <button id="ayahPlayBtn" data-action="toggleAyahAudio" title="سماع الآية بصوت المنشاوي مرتّلاً (اختصار: P)" class="px-2 h-7 rounded-lg bg-accent-subtle hover:bg-accent hover:text-slate-950 text-accent border border-accent/40 flex items-center justify-center gap-1 transition flex-shrink-0">
+              <i id="ayahPlayIcon" class="fa-solid fa-play text-xs"></i>
+            <kbd class="kbd-hint">P</kbd></button>
+            <button data-action="displayRandomAyah" title="عرض آية أخرى (اختصار: A)" class="px-2 h-7 rounded-lg bg-accent-subtle hover:bg-accent hover:text-slate-950 text-accent border border-accent/40 text-[11px] font-bold transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-rotate text-xs"></i>
+              <span class="hidden sm:inline">آية أخرى</span>
+            <kbd class="kbd-hint">A</kbd></button>
+            <span id="ayahSurahBadge" class="bg-black/30 text-accent border border-accent/30 text-[10px] font-bold px-2 py-0.5 rounded-lg">--</span>
+          </div>
+        </div>
+
+        <div id="ayahTextContainer" class="flex-1 w-full my-auto py-1.5 text-center flex flex-col justify-center items-center overflow-hidden">
+          <p id="ayahQuranicText" class="font-quran text-xl lg:text-2xl leading-relaxed drop-shadow-sm px-2 transition-opacity duration-300">
+            « ... »
+          </p>
+          <p id="ayahTranslationText" class="font-tajawal px-2 mt-1" aria-label="ترجمة الآية"></p>
+        </div>
+
+        <div class="bg-black/20 rounded-2xl p-3 border border-accent/40 flex items-start gap-2.5">
+          <i class="fa-solid fa-seedling text-accent text-base lg:text-lg mt-1 flex-shrink-0"></i>
+          <div class="overflow-hidden">
+            <span id="ayahTadabburLabel" class="text-sm text-accent font-black block">لَطِيفَةٌ وَتَدَبُّر:</span>
+            <p id="ayahTadabburText" class="font-tajawal font-medium leading-relaxed">
+              --
+            </p>
           </div>
         </div>
       </div>
@@ -463,29 +486,6 @@
 
         <!-- تلميح تفصيلي يظهر عند تمرير المؤشر فوق أي يوم -->
         <div id="weatherTooltip" class="hidden theme-dock rounded-xl px-2.5 py-1.5 text-[10px] leading-relaxed shadow-lg"></div>
-      </div>
-
-      <!-- 4. مواقيت الصلاة اليومية (تحت بطاقة تدبر آية مباشرة) -->
-      <div id="widgetPrayerRowBar" class="widget-card tv-panel rounded-2xl p-2 flex-shrink-0">
-        <div class="flex items-center justify-between px-2 pt-0.5 pb-1 border-b border-white/5 mb-1.5">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-kaaba text-accent text-xs"></i>
-            <span class="text-xs font-bold font-tajawal">مواقيت الصلاة اليومية</span>
-            <span id="prayerBarCityName" class="text-[10px] opacity-70 font-tajawal"></span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" data-action="shareCardImage" data-arg="prayers" title="مشاركة بطاقة مواقيت الصلاة كصورة" class="share-card-btn">
-              <i class="fa-solid fa-share-nodes"></i>
-            </button>
-            <button id="openPrayerScheduleBtn" type="button" data-action="togglePopover" data-arg="prayerScheduleModal" class="flex items-center gap-1.5 text-[11px] font-bold text-accent hover:text-white bg-accent-subtle hover:bg-accent/40 border border-accent/30 px-2.5 py-1 rounded-xl transition cursor-pointer" title="عرض جدول مواقيت الصلاة (30 يوماً / شهري)">
-              <i class="fa-regular fa-calendar-days text-xs"></i>
-              <span>جدول المواقيت</span>
-            </button>
-          </div>
-        </div>
-        <div class="grid grid-cols-6 gap-2" id="prayersRowGrid">
-          <!-- Rendered dynamically without overflowing borders -->
-        </div>
       </div>
 
     </section>
@@ -861,20 +861,19 @@
 
 
   <!-- 2. SETTINGS POPOVER (Anchored Top-Left under Settings button) -->
-  <div id="settingsPopover" class="hidden fixed top-14 left-3 z-50 w-80 lg:w-[450px] max-h-[85vh] overflow-y-auto rounded-3xl p-5 popover-card popover-anchor-top-left">
-    
-    <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+  <div id="settingsPopover" class="hidden fixed top-14 left-3 z-50 max-h-[85vh] overflow-y-auto rounded-3xl p-5 popover-card popover-anchor-top-left" role="dialog" aria-labelledby="settingsTitle">
+    <div class="settings-heading">
+    <div class="flex items-center justify-between pb-2 mb-1">
       <div class="flex items-center gap-2.5">
         <i class="fa-solid fa-gear text-accent text-xl"></i>
-        <h3 class="text-lg font-black">إعدادات الشاشة وتخصيص الواجهة</h3>
+        <h3 id="settingsTitle" class="text-lg font-black">الإعدادات</h3>
       </div>
-      <button data-action="closeAllPopovers" class="w-7 h-7 rounded-lg bg-accent-subtle hover:bg-accent text-accent hover:text-slate-950 flex items-center justify-center transition">
+      <button type="button" data-action="closeAllPopovers" title="إغلاق" class="w-7 h-7 rounded-lg bg-accent-subtle hover:bg-accent text-accent hover:text-slate-950 flex items-center justify-center transition">
         <i class="fa-solid fa-xmark text-sm"></i>
       </button>
     </div>
 
-    <!-- Organized settings: three sections -->
-    <div class="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-white/5 border border-white/10 mb-4 text-[10px] font-tajawal">
+    <div id="settingsTabs" role="tablist" aria-labelledby="settingsTitle" class="settings-tabs grid gap-1 p-1 rounded-2xl bg-white/5 border border-white/10 text-[11px] font-tajawal">
       <button data-action="switchSettingsTab" data-arg="widgets" data-settings-tab="widgets" class="settings-tab is-active py-2 rounded-xl font-bold transition">
         <i class="fa-solid fa-layer-group block mb-0.5 text-xs"></i>العناصر
       </button>
@@ -888,18 +887,18 @@
         <i class="fa-solid fa-mosque block mb-0.5 text-xs"></i>الصلاة
       </button>
       <button data-action="switchSettingsTab" data-arg="adhan" data-settings-tab="adhan" class="settings-tab py-2 rounded-xl font-bold transition">
-        <i class="fa-solid fa-volume-high block mb-0.5 text-xs"></i>الأذان
+        <i class="fa-solid fa-volume-high block mb-0.5 text-xs"></i><span data-i18n="settings.audioTab">الصوت والتنبيهات</span>
       </button>
+    </div>
     </div>
 
     <!-- ===== TAB 1: ELEMENTS (visibility + drag + font size + card size) ===== -->
     <div data-settings-panel="widgets" class="text-xs font-tajawal">
       <div class="flex items-center justify-between mb-1.5">
         <span class="font-black text-accent text-sm"><i class="fa-solid fa-sliders ml-1"></i> بطاقات اللوحة</span>
-        <span class="text-[9px] opacity-55">✓ إظهار • ⠿ سحب • ↔ حجم • Aa خط</span>
       </div>
-      <p class="text-[10px] opacity-60 leading-relaxed mb-2">
-        لكل بطاقة: صحّ للإظهار، مقبض للسحب في وضع التخصيص، وشريطان مستقلان لحجم البطاقة وحجم الخط.
+      <p class="text-[11px] opacity-70 leading-relaxed mb-2" data-i18n="settings.widgetsHint">
+        أظهر البطاقات أو أخفها، واضبط حجم البطاقة والخط كلًا على حدة.
       </p>
       <div id="widgetCustomizationList" class="space-y-1.5"></div>
       <div class="mt-3 pt-3 border-t border-white/10">
@@ -977,19 +976,25 @@
       </span>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         <button data-action="applyLayoutPreset" data-arg="classic" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-[10px] leading-tight transition">
-          <i class="fa-solid fa-border-all block text-accent mb-1"></i> كلاسيكي
+          <i class="fa-solid fa-border-all block text-accent mb-1"></i> متوازن (افتراضي)
         </button>
         <button data-action="applyLayoutPreset" data-arg="focus" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-[10px] leading-tight transition">
-          <i class="fa-solid fa-crosshairs block text-accent mb-1"></i> مركّز
+          <i class="fa-solid fa-crosshairs block text-accent mb-1"></i> مكتب التركيز
         </button>
         <button data-action="applyLayoutPreset" data-arg="grid" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-[10px] leading-tight transition">
-          <i class="fa-solid fa-table-cells block text-accent mb-1"></i> شبكي
+          <i class="fa-solid fa-table-cells block text-accent mb-1"></i> لوحة اليوم
         </button>
         <button data-action="applyLayoutPreset" data-arg="quran" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-[10px] leading-tight transition">
-          <i class="fa-solid fa-book-quran block text-accent mb-1"></i> مصحف وتدبر
+          <i class="fa-solid fa-book-quran block text-accent mb-1"></i> ركن التلاوة
         </button>
       </div>
 
+      <div class="quiet-presets">
+        <button data-action="applyLayoutPreset" data-arg="previous">المواقيت بعرض اللوحة</button>
+        <button data-action="applyLayoutPreset" data-arg="quiet-work">مكتب هادئ</button>
+        <button data-action="applyLayoutPreset" data-arg="quiet-reading">قراءة هادئة</button>
+      </div>
+      <p class="text-xs">في التقسيم الهادئ تظهر التفاصيل عند المرور أو التركيز بلوحة المفاتيح.</p>
       <button data-action="resetCustomLayout" class="mt-2.5 w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-[11px] flex items-center justify-center gap-2 transition">
         <i class="fa-solid fa-rotate-left"></i>
         <span>إعادة ضبط التخطيط الأصلي</span>
@@ -1014,10 +1019,11 @@
         <button data-action="resetAllSettings" id="resetAllBtn" class="mt-2 w-full py-2 rounded-xl bg-red-500/10 hover:bg-red-500/25 text-red-500 border border-red-500/40 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
           <i class="fa-solid fa-rotate-left"></i> <span id="resetAllBtnLabel">إرجاع كل الإعدادات الافتراضية</span>
         </button>
-        <p id="resetAllStatus" class="text-[10px] opacity-60 leading-relaxed mt-1.5">يمسح الإعدادات والتخطيط والعدادات والمهام ويعيد الصفحة لوضعها الأصلي (بعد تأكيد).</p>
-        <p id="backupStatus" class="text-[10px] opacity-60 leading-relaxed mt-1.5">
-          يشمل الملف التخطيط والثيم وأحجام الخطوط وإعدادات الساعة والتاريخ والأذان والمدينة، ولا يشمل المهام ولا عدّادات التسبيح.
+        <p class="text-[10px] opacity-70 leading-relaxed mt-1.5" data-i18n="settings.resetHint">بعد التأكيد، يُمسح التخطيط والإعدادات والمهام والملاحظات والعدّادات والملفات الصوتية المخصصة.</p>
+        <p class="text-[11px] opacity-70 leading-relaxed mt-1.5" data-i18n="settings.backupHint">
+          يحفظ الملف الإعدادات والتخطيط والمهام والملاحظات والعدّادات. تُحفظ الملفات الصوتية المخصصة داخل المتصفح.
         </p>
+        <p id="backupStatus" role="status" class="text-[11px] opacity-85 leading-relaxed mt-1.5"></p>
       </div>
     </div>
 
@@ -1027,9 +1033,82 @@
       <div class="mb-4 text-xs font-tajawal">
         <span class="font-black text-accent block text-sm mb-2"><i class="fa-solid fa-language ml-1"></i> <span>لغة الواجهة</span></span>
         <div class="grid grid-cols-3 gap-1.5" dir="ltr">
-          <button data-lang-btn="ar" class="lang-btn" lang="ar">العربية</button>
-          <button data-lang-btn="en" class="lang-btn" lang="en">English</button>
-          <button data-lang-btn="fr" class="lang-btn" lang="fr">Français</button>
+          <button type="button" data-lang-btn="ar" class="lang-btn" lang="ar">العربية</button>
+          <button type="button" data-lang-btn="en" class="lang-btn" lang="en">English</button>
+          <button type="button" data-lang-btn="fr" class="lang-btn" lang="fr">Français</button>
+        </div>
+      </div>
+
+
+      <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 mb-2 font-bold">
+        <span data-i18n="settings.theme">الثيم</span>
+        <select id="themePresetSelect" class="theme-select text-xs font-bold rounded-lg px-2 py-1.5"></select>
+      </label>
+      <button type="button" data-action="togglePopover" data-arg="themePopover" class="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-xs flex items-center justify-center gap-2 transition mb-3">
+        <i class="fa-solid fa-palette"></i>
+        <span data-i18n="settings.themePalette">معاينة الثيمات واللون المخصص</span>
+      </button>
+
+      <!-- Clock & date display -->
+      <div class="mb-4 text-xs font-tajawal">
+        <span class="font-black text-accent block text-sm mb-2">
+          <i class="fa-regular fa-clock ml-1"></i> الساعة والتاريخ
+        </span>
+        <div class="space-y-1.5">
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
+            <span><strong class="block">تخفيف تفاصيل الواجهة</strong><small>عرض الأدوات كأيقونات. يُفعّل تلقائياً على الجوال حتى تغيّر اختيارك.</small></span>
+            <input id="compactLabelsToggle" type="checkbox" class="w-4 h-4 accent-accent">
+          </label>
+          <label class="ambient-setting">مهمة التركيز <select data-focus-task class="theme-select"></select></label>
+          <span class="settings-subheading text-accent" data-i18n="settings.digitalClock">الساعة الرقمية</span>
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
+            <span>
+              <span class="font-bold block" data-i18n="settings.clockArtwork">خلفية الساعة الرقمية</span>
+              <span class="opacity-70 text-[11px]" data-i18n="settings.clockArtworkHint">إظهار صورة الأقواس خلف أرقام الساعة.</span>
+            </span>
+            <input type="checkbox" id="digitalClockArtToggle" class="w-4 h-4 accent-accent flex-shrink-0">
+          </label>
+          
+          <span class="settings-subheading text-accent" data-i18n="settings.analogClock">الساعة التناظرية</span>
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
+            <span>شكل الساعة التناظرية</span>
+            <select id="clockStyleSelect" class="theme-select text-xs font-bold rounded-lg px-2 py-1.5"></select>
+          </label>
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
+            <span>أرقام الساعة</span>
+            <select id="clockNumeralsSelect" class="theme-select text-xs font-bold rounded-lg px-2 py-1.5">
+              <option value="auto">حسب الشكل</option>
+              <option value="none">بدون أرقام</option>
+              <option value="latin">1 2 3 (لاتينية)</option>
+              <option value="hindi">١ ٢ ٣ (هندية)</option>
+              <option value="roman">I II III (رومانية)</option>
+            </select>
+          </label>
+          <p class="text-[10px] opacity-55 leading-relaxed px-1">
+            نصيحة: انقر على الساعة التناظرية نفسها لتبديل شكلها فوراً بين <span id="clockStyleCount">10</span> أشكال.
+          </p>
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
+            <span>
+              <span class="font-bold block">تقليل عناصر الساعة التناظرية</span>
+              <span class="opacity-70 text-[11px]">عرض 12 علامة للساعات بدلاً من 60 لتخفيف استهلاك الموارد</span>
+            </span>
+            <input type="checkbox" id="clockLiteMarksToggle" class="w-4 h-4 accent-accent flex-shrink-0">
+          </label>
+          <span class="settings-subheading text-accent" data-i18n="settings.calendar">التقويم</span>
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
+            <span>التاريخ المكبّر</span>
+            <select id="dateFocusSelect" class="theme-select text-xs font-bold rounded-lg px-2 py-1.5">
+              <option value="hijri">الهجري</option>
+              <option value="gregorian">الميلادي</option>
+            </select>
+          </label>
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
+            <span>
+              <span class="font-bold block">تذكير صيام الاثنين والخميس</span>
+              <span class="opacity-60 text-[10px]">من مغرب الأحد والأربعاء حتى شروق اليوم التالي</span>
+            </span>
+            <input type="checkbox" id="fastingReminderToggle" class="w-4 h-4 accent-accent flex-shrink-0">
+          </label>
         </div>
       </div>
 
@@ -1042,11 +1121,6 @@
         </label>
         <p class="text-[10px] opacity-70 leading-relaxed mt-1.5 px-1">تُعتَّم بقية اللوحة تلقائياً عند بدء المؤقت وتعود عند إيقافه. يمكنك أيضاً الضغط على حلقة المؤقت لتبديل التعتيم، أو Esc للإلغاء. عند إيقاف الخيار تفتح الحلقة لوحة التركيز الكاملة.</p>
       </div>
-
-      <button data-action="togglePopover" data-arg="themePopover" class="w-full py-2.5 rounded-xl bg-accent-subtle hover:bg-accent hover:text-slate-950 text-accent border border-accent/40 font-black text-xs flex items-center justify-center gap-2 transition mb-3">
-        <i class="fa-solid fa-palette"></i>
-        <span>تغيير الثيم واللون المخصص</span>
-      </button>
 
       <!-- UI zoom / scale -->
       <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 mb-4">
@@ -1075,60 +1149,6 @@
           </div>
           <input type="checkbox" id="vibrateToggle" checked class="w-4 h-4 accent-accent">
         </label>
-      </div>
-
-      <!-- Clock & date display -->
-      <div class="mb-4 text-xs font-tajawal">
-        <span class="font-black text-accent block text-sm mb-2">
-          <i class="fa-regular fa-clock ml-1"></i> الساعة والتاريخ
-        </span>
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
-            <span>شكل الساعة التناظرية</span>
-            <select id="clockStyleSelect" class="theme-select text-xs font-bold rounded-lg px-2 py-1.5"></select>
-          </div>
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
-            <span>أرقام الساعة</span>
-            <select id="clockNumeralsSelect" class="theme-select text-xs font-bold rounded-lg px-2 py-1.5">
-              <option value="auto">حسب الشكل</option>
-              <option value="none">بدون أرقام</option>
-              <option value="latin">1 2 3 (لاتينية)</option>
-              <option value="hindi">١ ٢ ٣ (هندية)</option>
-              <option value="roman">I II III (رومانية)</option>
-            </select>
-          </div>
-          <p class="text-[10px] opacity-55 leading-relaxed px-1">
-            نصيحة: انقر على الساعة التناظرية نفسها لتبديل شكلها فوراً بين <span id="clockStyleCount">10</span> أشكال.
-          </p>
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
-            <span>التاريخ المكبّر</span>
-            <select id="dateFocusSelect" class="theme-select text-xs font-bold rounded-lg px-2 py-1.5">
-              <option value="hijri">الهجري</option>
-              <option value="gregorian">الميلادي</option>
-            </select>
-          </div>
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
-            <div>
-              <span class="font-bold block">تنبيه الصيام والأيام البيض</span>
-              <span class="opacity-60 text-[10px]">تذكير لطيف في بطاقة التاريخ قبل الإثنين والخميس والأيام البيض</span>
-            </div>
-            <input type="checkbox" id="fastingReminderToggle" class="w-4 h-4 accent-accent flex-shrink-0">
-          </div>
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
-            <div>
-              <span class="font-bold block">نظام 24 ساعة</span>
-              <span class="opacity-60 text-[10px]">للساعة الرقمية ومواقيت الصلاة</span>
-            </div>
-            <input type="checkbox" id="clock24hToggle" class="w-4 h-4 accent-accent">
-          </div>
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5">
-            <div>
-              <span class="font-bold block">تقليل عناصر الساعة التناظرية</span>
-              <span class="opacity-60 text-[10px]">عرض 12 علامة للساعات بدلاً من 60 لتخفيف استهلاك الموارد</span>
-            </div>
-            <input type="checkbox" id="clockLiteMarksToggle" class="w-4 h-4 accent-accent flex-shrink-0">
-          </div>
-        </div>
       </div>
 
       <!-- Calm Mode & Shortcut Controls -->
@@ -1162,7 +1182,8 @@
       <!-- ===== بطاقة المطوّر والمشروع (تبويب المظهر فقط) ===== -->
       <div class="mt-4 pt-3 border-t border-white/10">
         <span class="font-black text-accent block text-sm mb-2">
-          <i class="fa-solid fa-code ml-1"></i> عن الإضافة والمطوّر
+          <i class="fa-solid fa-code ml-1"></i> عن الإضافة والمطوّر</span>
+        <span class="block mb-2"><span>رقم الإصدار</span> <bdi id="releaseVersion"></bdi>
         </span>
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 mb-1.5">
           <div class="leading-tight">
@@ -1296,7 +1317,7 @@
       <div class="flex items-center justify-between gap-2 p-2.5 mt-1.5 rounded-xl bg-white/5">
         <span class="font-bold text-[11px]">نوع صوت الأذان</span>
         <select id="adhanSourceSelect" class="theme-select text-[11px] font-bold rounded-lg px-2 py-1.5 flex-shrink-0" aria-label="نوع صوت الأذان">
-          <option value="short">مقاطع مختصرة (4 جاهزة)</option>
+          <option value="short">مقاطع مختصرة (5 جاهزة)</option>
           <option value="full">أذان كامل (TVQuran)</option>
           <option value="custom">ملف مخصّص</option>
         </select>
@@ -1325,8 +1346,16 @@
 
       <p id="adhanStatus" class="text-[10px] opacity-70 leading-relaxed mt-2">لم يتم اختيار ملف صوتي بعد.</p>
       <p class="text-[10px] opacity-55 leading-relaxed mt-1.5">
-        في وضع «ملف مخصّص»: الحد الأقصى 3 ميجابايت ويُحفظ داخل المتصفح. في وضعَي «مختصرة» و«كامل» يُشغَّل الصوت تلقائياً من الإنترنت دون ملف. قد يمنع المتصفح التشغيل التلقائي قبل أي تفاعل مع الصفحة، فاضغط «تجربة» مرة واحدة لتفعيله، ويُشترط بقاء تبويب مفتوحاً وقت الأذان.
+        لكل صلاة مقطع ثابت في الوضعيْن الجاهزيْن. الملف المخصّص يُطبّق على جميع الصلوات ويُحفظ داخل المتصفح بحجم يصل إلى 3 ميجابايت. يعمل أذان الخلفية ما دام المتصفح قيد التشغيل.
       </p>
+
+      <label class="flex items-center justify-between gap-2 p-2.5 mt-2 rounded-xl bg-white/5">
+        <span class="leading-tight">
+          <span class="font-bold text-[11px] block" data-i18n="alerts_enabled">تفعيل التنبيهات</span>
+          <span class="opacity-60 text-[10px]" data-i18n="alerts_enabled_hint">إشعارات سطح المكتب وأصوات التذكير. يمكن ضبط صوت الأذان بشكل مستقل.</span>
+        </span>
+        <input type="checkbox" id="alertsEnabledToggle" checked class="w-4 h-4 accent-accent flex-shrink-0">
+      </label>
 
       <!-- إشعارات المتصفح قبل الصلاة بـ 5 دقائق -->
       <div class="flex items-center justify-between gap-2 p-2.5 mt-2 rounded-xl bg-white/5">
@@ -1514,7 +1543,7 @@
           <span>يومية</span><span class="tf-count">0</span>
         </button>
       </div>
-      <button type="button" id="clearCompletedTasksBtn" data-action="clearCompletedTasks" class="text-[10px] font-bold text-red-400 hover:underline px-1 transition">
+      <button type="button" title="مسح المهام المنجزة غير اليومية" id="clearCompletedTasksBtn" data-action="clearCompletedTasks" class="text-[10px] font-bold text-red-400 hover:underline px-1 transition">
         مسح المنجزة
       </button>
     </div>
@@ -2094,8 +2123,12 @@
       </button>
 
       <!-- Beige Theme -->
-      <button data-action="setThemePreset" data-arg="theme-beige" class="col-span-2 flex items-center justify-center gap-2 p-2 rounded-xl bg-amber-100/40 hover:bg-amber-100/60 border border-amber-600/40 text-amber-800 font-bold">
-        <span class="w-3.5 h-3.5 rounded-full bg-amber-700 inline-block flex-shrink-0"></span>
+      <button data-action="setThemePreset" data-arg="theme-beige" class="dashboard-theme-option flex items-center gap-2 p-2 rounded-xl border font-bold">
+        <span class="w-3.5 h-3.5 rounded-full inline-block flex-shrink-0"></span>
+        <span>العاجي والزيتوني</span>
+      </button>
+      <button data-action="setThemePreset" data-arg="theme-desert" class="dashboard-theme-option-desert flex items-center gap-2 p-2 rounded-xl border font-bold">
+        <span class="w-3.5 h-3.5 rounded-full inline-block flex-shrink-0"></span>
         <span>البيج الدافئ الصحراوي</span>
       </button>
 
@@ -2134,6 +2167,27 @@
           <span>جدول المواقيت الكامل (30 يوماً / شهري)</span>
         </button>
       </div>
+
+      <details id="shareDesign" class="mb-2.5 text-xs">
+        <summary class="font-bold cursor-pointer">تخصيص صورة المشاركة</summary>
+        <div class="share-design-grid">
+          <label>ثيم الصورة <select id="shareTheme" class="theme-select"><option value="auto">ثيم اللوحة الحالي</option></select></label>
+          <label>الخلفية <select id="shareBackground" class="theme-select"><option value="gradient">متدرجة</option><option value="solid">موحّدة</option></select></label>
+          <label><input id="shareCity" type="checkbox" checked> اسم المدينة</label>
+          <label><input id="shareBrand" type="checkbox" checked> اللوحة الذكية (New Tab Smart)</label>
+          <label><input id="shareLogo" type="checkbox" checked> شعار التطبيق</label>
+          <label><input id="shareBorder" type="checkbox" checked> إطار الصورة</label>
+          <label><input id="shareDate" type="checkbox" checked> تاريخ البطاقة</label>
+        </div>
+      </details>
+      <img id="shareLogoImage" src="icons/icon-128.png" hidden alt="">
+      <fieldset id="shareAyahSettings" class="mb-2.5 text-xs">
+        <legend class="font-bold">إعدادات صورة الآية</legend>
+        <label>حجم خط الآية <select id="shareAyahSize" class="theme-select rounded-lg">
+          <option value="56">متوسط</option><option value="68" selected>كبير</option><option value="80">كبير جداً</option>
+        </select></label>
+        <label><input type="checkbox" id="shareReflection" checked> إظهار التدبّر</label>
+      </fieldset>
 
       <!-- معاينة الصورة المولّدة -->
       <div id="sharePreviewBox" class="relative rounded-2xl overflow-hidden border border-accent/30 bg-black/30 flex items-center justify-center mb-2.5 mx-auto">
@@ -2189,11 +2243,14 @@
             <p id="extModalPrimarySub" class="text-[11px] opacity-80">متجر Chrome Web Store الرسمي — تثبيت وتحديث تلقائي</p>
           </div>
         </div>
+        <div class="store-actions">
         <a id="extModalPrimaryBtn" href="https://chromewebstore.google.com/detail/ignfobommhkomkpbkapkkdeiagonncnl" target="_blank" rel="noopener noreferrer"
            class="w-full py-3 px-4 rounded-xl bg-accent text-slate-950 font-cairo font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition">
           <i class="fa-solid fa-download"></i>
-          <span id="extModalPrimaryBtnText">تثبيت الإضافة لمتصفح Google Chrome الآن</span>
+          <span id="extModalPrimaryBtnText">تثبيت الإضافة</span>
         </a>
+        <a id="extStoreReviews" target="_blank" rel="noopener noreferrer" class="theme-pill-btn">صفحة المتجر والتقييمات</a>
+        </div>
       </div>
 
       <!-- 2. الروابط الخفيفة للمتصفحات الأخرى -->
@@ -2231,10 +2288,10 @@
   </div>
 
   <!-- ================= لوحة التركيز الكاملة ================= -->
-  <div id="focusOverlay" class="hidden" role="dialog" aria-modal="true">
+  <div id="focusOverlay" aria-labelledby="focusHeading" class="hidden" role="dialog" aria-modal="true">
     <div id="focusPanel" class="focus-panel font-tajawal" data-mode="focus">
       <div class="flex items-center justify-between mb-3">
-        <span class="font-black text-accent text-sm flex items-center gap-2"><i class="fa-solid fa-hourglass-half"></i><span>مؤقت التركيز الكامل</span></span>
+        <span class="font-black text-accent text-sm flex items-center gap-2"><i class="fa-solid fa-hourglass-half"></i><span id="focusHeading">جلسة التركيز</span></span>
         <div class="flex items-center gap-1.5">
           <button data-action="focusFullscreen" title="ملء الشاشة" class="w-8 h-8 rounded-lg focus-row hover:opacity-80 flex items-center justify-center transition"><i class="fa-solid fa-up-right-and-down-left-from-center text-xs"></i></button>
           <button data-action="closeFocus" title="إغلاق" class="w-8 h-8 rounded-lg focus-row hover:opacity-80 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button>
@@ -2247,6 +2304,7 @@
         <button data-action="focusSetMode" data-arg="long" data-focus-tab="long" class="focus-tab">استراحة طويلة</button>
       </div>
 
+      <label class="focus-task-field">المهمة الحالية<select data-focus-task class="theme-select"></select></label>
       <div class="focus-ring">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle class="track" cx="50" cy="50" r="44"></circle>
@@ -2260,13 +2318,13 @@
       </div>
 
       <div class="focus-ctrl-row mb-3">
-        <button data-action="focusAdjust" data-arg="-5" class="focus-adj" title="إنقاص دقيقة">−5</button>
+        <button data-action="focusAdjust" data-arg="-5" class="focus-adj" title="إنقاص خمس دقائق">−5</button>
         <button data-action="focusAdjust" data-arg="-1" class="focus-adj" title="إنقاص دقيقة">−1</button>
         <button data-action="pomodoroReset" class="focus-round-btn" title="إعادة"><i class="fa-solid fa-rotate-left"></i></button>
-        <button id="focusToggleBtn" data-action="togglePomodoro" class="focus-round-btn primary" title="ابدأ"><i id="focusToggleIcon" class="fa-solid fa-play"></i></button>
+        <button id="focusToggleBtn" data-action="togglePomodoro" class="focus-round-btn primary" title="ابدأ"><i id="focusToggleIcon" class="fa-solid fa-play"></i><span id="focusToggleText">ابدأ</span></button>
         <button data-action="pomodoroNext" class="focus-round-btn" title="تخطّي"><i class="fa-solid fa-forward-step"></i></button>
         <button data-action="focusAdjust" data-arg="1" class="focus-adj" title="زيادة دقيقة">+1</button>
-        <button data-action="focusAdjust" data-arg="5" class="focus-adj" title="زيادة دقيقة">+5</button>
+        <button data-action="focusAdjust" data-arg="5" class="focus-adj" title="زيادة خمس دقائق">+5</button>
       </div>
 
       <div class="grid grid-cols-2 gap-2 mb-3 text-[11px]">
@@ -2274,23 +2332,53 @@
         <div class="focus-stat"><span class="opacity-65 block">إجمالي دقائق اليوم</span><b id="focusStatMinutes" class="font-mono text-base text-accent">0</b></div>
       </div>
 
-      <div class="space-y-1.5 text-xs">
-        <span class="font-black text-accent block text-[11px]"><i class="fa-solid fa-sliders ml-1"></i> إعدادات المؤقت</span>
+      <details class="focus-preferences space-y-1.5 text-xs">
+        <summary>إعدادات المؤقت</summary>
         <div class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row"><span>مدة التركيز (دقيقة)</span><input type="number" min="1" max="180" data-focus-cfg="focus" class="focus-num"></div>
         <div class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row"><span>الاستراحة القصيرة (دقيقة)</span><input type="number" min="1" max="60" data-focus-cfg="short" class="focus-num"></div>
         <div class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row"><span>الاستراحة الطويلة (دقيقة)</span><input type="number" min="1" max="90" data-focus-cfg="long" class="focus-num"></div>
         <div class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row"><span>جلسات قبل الاستراحة الطويلة</span><input type="number" min="1" max="12" data-focus-cfg="rounds" class="focus-num"></div>
         <label class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row cursor-pointer"><span>بدء الجلسة التالية تلقائياً</span><input type="checkbox" data-focus-cfg="autoStart" class="w-4 h-4 accent-accent"></label>
-        <label class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row cursor-pointer"><span>صوت عند انتهاء الجلسة</span><input type="checkbox" data-focus-cfg="sound" class="w-4 h-4 accent-accent"></label>
         <label class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row cursor-pointer"><span>تعتيم بقية اللوحة أثناء التركيز</span><input type="checkbox" data-focus-cfg="dimRest" class="w-4 h-4 accent-accent"></label>
         <label class="flex items-center justify-between gap-2 p-2 rounded-xl focus-row cursor-pointer"><span>إظهار الوقت في عنوان التبويب</span><input type="checkbox" data-focus-cfg="titleTime" class="w-4 h-4 accent-accent"></label>
         <p class="focus-shortcuts-hint text-[10px] opacity-55 leading-relaxed px-1">اختصارات: مسافة = بدء/إيقاف • R = إعادة • S = تخطّي • F = ملء الشاشة • Esc = إغلاق</p>
-      </div>
+      </details>
     </div>
   </div>
 
   <!-- ================= LOGIC & CORE JAVASCRIPT ENGINE ================= -->
+  <dialog id="tafsirDialog" aria-labelledby="tafsirTitle">
+    <form method="dialog"><button aria-label="إغلاق">إغلاق</button></form>
+    <h2 id="tafsirTitle">التفسير الميسّر</h2><strong id="tafsirRef"></strong><p id="tafsirBody"></p>
+  </dialog>
+  <dialog id="quickGuide" aria-labelledby="guideTitle">
+    <form method="dialog">
+      <h2 id="guideTitle">مرحباً بك في اللوحة الذكية</h2>
+      <!-- Language -->
+      <div class="mb-4 text-xs font-tajawal">
+        <span class="font-black text-accent block text-sm mb-2"><i class="fa-solid fa-language ml-1"></i> <span>لغة الواجهة</span></span>
+        <div class="grid grid-cols-3 gap-1.5" dir="ltr">
+          <button type="button" data-lang-btn="ar" class="lang-btn" lang="ar">العربية</button>
+          <button type="button" data-lang-btn="en" class="lang-btn" lang="en">English</button>
+          <button type="button" data-lang-btn="fr" class="lang-btn" lang="fr">Français</button>
+        </div>
+      </div>
+
+
+      <p>اختر مدينتك لضبط مواقيت الصلاة والطقس، ثم خصّص تنبيهاتك ومظهر اللوحة.</p>
+      <label>المدينة <select id="guideCity" class="theme-select"></select></label>
+      <label>الثيم <select id="guideTheme" class="theme-select"></select></label>
+      <label>تنبيهات سطح المكتب <input id="guideAlerts" type="checkbox"></label>
+      <label>صوت الأذان <input id="guideAdhan" type="checkbox"></label>
+      <label>خلفية الساعة الرقمية <input id="guideClockArt" type="checkbox"></label>
+      <p>اضغط مسافة للتسبيح، و / للبحث، و ? لعرض الاختصارات. يمكنك تغيير اختياراتك لاحقاً من الإعدادات.</p>
+      <button class="theme-pill-btn" type="submit">الانتقال إلى اللوحة</button>
+    </form>
+  </dialog>
   <script src="shared-data.js"></script>
+  <script src="alert-timing.js"></script>
+  <script src="audio-files.js"></script>
+  <script src="focus-engine.js"></script>
   <script src="prayer-engine.js"></script>
   <script src="backup-utils.js"></script>
   <script src="i18n.js"></script>
@@ -2301,6 +2389,8 @@
   <script src="app/interface.js"></script>
   <script src="app/prayer-weather.js"></script>
   <script src="app/audio-settings.js"></script>
+  <script src="tafsir-muyassar.js"></script>
+  <script src="app/focus-extras.js"></script>
   <script src="app/lifecycle.js"></script>
 </body>
 </html>

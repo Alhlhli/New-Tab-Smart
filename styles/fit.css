@@ -1,0 +1,380 @@
+/* ==========================================================================
+   New Tab Smart — طبقة ملاءمة الشاشات (Fit Layer)
+   تُحمَّل آخر ملف CSS لتضبط الأبعاد على كل الدقّات: 1024×768 → 2560×1440
+   المبدأ:
+     1) ارتفاع كل صف يُحسب من ارتفاع النافذة الفعلي (vh) عبر متغيرات.
+     2) كلما قلّ الارتفاع تنتقل الواجهة تلقائياً لمستوى أكثر إحكاماً (Tier).
+     3) إن صغرت النافذة عن آخر مستوى تحتفظ البطاقات بحدّها الأدنى
+        ويتمرّر لوح البطاقات داخلياً بدل أن يتداخل المحتوى أو ينقطع.
+   ========================================================================== */
+
+:root {
+  /* المستوى 0: شاشات عالية (≥ 900px) */
+  --hdr-h: 84px;
+  --mid-h: clamp(176px, 23vh, 280px);
+  --low-min: 392px;
+  --footer-size: 74px;
+  --top-pad: 3.25rem;
+  --gap-main: .65rem;
+}
+
+/* المستوى 1: 780 – 899px (مثلاً شاشة 1280×1024 مع شريط المتصفح) */
+@media (max-height: 899px) {
+  :root { --hdr-h: 76px; --mid-h: 172px; --low-min: 372px; --footer-size: 68px; --top-pad: 3.05rem; --gap-main: .55rem; }
+}
+/* المستوى 2: 690 – 779px */
+@media (max-height: 779px) {
+  :root { --hdr-h: 66px; --mid-h: 150px; --low-min: 330px; --footer-size: 62px; --top-pad: 2.9rem; --gap-main: .45rem; }
+}
+/* المستوى 3: ≤ 689px (مثلاً 1280×800 داخل المتصفح ≈ 633px) */
+@media (max-height: 689px) {
+  :root { --hdr-h: 58px; --mid-h: 132px; --low-min: 282px; --footer-size: 56px; --top-pad: 2.75rem; --gap-main: .4rem; }
+}
+
+/* ---------------------------------------------------------------------
+   الهيكل العام: لا قصّ أفقي أبداً، والتمرير الرأسي داخلي عند الضيق الشديد
+   --------------------------------------------------------------------- */
+html, body { overflow-x: hidden !important; }
+html body #dashboardMain {
+  gap: var(--gap-main) !important;
+  padding-top: var(--top-pad) !important;
+  padding-bottom: .4rem !important;
+  padding-inline: .15rem !important;
+  justify-content: flex-start !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-gutter: auto !important;
+  scrollbar-width: thin;
+}
+html body #dashboardMain > .layout-group { min-width: 0; }
+html body #dashboardMain .widget-card { min-width: 0; }
+
+html body #mainFooter { min-height: var(--footer-size) !important; max-height: none; }
+
+/* ---------------------------------------------------------------------
+   الصف العلوي: المدينة + رمضان + التاريخ
+   --------------------------------------------------------------------- */
+html body #topRowSection { height: var(--hdr-h); flex: 0 0 var(--hdr-h) !important; }
+html body #topRowSection > .widget-card {
+  padding-block: .25rem !important;
+  min-height: 0;
+  overflow: hidden;
+  gap: .5rem;
+}
+html body #widgetCityHeader > div:first-child { min-width: 0; flex: 1 1 auto; gap: .6rem; }
+html body #widgetCityHeader .group { min-width: 0; }
+html body #currentCityName {
+  font-size: clamp(1.05rem, calc(var(--hdr-h) * .30), 1.9rem) !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  line-height: 1.15;
+}
+html body #currentRegionSubtitle { max-width: 100%; font-size: clamp(9px, calc(var(--hdr-h) * .13), 12px); }
+html body #widgetCityHeader .flex.items-center.gap-2 { min-width: 0; }
+html body #fullscreenBtn { flex-shrink: 0; }
+html body #ramadanCountdown { font-size: clamp(1rem, calc(var(--hdr-h) * .30), 1.9rem) !important; white-space: nowrap; }
+html body #widgetRamadanCountdown > div:first-child { min-width: 0; }
+html body #widgetRamadanCountdown > div:first-child > div:last-child { min-width: 0; }
+html body #widgetRamadanCountdown .text-xs { font-size: clamp(9px, calc(var(--hdr-h) * .16), 12px); white-space: nowrap; }
+
+html body #dayOfWeekName { font-size: clamp(1.1rem, calc(var(--hdr-h) * .34), 2.1rem) !important; white-space: nowrap; }
+html body #hijriDateFull { font-size: clamp(.95rem, calc(var(--hdr-h) * .27), 1.65rem) !important; }
+html body #gregorianDateFull { font-size: clamp(.8rem, calc(var(--hdr-h) * .19), 1.2rem) !important; }
+html body #widgetDatesCalendar[data-date-focus="gregorian"] #gregorianDateFull { font-size: clamp(.95rem, calc(var(--hdr-h) * .25), 1.55rem) !important; }
+html body #widgetDatesCalendar[data-date-focus="gregorian"] #hijriDateFull { font-size: clamp(.85rem, calc(var(--hdr-h) * .2), 1.2rem) !important; }
+html body #widgetDatesCalendar .dates-divider { height: calc(var(--hdr-h) * .5); }
+
+/* ---------------------------------------------------------------------
+   الصف الأوسط: ساعة رقمية + تناظرية + مؤقت + الصلاة القادمة/السابقة
+   ارتفاعه ثابت = --mid-h فلا يتمدد ولا يتداخل
+   --------------------------------------------------------------------- */
+html body #middleWidgetsSection {
+  height: var(--mid-h);
+  flex: 0 0 var(--mid-h) !important;
+  grid-template-rows: minmax(0, 1fr);
+}
+html body #middleWidgetsSection > .widget-card { min-height: 0; height: 100%; overflow: hidden; }
+
+/* الساعة الرقمية */
+html body #widgetDigitalClock { padding: .55rem .8rem !important; flex-wrap: nowrap !important; display: flex !important; }
+html body #widgetDigitalClock > div:first-child { padding-bottom: .2rem !important; }
+html body #widgetDigitalClock .my-auto { padding-block: 0 !important; min-height: 0; flex: 1 1 auto; }
+html body #digitalHours,
+html body #digitalMinutes {
+  font-size: min(calc(clamp(2.25rem, 5.6vw, 9rem) * var(--ui-scale, 1) * var(--wfs, 1)), calc((var(--mid-h) - 66px) * .8)) !important;
+  line-height: 1 !important;
+}
+html body #widgetDigitalClock .colon-pulse {
+  font-size: min(calc(clamp(1.8rem, 4.4vw, 7rem) * var(--ui-scale, 1) * var(--wfs, 1)), calc((var(--mid-h) - 66px) * .62)) !important;
+  line-height: 1 !important;
+}
+html body #digitalSeconds {
+  font-size: min(calc(clamp(1rem, 1.6vw, 2.6rem) * var(--ui-scale, 1) * var(--wfs, 1)), calc((var(--mid-h) - 66px) * .32)) !important;
+}
+
+/* الساعة التناظرية: القطر من ارتفاع الصف */
+html body #widgetAnalogClockCard { padding: .5rem .6rem !important; }
+html body #widgetAnalogClockCard .my-auto { padding-block: 0 !important; min-height: 0; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
+html body #widgetAnalogClockCard .analog-dial,
+html body #widgetAnalogClock {
+  --dial-size: clamp(64px, min(calc(var(--mid-h) - 54px), 12vw), 170px) !important;
+}
+
+/* مؤقت التركيز */
+html body #widgetPomodoroCard { padding: .5rem .65rem !important; min-height: 0 !important; }
+html body #widgetPomodoroCard #pomodoroWidget { min-height: 0; }
+html body #pomodoroWidget .pomo-ring {
+  --pomo-size: clamp(56px, min(calc(var(--mid-h) - 64px), 12vw), 170px) !important;
+  width: var(--pomo-size) !important; height: var(--pomo-size) !important;
+}
+html body #pomodoroWidget .pomo-time { font-size: calc(var(--pomo-size) * .25) !important; }
+html body #pomodoroWidget .pomo-body { gap: clamp(.4rem, 1.2vw, 1rem) !important; flex-wrap: nowrap !important; }
+html body #pomodoroWidget .pomo-side { gap: .3rem !important; }
+
+/* بطاقتا الصلاة القادمة والسابقة: لا تتجاوزان عرض العمود */
+html body #widgetPrayerStatusCards {
+  container-type: inline-size;
+  gap: .4rem !important;
+  min-height: 0;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+}
+html body #widgetPrayerStatusCards > div {
+  min-width: 0; min-height: 0;
+  padding: .3rem .55rem !important;
+  gap: .4rem !important;
+  overflow: hidden;
+}
+html body #widgetPrayerStatusCards > div > div:first-child { min-width: 0; flex: 1 1 auto; gap: .5rem !important; overflow: hidden; }
+html body #widgetPrayerStatusCards > div > div:first-child > div:last-child { min-width: 0; }
+html body #widgetPrayerStatusCards > div > div:first-child > div:first-child {
+  width: clamp(1.8rem, calc((var(--mid-h) - 20px) / 2 * .55), 2.7rem) !important;
+  height: clamp(1.8rem, calc((var(--mid-h) - 20px) / 2 * .55), 2.7rem) !important;
+  flex-shrink: 0;
+  font-size: clamp(.9rem, calc((var(--mid-h) - 20px) / 2 * .28), 1.3rem) !important;
+}
+html body #widgetPrayerStatusCards .flex.items-baseline { gap: .35rem !important; flex-wrap: nowrap; white-space: nowrap; }
+html body #nextPrayerName, html body #prevPrayerName {
+  font-size: clamp(1rem, min(8cqw, calc((var(--mid-h) - 20px) / 2 * .36)), 1.75rem) !important;
+  line-height: 1.1; white-space: nowrap;
+}
+html body #nextPrayerTime, html body #prevPrayerTime {
+  font-size: clamp(.78rem, min(5.6cqw, calc((var(--mid-h) - 20px) / 2 * .26)), 1.25rem) !important;
+  white-space: nowrap; line-height: 1.1;
+}
+html body #widgetPrayerStatusCards > div > div:last-child {
+  flex: 0 0 auto; padding: .15rem .45rem !important; white-space: nowrap;
+}
+html body #widgetPrayerStatusCards > div > div:last-child > span:first-child { font-size: clamp(8px, 2.9cqw, 11px) !important; line-height: 1.2; }
+html body #nextPrayerCountdown, html body #prevPrayerElapsed {
+  font-size: clamp(.8rem, min(6.4cqw, calc((var(--mid-h) - 20px) / 2 * .3)), 1.5rem) !important;
+  line-height: 1.15;
+}
+/* الأعمدة الضيقة جداً: نخفي صندوق الأيقونة ليتّسع النص */
+@container (max-width: 340px) {
+  #widgetPrayerStatusCards > div > div:first-child > div:first-child { display: none !important; }
+}
+
+/* ---------------------------------------------------------------------
+   الصف السفلي: آية + مواقيت | مسبحة | طقس — يملأ المتبقي وله حدّ أدنى
+   --------------------------------------------------------------------- */
+html body #lowerWidgetsSection {
+  flex: 1 0 var(--low-min) !important;
+  min-height: var(--low-min) !important;
+  height: auto;
+  gap: var(--gap-main) !important;
+  grid-template-columns: minmax(0, 5.2fr) minmax(0, 2.5fr) minmax(0, 2.6fr);
+  grid-template-rows: minmax(0, 1fr) auto !important;
+}
+html body #lowerWidgetsSection > .widget-card { min-height: 0 !important; min-width: 0; overflow: hidden; }
+
+/* --- بطاقة تدبّر آية --- */
+html body #widgetAyahCard { padding: .7rem .85rem !important; gap: .35rem; justify-content: flex-start !important; }
+html body #widgetAyahCard > div:first-child { padding-bottom: .3rem !important; flex: 0 0 auto; min-width: 0; gap: .4rem; }
+html body #widgetAyahCard > div:first-child > div:first-child { min-width: 0; }
+html body #widgetAyahCard > div:first-child > div:last-child { flex-shrink: 0; }
+html body #widgetAyahCard h2 { font-size: clamp(.95rem, 1.35vw, 1.2rem) !important; line-height: 1.2; }
+html body #ayahTextContainer { flex: 1 1 0 !important; min-height: 0 !important; margin-block: 0 !important; padding-block: 0 !important; }
+html body #widgetAyahCard > div:last-child {
+  flex: 0 0 auto; padding: .45rem .65rem !important; border-radius: .9rem !important; gap: .5rem !important;
+  max-height: 46%;
+}
+html body #widgetAyahCard > div:last-child > div { min-width: 0; overflow: hidden; }
+html body #ayahTadabburLabel { font-size: clamp(.75rem, 1vw, .9rem) !important; line-height: 1.2; }
+html body #ayahTadabburText {
+  font-size: clamp(.74rem, .98vw, .95rem) !important;
+  line-height: 1.5 !important;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+html body #ayahTranslationText { font-size: clamp(.72rem, .9vw, .88rem); }
+
+/* --- بطاقة مواقيت الصلاة --- */
+html body #widgetPrayerRowBar { padding: .3rem .4rem .7rem !important; min-height: 0 !important; }
+html body #widgetPrayerRowBar > div:first-child { padding-top: 0 !important; padding-bottom: .2rem !important; margin-bottom: .25rem !important; }
+html body #prayersRowGrid { gap: .35rem !important; }
+html body #prayersRowGrid .prayer-tile {
+  min-height: clamp(2.9rem, 8.4vh, 5.4rem) !important;
+  padding: .2rem .15rem !important;
+}
+html body #prayersRowGrid .pt-name { font-size: clamp(.72rem, min(.95vw, 1.9vh), 1rem) !important; }
+html body #prayersRowGrid .pt-icon { font-size: clamp(.9rem, min(1.5vw, 3.2vh), 1.6rem) !important; }
+html body #prayersRowGrid .pt-time { font-size: clamp(.78rem, min(1.2vw, 2.4vh), 1.2rem) !important; white-space: nowrap; }
+
+/* --- بطاقة المسبحة والذكر --- */
+html body #widgetDhikrCard {
+  padding: .65rem .8rem !important;
+  gap: .4rem !important;
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+}
+html body #widgetDhikrCard > div:first-child { flex: 0 0 auto; min-width: 0; padding-bottom: .25rem !important; }
+html body #widgetDhikrCard > .my-auto { flex: 1 1 0; min-height: 0; margin-block: 0 !important; padding-block: 0 !important; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+html body #widgetDhikrCard #quickDhikrText {
+  font-size: clamp(.95rem, min(1.7vw, 3.1vh), 1.5rem) !important;
+  line-height: 1.5 !important; padding: 0 .2rem !important;
+}
+html body #widgetDhikrCard #quickDhikrVirtue { font-size: clamp(.74rem, min(.95vw, 1.8vh), .92rem) !important; line-height: 1.35 !important; margin-top: .15rem !important; }
+html body #widgetDhikrCard #tasbihCenterBtn {
+  flex: 0 0 auto;
+  min-height: 0 !important;
+  padding: clamp(.35rem, 1.3vh, .8rem) 1rem !important;
+  font-size: clamp(.95rem, 1.2vw, 1.15rem) !important;
+  border-radius: 1rem !important;
+}
+html body #widgetDhikrCard #quickDhikrCount { font-size: clamp(1.05rem, 1.5vw, 1.45rem) !important; padding: .05rem .7rem !important; min-width: 2.2rem !important; }
+html body #widgetDhikrCard .tasbih-wird { flex: 0 0 auto; margin-top: 0 !important; padding: .4rem .6rem !important; border-radius: .9rem !important; }
+html body #widgetDhikrCard .tw-head { margin-bottom: .2rem !important; }
+html body #widgetDhikrCard .tw-track { height: .55rem !important; }
+html body #widgetDhikrCard .tw-foot { margin-top: .25rem !important; min-height: 0 !important; }
+
+/* --- بطاقة الطقس --- */
+html body #widgetWeatherCard { padding: .65rem .75rem !important; gap: .4rem !important; justify-content: flex-start !important; }
+html body #widgetWeatherCard > div:first-child { padding-bottom: .3rem !important; flex: 0 0 auto; }
+html body #currentTemp { font-size: clamp(1.5rem, min(2.5vw, 4.4vh), 2.5rem) !important; }
+html body #currentWeatherIcon { font-size: clamp(1.6rem, min(2.5vw, 4.6vh), 2.5rem) !important; }
+html body #weatherMetricsGrid { gap: .3rem !important; flex: 0 0 auto; }
+html body #weatherMetricsGrid .weather-metric-tile { padding: .25rem .45rem; gap: .4rem; min-width: 0; }
+html body #weatherSevenDaysGrid { flex: 1 1 0 !important; min-height: 0 !important; overflow: hidden; gap: .3rem !important; }
+html body #weatherSevenDaysGrid > div { padding: .2rem .25rem !important; min-height: 0; overflow: hidden; justify-content: safe center !important; }
+
+/* ---------------------------------------------------------------------
+   إحكام إضافي حسب الارتفاع (المستويات 2 و3)
+   --------------------------------------------------------------------- */
+@media (max-height: 779px) {
+  html body #quickDhikrVirtue { display: none !important; }
+  html body #widgetDhikrCard .tw-note { display: none !important; }
+  html body #widgetAyahCard #ayahCountNote { display: none; }
+  html body #weatherMetricsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  html body #weatherMetricsGrid .weather-metric-tile i { display: none; }
+  html body #weatherMetricsGrid .weather-metric-tile { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+@media (max-height: 689px) {
+  html body #widgetDhikrCard .tw-foot { display: none !important; }
+  html body #widgetDhikrCard .tw-reset-mini { display: inline-flex !important; }
+  html body #widgetWeatherCard > div:last-of-type:not(#weatherTooltip) { display: none; }
+  html body #ayahTadabburText { -webkit-line-clamp: 2; }
+  html body #widgetPrayerRowBar .share-card-btn { display: none; }
+}
+
+/* ---------------------------------------------------------------------
+   الشاشات الكبيرة جداً: لا نسمح للمحتوى أن يصغر مقابل المساحة
+   --------------------------------------------------------------------- */
+@media (min-height: 1100px) {
+  :root { --hdr-h: 96px; --mid-h: clamp(200px, 22vh, 320px); --low-min: 440px; }
+}
+
+
+/* ---------------------------------------------------------------------
+   الفوتر (أشرطة الذكاء والتواصل) + هوامش الصفحة — يتقلصان مع الارتفاع
+   --------------------------------------------------------------------- */
+html body #mainFooter {
+  height: var(--footer-size) !important;
+  padding-top: 0 !important;
+  align-items: center;
+  gap: .6rem;
+}
+@media (max-height: 899px) {
+  html body { padding-block: .6rem !important; }
+  html body #tasksBtn, html body #scratchBtn { padding-block: .4rem !important; }
+  html body #widgetAiToolsDock { padding-block: .2rem !important; max-height: calc(var(--footer-size) - 4px); }
+  html body #aiToolsScroll { padding-block: .35rem !important; margin-block: -.3rem !important; }
+  html body #aiToolsScroll .theme-pill-btn { padding-block: .3rem !important; }
+  html body #widgetSocialDock {
+    padding-top: .3rem !important; padding-bottom: .6rem !important;
+    max-height: calc(var(--footer-size) - 4px);
+  }
+  html body #widgetSocialDock a {
+    width: min(var(--soc-size), calc(var(--footer-size) - 30px)) !important;
+    height: min(var(--soc-size), calc(var(--footer-size) - 30px)) !important;
+  }
+  html body #themeSwitcherWrap > button { padding-block: .35rem !important; }
+}
+@media (max-height: 689px) {
+  html body { padding-block: .45rem !important; }
+  html body #widgetSocialDock { padding-bottom: .5rem !important; }
+}
+
+/* ---------------------------------------------------------------------
+   شريط مواقيت الصلاة في الارتفاعات القصيرة: بلا أيقونات ليتّسع الباقي للآية
+   --------------------------------------------------------------------- */
+@media (max-height: 689px) {
+  html body #prayersRowGrid .pt-icon { display: none !important; }
+  html body #prayersRowGrid .prayer-tile { min-height: 2.5rem !important; gap: 0 !important; justify-content: center; }
+  html body #widgetPrayerRowBar { padding-bottom: .55rem !important; }
+  html body #widgetPrayerRowBar > div:first-child { margin-bottom: .15rem !important; }
+}
+
+
+/* مؤقت التركيز + بطاقة الصلاة النشطة في أقصر الارتفاعات */
+@media (max-height: 779px) {
+  html body #pomodoroWidget .pomo-btn2 { width: 1.75rem !important; height: 1.75rem !important; font-size: 11px !important; }
+  html body #pomodoroWidget .pomo-btn2.primary { width: 2.2rem !important; height: 2.2rem !important; }
+  html body #pomodoroWidget .pomo-mode { padding: .12rem .65rem !important; font-size: 11px !important; }
+  html body #pomodoroWidget .pomo-side { gap: .2rem !important; }
+  html body #widgetPomodoroCard > div:first-child, html body #widgetAnalogClockCard > div:first-child { padding-bottom: .1rem !important; }
+}
+@media (max-height: 689px) {
+  html body #prayersRowGrid .prayer-tile { min-height: 2.95rem !important; padding-bottom: .4rem !important; }
+  html body #prayersRowGrid .pt-badge { font-size: .56rem !important; padding: .02rem .5rem !important; bottom: -.5rem !important; }
+}
+
+/* مؤقت التركيز: لا حدّ أدنى للارتفاع، يتمدّد فقط ضمن البطاقة */
+html body #widgetPomodoroCard #pomodoroWidget.pomo-card {
+  min-height: 0 !important;
+  height: auto !important;
+  flex: 1 1 0 !important;
+  align-self: stretch;
+}
+html body #widgetPomodoroCard { display: flex; flex-direction: column; }
+
+
+/* ---------- تحسينات الدفعة الثانية ---------- */
+/* اسم المدينة: لا يُقطع — نصغّر الخط ونخفي اختصار الشاشة الكاملة عند الضيق */
+html body #widgetCityHeader { padding-inline: .6rem !important; }
+html body #currentCityName { font-size: clamp(.95rem, calc(var(--hdr-h) * .25), 1.6rem) !important; overflow: visible; text-overflow: clip; }
+html body #widgetCityHeader .city-change-btn { width: 1.45rem; height: 1.45rem; flex-shrink: 0; }
+html body #fullscreenBtn { padding-inline: .45rem !important; height: 2rem !important; }
+html body #fullscreenBtn .kbd-hint { display: none; }
+
+/* بطاقتا الصلاة: وقت الصلاة لا يُقصّ أبداً */
+html body #widgetPrayerStatusCards > div > div:first-child { overflow: visible !important; }
+html body #widgetPrayerStatusCards .flex.items-baseline { flex-wrap: wrap; row-gap: 0; }
+html body #nextPrayerTime, html body #prevPrayerTime { flex-shrink: 0; }
+
+/* شريط المواقيت: مساحة كافية أسفل البلاطة لشارة «القادمة» */
+html body #prayersRowGrid .prayer-tile { padding-bottom: .6rem !important; }
+html body #prayersRowGrid .prayer-tile .pt-badge { bottom: -.5rem !important; }
+@media (max-height: 689px) {
+  html body #prayersRowGrid .prayer-tile { padding-bottom: .5rem !important; }
+}
+
+/* الشاشات الضيقة والقصيرة معاً (≈1024×600): نعطي الطقس عرضاً أكبر ونخفّف تفاصيل خلاياه */
+@media (max-width: 1100px) {
+  html body #lowerWidgetsSection { grid-template-columns: minmax(0, 4.4fr) minmax(0, 2.6fr) minmax(0, 3fr); }
+  html body #widgetWeatherCard #weatherTodayRange { display: none; }
+}
+@media (max-width: 1100px) and (max-height: 689px) {
+  html body #weatherSevenDaysGrid .opacity-60, html body #weatherSevenDaysGrid .opacity-70 { display: none; }
+  html body #weatherMetricsGrid .weather-metric-tile { padding: .15rem .35rem; }
+}
+

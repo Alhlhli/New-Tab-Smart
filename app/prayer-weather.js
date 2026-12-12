@@ -54,7 +54,8 @@
     }
 
     function formatTimeOfDay(h, m) {
-      return use24h ? `${pad2(h)}:${pad2(m)}` : `${h % 12 || 12}:${pad2(m)} ${h >= 12 ? 'م' : 'ص'}`;
+      if (I18N.lang() !== 'ar') return `${h % 12 || 12}:${pad2(m)} ${h >= 12 ? 'PM' : 'AM'}`;
+      return `\u2067${h % 12 || 12}:${pad2(m)} ${h >= 12 ? 'م' : 'ص'}\u2069`;
     }
 
     function formatClockTime(timestamp, timeZone) {
@@ -196,7 +197,9 @@
 
       const nextPos = prayerTimeline.findIndex((p) => p.ts > nowTs);
       if (nextPos < 1) return;
-      const next = prayerTimeline[nextPos];
+      const upcoming = prayerTimeline[nextPos];
+      const next = PRAYERS[upcoming.index].key === 'sunrise' ? prayerTimeline[nextPos + 1] : upcoming;
+      if (!next) return;
       const prev = prayerTimeline[nextPos - 1];
       checkAdhan(prev, nowTs);
       checkReminders(prev, next, nowTs);
@@ -398,10 +401,10 @@
       const m = now.getMinutes();
       const s = now.getSeconds();
 
-      $('digitalHours').textContent = pad2(use24h ? h24 : h24 % 12 || 12);
+      $('digitalHours').textContent = pad2(h24 % 12 || 12);
       $('digitalMinutes').textContent = pad2(m);
       $('digitalSeconds').textContent = pad2(s);
-      $('digitalAmPmBadge').textContent = use24h ? 'نظام 24 ساعة' : (h24 >= 12 ? 'مساءً (م)' : 'صباحاً (ص)');
+      $('digitalAmPmBadge').textContent = (h24 >= 12 ? 'مساءً (م)' : 'صباحاً (ص)');
 
       $('secondHand').style.transform = `rotate(${s * 6}deg)`;
       $('minuteHand').style.transform = `rotate(${(m + s / 60) * 6}deg)`;
@@ -432,12 +435,6 @@
       return prayerAdv && prayerAdv.ramadanOffset ? -prayerAdv.ramadanOffset * 86400000 : 0;
     }
 
-    function isRamadanDay(timestamp) {
-      return globalThis.NEW_TAB_PRAYER_ENGINE.isRamadanDay(
-        timestamp, prayerAdv ? prayerAdv.ramadanOffset : 0
-      );
-    }
-
     // يمسح الأيام القادمة وفق تقويم أم القرى لإيجاد أول أيام رمضان القادم
     function ramadanStatusText(now) {
       if (!hijriNumericFormatter) return '--';
@@ -450,6 +447,32 @@
       }
       return '--';
     }
+
+    const FASTING_REMINDER_KEY = 'tv_fasting_reminder';
+
+    function getFastingReminder(now) {
+      const city = citiesDatabase[activeCityKey];
+      const {year, month, day} = zonedDate(city.tz, now.getTime());
+      const civil = new Date(year, month - 1, day, 12);
+      const weekday = civil.getDay();
+      if (![0, 1, 3, 4].includes(weekday)) return '';
+      const times = computePrayerTimes(year, month, day, city);
+      const evening = weekday === 0 || weekday === 3;
+      if (!(evening ? now.getTime() >= times.maghrib : now.getTime() < times.sunrise)) return '';
+      if (evening) civil.setDate(civil.getDate() + 1);
+      const h = hijriNumericFormatter && hijriParts(civil);
+      if (h && (h.month === 9 || (h.month === 10 && h.day === 1) || (h.month === 12 && h.day >= 10 && h.day <= 13))) return '';
+      return (evening ? 'غداً' : 'اليوم') + (civil.getDay() === 1 ? ' الاثنين' : ' الخميس') + ' — سنّة الصيام';
+    }
+
+    const ramadanPrayers = [
+      'اللهم تقبّل صيامنا', 'اللهم أعنّا على ذكرك', 'اللهم اغفر لنا', 'اللهم تقبّل قيامنا', 'اللهم ارزقنا الإخلاص',
+      'اللهم اشرح صدورنا', 'اللهم اهدنا للخير', 'اللهم أعنّا على شكرك', 'اللهم اشف مرضانا', 'اللهم ارحم والدينا',
+      'اللهم أصلح قلوبنا', 'اللهم بارك في أرزاقنا', 'اللهم ارزقنا الصبر', 'اللهم اجبر خواطرنا', 'اللهم يسّر أمورنا',
+      'اللهم اهدنا لأحسن الأخلاق', 'اللهم اجعل القرآن ربيع قلوبنا', 'اللهم استر عيوبنا', 'اللهم فرّج همومنا', 'اللهم ارزقنا حسن عبادتك',
+      'اللهم اجعلنا من المحسنين', 'اللهم اكتب لنا العافية', 'اللهم اعف عنّا', 'اللهم أصلح ذات بيننا', 'اللهم ارزقنا اليقين',
+      'اللهم بلّغنا ليلة القدر', 'اللهم أعتق رقابنا من النار', 'اللهم ثبّتنا على طاعتك', 'اللهم اختم لنا بالخير', 'اللهم تقبّل منّا'
+    ];
 
     function renderDates(now) {
       $('dayOfWeekName').textContent = ARABIC_DAYS[now.getDay()];
@@ -466,7 +489,24 @@
         day: 'numeric', month: 'long', year: 'numeric'
       }).format(now);
 
+      const h = hijriNumericFormatter && hijriParts(now);
+      $('ramadanCaption').hidden = h?.month === 9;
+      $('ramadanPrayer').textContent = h && h.month === 9 ? ramadanPrayers[h.day - 1] : 'اللهم بلّغنا رمضان';
       $('ramadanCountdown').textContent = ramadanStatusText(now);
+
+      renderFastingBadge(now);
+    }
+
+    function renderFastingBadge(now) {
+      const fastingBadge = $('fastingReminderBadge');
+      const fastingText = $('fastingReminderText');
+      if (fastingBadge && fastingText) {
+        const enabled = store.get(FASTING_REMINDER_KEY, '1') === '1';
+        const reminder = enabled ? getFastingReminder(now) : '';
+        fastingBadge.classList.toggle('hidden', !reminder);
+        fastingBadge.classList.toggle('flex', Boolean(reminder));
+        fastingText.textContent = reminder;
+      }
     }
 
     // --- 13b. ترجمة الآية المعروضة بحسب لغة الواجهة (v1.6.4) ---
@@ -528,8 +568,8 @@
 
       // بحث ثنائي سريع لأكبر حجم خط يملأ البطاقة تماماً (Fit) دون قصّ أفقي أو رأسي
       const safeH = Math.max(40, availH - 4);
-      let lo = 0.72;
-      let hi = 2.40;
+      let lo = 0.5;
+      let hi = 2.00;
       let bestFit = lo;
       for (let step = 0; step < 12; step++) {
         const mid = (lo + hi) / 2;
@@ -543,7 +583,7 @@
           hi = mid;
         }
       }
-      verseEl.style.setProperty('--ayah-fit', bestFit.toFixed(3));
+      verseEl.style.setProperty('--ayah-fit', (bestFit * 0.97).toFixed(3));
     }
 
     if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
@@ -625,6 +665,7 @@
         verseEl.textContent = item.verse;
         tadabburEl.textContent = item.reflection;
         tadabburEl.title = item.reflection;
+        $('ayahSurahBadge').dataset.reference = item.surah;
         $('ayahSurahBadge').textContent = item.surah;
         applyAyahTranslation(item);
         verseEl.style.opacity = '1';
@@ -944,7 +985,7 @@
       grid.replaceChildren();
       const dayCount = Math.min(7, data.daily.time.length);
       const card = $('widgetWeatherCard');
-      const isTall = Boolean(!card || card.clientHeight >= 220 || card.clientHeight === 0);
+      const isTall = true; // شبكة 4×2 دائماً: تتكيّف بالـCSS مع أي ارتفاع بدل القرار لمرة واحدة
 
       grid.style.display = 'grid';
       grid.style.gap = '0.4rem';
@@ -984,7 +1025,7 @@
         col.title = 'مرّر المؤشر لعرض التفاصيل';
         const isHeroToday = isTall && dayCount === 7 && i === 0;
         if (isHeroToday) col.style.gridColumn = 'span 2';
-        col.className = `p-2 rounded-2xl flex ${isHeroToday ? 'flex-row items-center justify-between gap-2 px-3 text-right' : 'flex-col items-center justify-center gap-1 text-center'} h-full min-w-0 transition-all hover:scale-[1.03] cursor-pointer ${
+        col.className = `p-2 rounded-2xl flex ${isHeroToday ? 'flex-row items-center justify-between gap-2 px-3 text-right' : 'flex-col items-center justify-center gap-0.5 text-center'} h-full min-w-0 transition-all hover:scale-[1.03] cursor-pointer ${
           i === 0 ? 'bg-accent-subtle border border-accent/40 shadow-sm' : 'bg-white/5 border border-white/10 hover:bg-white/10'
         }`;
         if (isHeroToday) {
@@ -1003,12 +1044,14 @@
           `);
         } else {
           setSafeHtml(col, `
-            <span class="text-[11px] font-bold ${i === 0 ? 'text-accent' : 'opacity-80'} font-tajawal truncate w-full">${dayLabel}</span>
-            <div class="text-base my-0.5">
+            <span class="text-[11px] font-bold ${i === 0 ? 'text-accent' : 'opacity-85'} font-tajawal leading-tight truncate w-full">${dayLabel}</span>
+            <div class="text-sm leading-none my-0.5">
               <i class="fa-solid ${info.icon}"></i>
             </div>
-            <span class="text-xs font-black font-mono leading-none" dir="ltr">${max}°</span>
-            <span class="text-[10px] opacity-60 font-mono leading-none" dir="ltr">${min}°</span>
+            <div class="flex items-baseline justify-center gap-1 font-mono leading-none" dir="ltr">
+              <span class="text-xs font-black">${max}°</span>
+              <span class="text-[10px] opacity-60">${min}°</span>
+            </div>
           `);
         }
         grid.appendChild(col);
@@ -1153,7 +1196,7 @@
     const CLOCK_STYLE_KEY = 'tv_clock_style';
     const CLOCK_NUMERALS_KEY = 'tv_clock_numerals';
     const DATE_FOCUS_KEY = 'tv_date_focus';
-    const CLOCK_24H_KEY = 'tv_clock_24h';
+    const CLOCK_ART_KEY = 'tv_digital_clock_art';
     const CLOCK_LITE_MARKS_KEY = 'tv_clock_lite_marks';
 
     // face/marks/hands تُترجم إلى data-* على القرص، وquarters تعني الأرقام 12 و3 و6 و9 فقط
@@ -1176,7 +1219,6 @@
     const DEFAULT_CLOCK_STYLE_IDX = 7; // مربع
     let clockStyleIdx = DEFAULT_CLOCK_STYLE_IDX;
     let clockNumerals = 'auto';
-    let use24h = false;
     let clockLiteMarks = true;
 
     function numeralLabel(mode, hour) {
@@ -1237,11 +1279,34 @@
       $('widgetDatesCalendar').dataset.dateFocus = focus;
     }
 
+    function applyDigitalClockArtwork() {
+      const enabled = store.get(CLOCK_ART_KEY, '0') === '1';
+      $('widgetDigitalClock').dataset.clockArt = enabled ? 'on' : 'off';
+      $('digitalClockArtToggle').checked = enabled;
+    }
+
     function setupDisplaySettings() {
+      const compactToggle = $('compactLabelsToggle');
+      const mobileLayout = matchMedia('(max-width: 640px), (max-width: 960px) and (pointer: coarse)');
+      const applyCompactLabels = () => {
+        compactToggle.checked = store.get('tv_compact_labels', mobileLayout.matches ? '1' : '0') === '1';
+        document.body.classList.toggle('compact-labels', compactToggle.checked);
+      };
+      applyCompactLabels();
+      mobileLayout.addEventListener('change', applyCompactLabels);
+      compactToggle.addEventListener('change', () => {
+        store.set('tv_compact_labels', compactToggle.checked ? '1' : '0');
+        applyCompactLabels();
+      });
+      store.subscribe('tv_compact_labels', applyCompactLabels);
+      for (const link of document.querySelectorAll('#aiToolsScroll a')) {
+        if (!link.title) link.title = link.textContent.trim();
+      }
       const styleSelect = $('clockStyleSelect');
       const numeralsSelect = $('clockNumeralsSelect');
       const focusSelect = $('dateFocusSelect');
-      const toggle24h = $('clock24hToggle');
+      const toggleFasting = $('fastingReminderToggle');
+      const toggleArt = $('digitalClockArtToggle');
       const toggleLiteMarks = $('clockLiteMarksToggle');
 
       setSafeHtml(styleSelect, CLOCK_STYLES
@@ -1255,16 +1320,22 @@
       clockNumerals = CLOCK_NUMERAL_MODES.includes(savedNumerals) ? savedNumerals : 'auto';
       const savedFocus = store.get(DATE_FOCUS_KEY, 'hijri');
       const dateFocus = savedFocus === 'gregorian' ? 'gregorian' : 'hijri';
-      use24h = store.get(CLOCK_24H_KEY, '0') === '1';
       clockLiteMarks = store.get(CLOCK_LITE_MARKS_KEY, '0') === '1';
 
       styleSelect.value = String(clockStyleIdx);
       numeralsSelect.value = clockNumerals;
       focusSelect.value = dateFocus;
-      toggle24h.checked = use24h;
+      if (toggleFasting) toggleFasting.checked = store.get(FASTING_REMINDER_KEY, '1') === '1';
       if (toggleLiteMarks) toggleLiteMarks.checked = clockLiteMarks;
       applyDateFocus(dateFocus);
+      applyDigitalClockArtwork();
       buildAnalogDial();
+      toggleArt.addEventListener('change', async () => {
+        try {
+          await store.setMany({ [CLOCK_ART_KEY]: toggleArt.checked ? '1' : '0' });
+        } catch (_) { /* The store reports persistence failures. */ }
+        applyDigitalClockArtwork();
+      });
 
       styleSelect.addEventListener('change', () => {
         clockStyleIdx = Number(styleSelect.value);
@@ -1280,14 +1351,12 @@
         store.set(DATE_FOCUS_KEY, focusSelect.value);
         applyDateFocus(focusSelect.value);
       });
-      toggle24h.addEventListener('change', () => {
-        use24h = toggle24h.checked;
-        store.set(CLOCK_24H_KEY, use24h ? '1' : '0');
-        prayerRowSignature = '';
-        const now = new Date();
-        renderClock(now);
-        renderPrayers(now);
-      });
+      if (toggleFasting) {
+        toggleFasting.addEventListener('change', () => {
+          store.set(FASTING_REMINDER_KEY, toggleFasting.checked ? '1' : '0');
+          renderDates(new Date());
+        });
+      }
       if (toggleLiteMarks) {
         toggleLiteMarks.addEventListener('change', () => {
           clockLiteMarks = toggleLiteMarks.checked;

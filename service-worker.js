@@ -1,5 +1,5 @@
 /**
- * New Tab Smart v2.2.0 — Background Service Worker (Manifest V3)
+ * New Tab Smart — Background scheduling (Manifest V3)
  * ---------------------------------------------------------------
  * 1) محرك فلكي موحّد تماماً مع الواجهة الأمامية (11 طريقة حساب عالمية، تقريب لأقرب دقيقة، دعم الزوايا والدقائق المخصصة).
  * 2) جدولة مواقيت الصلاة والتنبيهات ومؤقت بومودورو عبر chrome.alarms حتى عند إغلاق جميع تبويبات الصفحة الجديدة.
@@ -8,14 +8,13 @@
  * 5) تحديث شارة أيقونة الإضافة (Extension Badge) بالوقت المتبقي للصلاة القادمة، وفتح اللوحة عند النقر على الأيقونة.
  */
 
-importScripts('shared-data.js', 'prayer-engine.js');
+if (typeof importScripts === 'function') {
+  importScripts('shared-data.js', 'prayer-engine.js', 'focus-engine.js', 'alert-timing.js');
+}
 
-const SAUDI_TZ = 'Asia/Riyadh';
 const DEFAULT_CITY = 'makkah';
 const BASE_CITIES = globalThis.NEW_TAB_SHARED_DATA.cities;
 
-/* Shared prayer-method definitions are also consumed by the UI. */
-const SHARED_PRAYER_METHODS = globalThis.NEW_TAB_SHARED_DATA.prayerMethods;
 const PRAYERS = [
   { key: 'fajr', name: 'الفجر', en: 'Fajr', fr: 'Fajr' },
   { key: 'sunrise', name: 'الشروق', en: 'Sunrise', fr: 'Chourouk' },
@@ -26,19 +25,11 @@ const PRAYERS = [
 ];
 
 // Prayer methods are sourced from shared-data.js.
-const PRAYER_METHODS = SHARED_PRAYER_METHODS;
+const PRAYER_METHODS = globalThis.NEW_TAB_SHARED_DATA.prayerMethods;
 
 const PRAYER_ADV_DEFAULTS = globalThis.NEW_TAB_PRAYER_ENGINE.defaultAdvancedSettings;
 
 const REMIND_LEAD_MS = 15 * 60 * 1000;
-
-function isRamadanDay(timestamp, ramadanOffset = 0) {
-  return globalThis.NEW_TAB_PRAYER_ENGINE.isRamadanDay(timestamp, ramadanOffset);
-}
-
-function prayerMethodParams(city, adv) {
-  return globalThis.NEW_TAB_PRAYER_ENGINE.prayerMethodParams(city, adv || PRAYER_ADV_DEFAULTS, PRAYER_METHODS);
-}
 
 function computePrayerTimes(year, month, day, city, adv) {
   return globalThis.NEW_TAB_PRAYER_ENGINE.computePrayerTimes(
@@ -57,7 +48,8 @@ function formatClockTime(timestamp, timeZone, use24h = false, lang = 'ar') {
     const pad2 = (n) => String(n).padStart(2, '0');
     if (use24h) return `${pad2(h)}:${pad2(m)}`;
     const suffix = lang === 'ar' ? (h >= 12 ? 'م' : 'ص') : (h >= 12 ? 'PM' : 'AM');
-    return `${h % 12 || 12}:${pad2(m)} ${suffix}`;
+    const time = `${h % 12 || 12}:${pad2(m)} ${suffix}`;
+    return lang === 'ar' ? `\u2067${time}\u2069` : time;
   } catch (e) {
     const d = new Date(timestamp);
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -200,7 +192,9 @@ async function playViaOffscreen(payload) {
       throw new Error('Offscreen audio listener did not become available');
     }
     if (typeof self !== 'undefined' && typeof self.handleAudioCommand === 'function') {
-      return await self.handleAudioCommand(payload);
+      const response = await self.handleAudioCommand(payload);
+      if (!response.ok) throw new Error(response.error || 'Audio command failed');
+      return true;
     }
     throw new Error('No supported background audio host is available');
   } catch (e) {
@@ -220,6 +214,20 @@ function showSystemNotification(id, title, message) {
   } catch (e) {}
 }
 
+function clearExpiredNotifications(clearAll = false) {
+  if (!chrome.notifications?.getAll) return;
+  chrome.notifications.getAll((shown) => {
+    if (chrome.runtime.lastError) return;
+    const now = Date.now();
+    for (const id of Object.keys(shown || {})) {
+      const due = NewTabAlertTiming.notificationDue(id);
+      if (Number.isFinite(due) && (clearAll || (due <= now && !NewTabAlertTiming.isFresh(due, now)))) {
+        chrome.notifications.clear(id, () => { void chrome.runtime.lastError; });
+      }
+    }
+  });
+}
+
 async function updateExtensionBadge(stateInput) {
   try {
     const state = stateInput || await getStateFromStorage();
@@ -229,7 +237,7 @@ async function updateExtensionBadge(stateInput) {
     const adv = globalThis.NEW_TAB_PRAYER_ENGINE.sanitizePrayerAdv(parseJsonSafe(state.tv_prayer_adv, {}), PRAYER_METHODS);
     const nowTs = Date.now();
     const timeline = buildTimeline(city, adv, nowTs);
-    const next = timeline.find((p) => p.ts > nowTs);
+    const next = timeline.find((p) => p.ts > nowTs && p.key !== 'sunrise');
     if (!next) {
       chrome.action.setBadgeText({ text: '' });
       return;
@@ -245,9 +253,11 @@ async function updateExtensionBadge(stateInput) {
     }
     chrome.action.setBadgeText({ text: badgeText });
 
-    let titleText = `القادمة: ${pName} (${tFormatted}) — بعد ${diffMins} دقيقة`;
-    if (lang === 'en') titleText = `Next: ${pName} (${tFormatted}) — in ${diffMins} min`;
-    else if (lang === 'fr') titleText = `Prochaine: ${pName} (${tFormatted}) — dans ${diffMins} min`;
+    const hours = Math.floor(diffMins / 60);
+    const minutes = String(diffMins % 60).padStart(2, '0');
+    let titleText = `الصلاة القادمة: ${pName} (${tFormatted}) — المتبقي ${hours} ساعة و${minutes} دقيقة`;
+    if (lang === 'en') titleText = `Next: ${pName} (${tFormatted}) — in ${hours} h ${minutes} min`;
+    else if (lang === 'fr') titleText = `Prochaine: ${pName} (${tFormatted}) — dans ${hours} h ${minutes} min`;
 
     chrome.action.setTitle({ title: titleText });
   } catch (e) {
@@ -255,41 +265,39 @@ async function updateExtensionBadge(stateInput) {
   }
 }
 
-async function scheduleAllAlarmsNow() {
-  const state = await getStateFromStorage();
+function desiredAlarms(state, nowTs) {
   const { key: cityKey, city } = resolveActiveCity(state);
   const adv = globalThis.NEW_TAB_PRAYER_ENGINE.sanitizePrayerAdv(parseJsonSafe(state.tv_prayer_adv, {}), PRAYER_METHODS);
-  const nowTs = Date.now();
   const timeline = buildTimeline(city, adv, nowTs);
-
-  await chrome.alarms.clearAll();
+  const alarms = new Map([['BADGE_TICK', { periodInMinutes: 1 }]]);
 
   const adhanEnabled = (state.tv_adhan_enabled ?? '1') === '1';
-  const notify5mEnabled = state.tv_adhan_notify === '1';
-  const remindBeforeEnabled = (state.tv_remind_before ?? '1') === '1';
-  const remindAfterEnabled = state.tv_remind_after == null ? true : state.tv_remind_after === '1';
-  const remindHourlyEnabled = state.tv_remind_hourly === '1';
+  const alertsEnabled = state[NewTabAlertTiming.settingsKey] !== '0';
+  const notify5mEnabled = alertsEnabled && state.tv_adhan_notify === '1';
+  const remindBeforeEnabled = alertsEnabled && (state.tv_remind_before ?? '1') === '1';
+  const remindAfterEnabled = alertsEnabled && (state.tv_remind_after ?? '1') === '1';
+  const remindHourlyEnabled = alertsEnabled && state.tv_remind_hourly === '1';
 
   for (const item of timeline) {
     if (item.key === 'sunrise') continue;
 
     if (item.ts > nowTs && (adhanEnabled || notify5mEnabled)) {
-      chrome.alarms.create(`PRAYER|${cityKey}|${item.key}|${item.ts}`, { when: item.ts });
+      alarms.set(`PRAYER|${cityKey}|${item.key}|${item.ts}`, { when: item.ts });
     }
 
     const pre5Ts = item.ts - 5 * 60 * 1000;
     if (notify5mEnabled && pre5Ts > nowTs) {
-      chrome.alarms.create(`PRE5|${cityKey}|${item.key}|${item.ts}`, { when: pre5Ts });
+      alarms.set(`PRE5|${cityKey}|${item.key}|${item.ts}`, { when: pre5Ts });
     }
 
     const before15Ts = item.ts - REMIND_LEAD_MS;
     if (remindBeforeEnabled && before15Ts > nowTs) {
-      chrome.alarms.create(`REMIND_BEFORE|${cityKey}|${item.key}|${item.ts}`, { when: before15Ts });
+      alarms.set(`REMIND_BEFORE|${cityKey}|${item.key}|${item.ts}`, { when: before15Ts });
     }
 
     const after15Ts = item.ts + REMIND_LEAD_MS;
     if (remindAfterEnabled && after15Ts > nowTs) {
-      chrome.alarms.create(`REMIND_AFTER|${cityKey}|${item.key}|${item.ts}`, { when: after15Ts });
+      alarms.set(`REMIND_AFTER|${cityKey}|${item.key}|${item.ts}`, { when: after15Ts });
     }
   }
 
@@ -297,40 +305,113 @@ async function scheduleAllAlarmsNow() {
     const nextHour = new Date(nowTs);
     nextHour.setMinutes(0, 2, 0);
     nextHour.setHours(nextHour.getHours() + 1);
-    chrome.alarms.create('HOURLY_REMIND', {
+    alarms.set('HOURLY_REMIND', {
       when: nextHour.getTime(),
       periodInMinutes: 60
     });
   }
 
   const focusData = parseJsonSafe(state.tv_focus_v2, null);
-  if (focusData && focusData.run && focusData.run.status === 'running' && focusData.run.endTs > nowTs) {
-    chrome.alarms.create(`POMODORO_DONE|${focusData.run.mode}|${focusData.run.endTs}`, {
-      when: focusData.run.endTs
-    });
+  const run = focusData && focusData.run;
+  const endTs = run && Number(run.endTs);
+  if (run && run.status === 'running' && ['focus', 'short', 'long'].includes(run.mode)
+      && Number.isFinite(endTs) && endTs > 0) {
+    alarms.set(`POMODORO_DONE|${run.mode}|${endTs}`, { when: Math.max(endTs, nowTs + 1000) });
   }
+  return alarms;
+}
 
-  chrome.alarms.create('BADGE_TICK', { periodInMinutes: 1 });
+function alarmCall(method, ...args) {
+  return new Promise((resolve, reject) => {
+    chrome.alarms[method](...args, (result) => {
+      const error = chrome.runtime.lastError;
+      if (error) reject(new Error(error.message));
+      else resolve(result);
+    });
+  });
+}
+
+function isManagedAlarm(name) {
+  return name === 'BADGE_TICK' || name === 'HOURLY_REMIND'
+    || /^(PRAYER|PRE5|REMIND_BEFORE|REMIND_AFTER|POMODORO_DONE)\|/.test(name);
+}
+
+function schedulingDay(state, now) {
+  const { city } = resolveActiveCity(state);
+  const { year, month, day } = zonedDate(city.tz, now);
+  return `${city.tz}|${year}-${month}-${day}`;
+}
+
+let lastScheduledDay;
+async function scheduleAllAlarmsNow() {
+  lastScheduledDay = undefined;
+  const state = await getStateFromStorage();
+  clearExpiredNotifications(state[NewTabAlertTiming.settingsKey] === '0');
+  const now = Date.now();
+  const desired = desiredAlarms(state, now);
+  const existing = new Map((await alarmCall('getAll')).map((alarm) => [alarm.name, alarm]));
+  const changed = [];
+  for (const [name, options] of desired) {
+    const alarm = existing.get(name);
+    if (alarm && alarm.periodInMinutes === options.periodInMinutes) continue;
+    await chrome.alarms.create(name, options);
+    changed.push(name);
+  }
+  // Older Chromium versions return no promise from create(). Check the resulting names
+  // before deleting anything from the previous schedule.
+  if (changed.length) {
+    const created = new Set((await alarmCall('getAll')).map((alarm) => alarm.name));
+    if (changed.some((name) => !created.has(name))) throw new Error('Could not create the full alarm schedule');
+  }
+  for (const name of existing.keys()) {
+    if (isManagedAlarm(name) && !desired.has(name)) await alarmCall('clear', name);
+  }
+  lastScheduledDay = schedulingDay(state, now);
   await updateExtensionBadge(state);
 }
 
-// تُستدعى الجدولة من أكثر من مصدر في نفس اللحظة (تغيّر التخزين + رسالة الواجهة): نُسلسلها
-// حتى لا يمسح تشغيلٌ تنبيهات تشغيلٍ آخر في منتصف العمل.
-let scheduleChain = Promise.resolve();
+let scheduleInFlight;
+let scheduleRequested = false;
 function scheduleAllAlarms() {
-  scheduleChain = scheduleChain.catch(() => {}).then(scheduleAllAlarmsNow);
-  return scheduleChain;
+  scheduleRequested = true;
+  if (!scheduleInFlight) {
+    scheduleInFlight = (async () => {
+      let failure;
+      do {
+        scheduleRequested = false;
+        try {
+          await scheduleAllAlarmsNow();
+          failure = undefined;
+        } catch (error) {
+          failure = error;
+        }
+      } while (scheduleRequested);
+      if (failure) throw failure;
+    })().finally(() => { scheduleInFlight = undefined; });
+  }
+  return scheduleInFlight;
 }
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   try {
     const name = alarm && alarm.name || '';
     const state = await getStateFromStorage();
+    const alertsEnabled = state[NewTabAlertTiming.settingsKey] !== '0';
 
     if (name === 'BADGE_TICK') {
-      await updateExtensionBadge(state);
+      clearExpiredNotifications(!alertsEnabled);
+      if (lastScheduledDay !== schedulingDay(state, Date.now())) await scheduleAllAlarms();
+      else await updateExtensionBadge(state);
       return;
     }
+
+    const now = Date.now();
+    const due = NewTabAlertTiming.alarmDue(name, Number(alarm?.scheduledTime));
+    const focusAlarm = name.startsWith('POMODORO_DONE|');
+    const reminder = /^(PRE5|REMIND_BEFORE|REMIND_AFTER)\|/.test(name);
+    const fresh = reminder ? NewTabAlertTiming.isPrayerReminderFresh(due, now) : NewTabAlertTiming.isFresh(due, now);
+    if (!Number.isFinite(due) || due > now || (!fresh && !focusAlarm)
+        || !desiredAlarms(state, due - 1).has(name)) return;
 
     const lang = ['ar', 'en', 'fr'].includes(state.tv_lang) ? state.tv_lang : 'ar';
     const use24h = state.tv_clock_24h === '1';
@@ -343,17 +424,19 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
       const pName = localizedPrayerName(prayerObj, lang) || prayerKey;
       const tStr = formatClockTime(Number(tsStr), city.tz, use24h, lang);
 
-      if (state.tv_adhan_last !== tsStr) {
-        await chrome.storage.local.set({ tv_adhan_last: tsStr });
+      const notify = alertsEnabled && state.tv_adhan_notify === '1';
+      if (!visibleTab || notify) {
         const title = lang === 'en' ? `It is time for ${pName} prayer 🕋`
           : (lang === 'fr' ? `C’est l’heure de la prière d’${pName} 🕋` : `حان الآن وقت صلاة ${pName} 🕋`);
         const body = lang === 'en' ? `Hayya 'ala-s-Salah — ${city.name} (${tStr})`
           : (lang === 'fr' ? `Hayya 'ala-s-Salah — ${city.name} (${tStr})` : `حي على الصلاة — توقيت ${city.name} (${tStr})`);
 
-        showSystemNotification(`adhan-${tsStr}`, title, body);
-        if (!visibleTab && (state.tv_adhan_enabled ?? '1') === '1') {
+        if (notify) showSystemNotification(`adhan-${tsStr}`, title, body);
+        if (!visibleTab && state.tv_adhan_last !== tsStr && (state.tv_adhan_enabled ?? '1') === '1') {
+          await chrome.storage.local.set({ tv_adhan_last: tsStr });
           await playViaOffscreen({
             kind: 'ADHAN',
+            prayer: prayerKey,
             source: state.tv_adhan_source || 'short',
             volume: Number(state.tv_adhan_volume ?? 80)
           });
@@ -382,6 +465,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     }
 
     if (name.startsWith('REMIND_BEFORE|') || name.startsWith('REMIND_AFTER|')) {
+      if (visibleTab) return;
       const isBefore = name.startsWith('REMIND_BEFORE|');
       const [, cityKey, prayerKey, tsStr] = name.split('|');
       const marker = `${cityKey}|${tsStr}`;
@@ -404,13 +488,12 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
         showSystemNotification(`rem-${name}`, title, msg);
 
-        if (!visibleTab) {
-          await playViaOffscreen({
-            kind: 'REMIND',
-            tone: state.tv_remind_tone || 'salawat',
-            volume: Number(state.tv_remind_volume ?? 70)
-          });
-        }
+        await playViaOffscreen({
+          kind: 'REMIND',
+          prayer: prayerKey,
+          tone: state.tv_remind_tone || 'salawat',
+          volume: Number(state.tv_remind_volume ?? 70)
+        });
       }
       return;
     }
@@ -432,7 +515,17 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     }
 
     if (name.startsWith('POMODORO_DONE|')) {
-      const [, mode] = name.split('|');
+      const [, mode, end] = name.split('|');
+      const endTs = Number(end);
+      if (endTs > Date.now()) return;
+      if (!visibleTab) {
+        const latest = await getStateFromStorage();
+        const focus = parseJsonSafe(latest.tv_focus_v2, null);
+        if (focus?.run?.status !== 'running' || focus.run.mode !== mode || Number(focus.run.endTs) !== endTs) return;
+        const run = NewTabFocus.finish(focus.cfg || {}, focus.run, false);
+        await chrome.storage.local.set({ tv_focus_v2: JSON.stringify({ ...focus, run }) });
+      }
+      if (!fresh || !alertsEnabled) return;
       const isFocus = mode === 'focus';
       let title, body;
       if (lang === 'en') {
@@ -445,14 +538,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
         title = isFocus ? 'انتهت جلسة التركيز بنجاح! 🎯' : 'انتهت فترة الاستراحة ⏱️';
         body = isFocus ? 'أحسنت الإنجاز! خذ قسطاً من الراحة الآن.' : 'استعد لبدء جلسة تركيز جديدة.';
       }
-      showSystemNotification(`pomo-${Date.now()}`, title, body);
-      if (!visibleTab) {
-        const focusData = parseJsonSafe(state.tv_focus_v2, null);
-        const soundOn = !focusData || !focusData.cfg || focusData.cfg.sound !== false;
-        if (soundOn) {
-          await playViaOffscreen({ kind: 'POMODORO', volume: 80 });
-        }
-      }
+      showSystemNotification(`pomo-${endTs}`, title, body);
     }
   } catch (error) {
     console.error('[New Tab Smart] Alarm handler failed:', error);
@@ -474,6 +560,7 @@ chrome.runtime.onInstalled.addListener(() => { scheduleAllAlarms().catch(handleS
 chrome.runtime.onStartup.addListener(() => { scheduleAllAlarms().catch(handleScheduleFailure); });
 
 const ALARM_TRIGGER_KEYS = new Set([
+  NewTabAlertTiming.settingsKey,
   'tv_active_city', 'tv_custom_city', 'tv_prayer_adv',
   'tv_adhan_enabled', 'tv_adhan_notify',
   'tv_remind_before', 'tv_remind_after', 'tv_remind_hourly',

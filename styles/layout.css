@@ -44,6 +44,8 @@
       grid-row: 1 / span 2;
     }
 
+    html body .widget-hidden:not(#_) { display: none !important; }
+
     /* Corner buttons and their popovers always sit just above the footer */
     /* زر قائمة المهام: يبدأ الفوتر من الركن ويجاور شريط أدوات الذكاء مباشرة */
     #tasksBtn { order: 0; flex-shrink: 0; }
@@ -103,7 +105,7 @@
       background: rgba(255, 255, 255, 0.1);
       overflow: hidden;
     }
-    :is(body.theme-light, body.theme-beige) .tasks-progress-track {
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .tasks-progress-track {
       background: rgba(15, 23, 42, 0.1);
     }
     .tasks-progress-fill {
@@ -127,7 +129,7 @@
       gap: 0.25rem;
       transition: all 0.15s ease;
     }
-    :is(body.theme-light, body.theme-beige) .task-filter-btn {
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-filter-btn {
       background: rgba(15, 23, 42, 0.05);
       border-color: rgba(15, 23, 42, 0.12);
     }
@@ -150,15 +152,15 @@
       background: rgba(255, 255, 255, 0.05);
       transition: all 0.15s ease;
     }
-    :is(body.theme-light, body.theme-beige) .task-prio-pill {
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-prio-pill {
       border-color: rgba(15, 23, 42, 0.14);
       background: rgba(15, 23, 42, 0.04);
     }
     .task-prio-pill.is-selected[data-new-priority="high"] { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; color: #f87171; }
     .task-prio-pill.is-selected[data-new-priority="medium"] { background: rgba(245, 158, 11, 0.22); border-color: #f59e0b; color: #fbbf24; }
     .task-prio-pill.is-selected[data-new-priority="normal"] { background: rgb(var(--accent-rgb) / 0.22); border-color: var(--accent-color); color: var(--accent-color); }
-    :is(body.theme-light, body.theme-beige) .task-prio-pill.is-selected[data-new-priority="high"] { color: #b91c1c; }
-    :is(body.theme-light, body.theme-beige) .task-prio-pill.is-selected[data-new-priority="medium"] { color: #b45309; }
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-prio-pill.is-selected[data-new-priority="high"] { color: #b91c1c; }
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-prio-pill.is-selected[data-new-priority="medium"] { color: #b45309; }
 
     .task-item {
       padding: 0.5rem 0.6rem;
@@ -168,7 +170,7 @@
       border-inline-start: 3px solid rgba(255, 255, 255, 0.18);
       transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
     }
-    :is(body.theme-light, body.theme-beige) .task-item {
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-item {
       background: rgba(15, 23, 42, 0.04);
       border-color: rgba(15, 23, 42, 0.12);
       border-inline-start-color: rgba(15, 23, 42, 0.2);
@@ -207,7 +209,7 @@
       transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
     }
     .task-act-btn:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
-    :is(body.theme-light, body.theme-beige) .task-act-btn:hover { background: rgba(15, 23, 42, 0.08); }
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-act-btn:hover { background: rgba(15, 23, 42, 0.08); }
     .task-chip {
       display: inline-flex;
       align-items: center;
@@ -224,11 +226,11 @@
     .task-chip-due { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.32); }
     .task-chip-overdue { background: rgba(239, 68, 68, 0.22); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5); }
     .task-chip-sub { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); }
-    :is(body.theme-light, body.theme-beige) .task-chip-high,
-    :is(body.theme-light, body.theme-beige) .task-chip-overdue { color: #b91c1c; }
-    :is(body.theme-light, body.theme-beige) .task-chip-medium { color: #b45309; }
-    :is(body.theme-light, body.theme-beige) .task-chip-due { color: #0369a1; }
-    :is(body.theme-light, body.theme-beige) .task-chip-sub { background: rgba(15, 23, 42, 0.07); border-color: rgba(15, 23, 42, 0.15); }
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-chip-high,
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-chip-overdue { color: #b91c1c; }
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-chip-medium { color: #b45309; }
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-chip-due { color: #0369a1; }
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-chip-sub { background: rgba(15, 23, 42, 0.07); border-color: rgba(15, 23, 42, 0.15); }
     #tasksPinBtn.is-pinned,
     #taskOptionsToggleBtn.is-active {
       background: var(--accent-color);
@@ -259,7 +261,7 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-inline-start: 2.5px solid rgba(255, 255, 255, 0.15);
     }
-    :is(body.theme-light, body.theme-beige) .task-pinned-row {
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .task-pinned-row {
       background: rgba(15, 23, 42, 0.04);
       border-color: rgba(15, 23, 42, 0.1);
       border-inline-start-color: rgba(15, 23, 42, 0.18);
@@ -279,6 +281,8 @@
     }
     #dashboardMain.custom-layout > .layout-group { display: contents; }
     #dashboardMain.custom-layout .widget-card {
+      transform-origin: top left;
+      scale: var(--card-scale, 1);
       position: absolute;
       margin: 0;
       overflow: hidden;
@@ -544,6 +548,14 @@
     body.view-mode-calm #lowerWidgetsSection > #widgetPrayerRowBar {
       grid-column: 1 !important;
     }
+    @media (max-width: 639px) {
+      body.view-mode-calm #widgetCityHeader,
+      body.view-mode-calm #widgetDatesCalendar,
+      body.view-mode-calm #widgetDigitalClock,
+      body.view-mode-calm #widgetPrayerStatusCards {
+        grid-column: 1 / -1 !important;
+      }
+    }
     body.view-mode-calm #viewModeBtn {
       background: var(--accent-color);
       color: #0f172a;
@@ -552,3 +564,5 @@
     body.view-mode-calm #viewModeBtn i {
       color: #0f172a !important;
     }
+
+.layout-shape-handle { bottom: 6px; right: 6px; cursor: nwse-resize; }

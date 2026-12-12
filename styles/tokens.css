@@ -106,8 +106,27 @@
       --modal-bg: rgba(255, 255, 255, 0.98);
     }
 
-    /* 7. Theme Beige (الثيم البيج الدافئ) */
+    /* 7. Ivory and olive, saved under the original beige preset key */
     body.theme-beige {
+      --accent-color: #35634f;
+      --accent-rgb: 53 99 79;
+      --glow-color: rgb(53 99 79 / .19);
+      --bg-gradient: linear-gradient(160deg, #f6f5ed, #e9ece4 78%, #e5eae2);
+      --panel-bg: #fffef8;
+      --panel-border: #dce2d7;
+      --card-subtle-bg: #f2f4ec;
+      --dock-bg: #fafbf4;
+      --dock-border: #d6ded2;
+      --dock-pill-bg: #eef2e9;
+      --dock-pill-text: #24382e;
+      --dock-pill-border: #dfe7da;
+      --text-main: #21372c;
+      --clock-num-color: #21372c;
+      --modal-bg: #fffef8;
+    }
+
+    /* 8. Warm Desert */
+    body.theme-desert {
       --accent-color: #b45309;
       --accent-rgb: 180 83 9;
       --glow-color: rgba(180, 83, 9, 0.22);
@@ -389,11 +408,11 @@
     }
 
     /* Light themes: translucent white fills/borders are invisible on light panels */
-    :is(body.theme-light, body.theme-beige) .bg-white\/5 { background-color: rgba(15, 23, 42, 0.05); }
-    :is(body.theme-light, body.theme-beige) .bg-white\/10,
-    :is(body.theme-light, body.theme-beige) .hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, 0.09); }
-    :is(body.theme-light, body.theme-beige) .border-white\/10,
-    :is(body.theme-light, body.theme-beige) .border-white\/20 { border-color: rgba(15, 23, 42, 0.14); }
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .bg-white\/5 { background-color: rgba(15, 23, 42, 0.05); }
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .bg-white\/10,
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, 0.09); }
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .border-white\/10,
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .border-white\/20 { border-color: rgba(15, 23, 42, 0.14); }
 
     /* تكبير الخطوط: --fs للمقاس العام، و--wfs لمقاس كل بطاقة/شريط على حدة */
     :root { --fs: 1.12; --wfs: 1; }

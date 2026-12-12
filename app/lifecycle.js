@@ -15,6 +15,8 @@
           renderClock(now);
         }
         renderPrayers(now);
+        syncTimeAdhkar(now);
+        if (!hidden) renderFastingBadge(now);
 
         const dateKey = localDateKey(now);
         if (dateKey !== renderedDateKey) {
@@ -25,7 +27,9 @@
 
         if (now.getHours() !== lastDhikrHour) {
           lastDhikrHour = now.getHours();
-          setQuickDhikr(lastDhikrHour);
+          if (activeAdhkarPeriod === 'general') {
+            setQuickDhikr(lastDhikrHour);
+          }
         }
       } finally {
         const delay = document.hidden ? 5000 : (1000 - (Date.now() % 1000) + 5);
@@ -48,7 +52,7 @@
     // كل الأزرار تعتمد على data-action بدل onclick المضمّن، وتُربط بمستمع واحد
     const ACTIONS = {
       togglePopover, closeAllPopovers, displayRandomAyah,
-      nextQuickDhikr, incrementDhikrCounter, incrementTasbih, resetTasbih, setTasbihZikr,
+      nextQuickDhikr, toggleAdhkarMode, incrementDhikrCounter, incrementTasbih, resetTasbih, setTasbihZikr,
       setThemePreset, addNewTask, addPinnedTask, toggleTask, deleteTask, toggleTasksExpand,
       setTaskFilter, toggleNewTaskOptions, selectNewTaskPriority, toggleTasksPinned,
       startEditTask, cancelEditTask, saveEditTask, moveTaskUp, moveTaskDown,
@@ -128,8 +132,7 @@
 
     // --- 20. مؤقت التركيز (Pomodoro) — تحكم كامل، يعمل بالطابع الزمني ويستمر بين التبويبات ---
     const FOCUS_KEY = 'tv_focus_v2';
-    const FOCUS_DEFAULTS = { focus: 25, short: 5, long: 15, rounds: 4, autoStart: false, sound: true, titleTime: true, dimRest: true };
-    const FOCUS_LIMITS = { focus: [1, 180], short: [1, 60], long: [1, 90], rounds: [1, 12] };
+    const { defaults: FOCUS_DEFAULTS, clamp: clampFocusValue } = NewTabFocus;
     const FOCUS_LABELS = { focus: 'تركيز', short: 'استراحة قصيرة', long: 'استراحة طويلة' };
     const RING_LEN = 2 * Math.PI * 44;
     let focusCfg = Object.assign({}, FOCUS_DEFAULTS);
@@ -140,20 +143,7 @@
     const tr = (text) => (window.I18N ? window.I18N.t(text) : text);
 
     function newFocusRun(mode = 'focus', round = 1) {
-      const ms = focusCfg[mode] * 60000;
-      const prev = focusRun || {};
-      const day = localDateKey();
-      const sameDay = prev.day === day;
-      return {
-        mode, round, status: 'idle', endTs: 0, remainingMs: ms, totalMs: ms,
-        day, doneToday: sameDay ? (prev.doneToday || 0) : 0, doneMinutes: sameDay ? (prev.doneMinutes || 0) : 0
-      };
-    }
-
-    function clampFocusValue(key, value) {
-      const [lo, hi] = FOCUS_LIMITS[key];
-      const n = Math.round(Number(value));
-      return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : FOCUS_DEFAULTS[key];
+      return NewTabFocus.createRun(focusCfg, focusRun, mode, round);
     }
 
     function saveFocus() {
@@ -164,7 +154,7 @@
       const saved = store.getJSON(FOCUS_KEY, null);
       if (saved && saved.cfg) {
         ['focus', 'short', 'long', 'rounds'].forEach((k) => { focusCfg[k] = clampFocusValue(k, saved.cfg[k]); });
-        ['autoStart', 'sound', 'titleTime', 'dimRest'].forEach((k) => {
+        ['autoStart', 'titleTime', 'dimRest'].forEach((k) => {
           focusCfg[k] = typeof saved.cfg[k] === 'boolean' ? saved.cfg[k] : FOCUS_DEFAULTS[k];
         });
       }
@@ -204,8 +194,7 @@
     function dotsHtml() {
       let html = '';
       for (let i = 1; i <= focusCfg.rounds; i++) {
-        const cls = i < focusRun.round || (i === focusRun.round && focusRun.mode !== 'focus' && focusRun.mode !== 'long' && false)
-          ? 'done' : (i === focusRun.round && focusRun.mode === 'focus' ? 'now' : (i < focusRun.round ? 'done' : ''));
+        const cls = i < focusRun.round ? 'done' : (i === focusRun.round && focusRun.mode === 'focus' ? 'now' : '');
         html += `<span class="pomo-dot ${cls}"></span>`;
       }
       return html;
@@ -260,7 +249,10 @@
         setRing($('focusBar'), frac);
         const fi = $('focusToggleIcon');
         if (fi) fi.className = iconCls;
-        const fb = $('focusToggleBtn'); if (fb) fb.title = tr(running ? 'إيقاف مؤقت' : (focusRun.status === 'paused' ? 'استئناف' : 'ابدأ'));
+        const fb = $('focusToggleBtn'); if (fb) {
+          fb.title = tr(running ? 'إيقاف مؤقت' : (focusRun.status === 'paused' ? 'استئناف' : 'ابدأ'));
+          $('focusToggleText').textContent = fb.title;
+        }
         document.querySelectorAll('[data-focus-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.focusTab === focusRun.mode));
         const sl = $('focusSessionLabel');
         if (sl) {
@@ -320,7 +312,6 @@
     function togglePomodoro() {
       if (!focusRun) return;
       if (focusRun.status === 'running') pauseFocus(); else startFocus();
-      ensureAudioCtx();
       renderPomodoro();
     }
 
@@ -365,31 +356,18 @@
         return;
       }
       const finished = focusRun.mode;
-      let nextMode = 'focus';
-      let nextRound = focusRun.round;
-      if (finished === 'focus') {
-        if (!skipped) {
-          focusRun.doneToday += 1;
-          focusRun.doneMinutes += Math.round(focusRun.totalMs / 60000);
-        }
-        nextMode = focusRun.round >= focusCfg.rounds ? 'long' : 'short';
-      } else if (finished === 'short') {
-        nextRound = Math.min(focusCfg.rounds, focusRun.round + 1);
-      } else {
-        nextRound = 1;
-      }
-      const stats = { doneToday: focusRun.doneToday, doneMinutes: focusRun.doneMinutes };
-      focusRun = newFocusRun(nextMode, nextRound);
-      Object.assign(focusRun, stats);
+      const announce = !skipped && NewTabAlertTiming.isFresh(focusRun.endTs);
+      focusRun = NewTabFocus.finish(focusCfg, focusRun, skipped);
 
-      if (!skipped) {
-        showNoticeToast(
+      if (announce) {
+        if (alertsEnabled()) showNoticeToast(
           finished === 'focus' ? 'انتهت جلسة التركيز — استرح الآن.' : 'انتهت الاستراحة — هيا نعود لجلسة تركيز جديدة!',
           finished === 'focus' ? 'fa-hourglass-start' : 'fa-brain', 60000
         );
-        if (focusCfg.sound) playReminderSound().then((played) => { adhanAutoplayBlocked = !played; });
       }
-      if (focusCfg.autoStart && !skipped) startFocus(); else { saveFocus(); setFocusDim(false); ensureFocusTimer(); }
+      saveFocus();
+      setFocusDim(focusRun.status === 'running' && focusCfg.dimRest);
+      ensureFocusTimer();
     }
 
     function pomodoroNext() {
@@ -475,9 +453,10 @@
         if (el && el.matches && el.matches('[data-focus-cfg]')) onFocusCfgChange(el);
       });
       // مزامنة بين تبويبات متعددة
-      window.addEventListener('storage', (e) => {
-        if (e.key !== FOCUS_KEY) return;
+      store.subscribe(FOCUS_KEY, () => {
         loadFocus();
+        ensureFocusTimer();
+        if (focusRun.status !== 'running') setFocusDim(false);
         syncFocusInputs();
         lastFocusDotsKey = '';
         renderPomodoro();
@@ -564,6 +543,7 @@
         showNoticeToast('تعذر تأكيد حذف الإعدادات من التخزين. لم تتم إعادة تحميل الصفحة.', 'fa-triangle-exclamation', 8000);
         return;
       }
+      localStorage.removeItem('newTabGuideOpenCount');
       try { await fileDb.clear(); }
       catch (error) { console.warn('[New Tab Smart] Could not clear custom audio files:', error); }
       showNoticeToast('أُرجعت الإعدادات الافتراضية، جارٍ إعادة تحميل الصفحة...', 'fa-rotate-left', 8000);
@@ -571,7 +551,6 @@
     }
 
     // --- 23. إشعارات المتصفح قبل الصلاة بـ 5 دقائق ---
-    const ADHAN_NOTIFY_KEY = 'tv_adhan_notify';
     const NOTIFY_5MIN_KEY = 'tv_notify_before_5m_last';
     let adhanNotifyEnabled = false;
 
@@ -583,23 +562,21 @@
       return 'Notification' in window || hasExtNotifications();
     }
 
-    function showDesktopNotification(title, body) {
-      if (!adhanNotifyEnabled || !canUseNotifications()) return;
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification(tr(title), { body: tr(body), icon: 'icons/icon-128.png', dir: I18N.dir(), lang: I18N.lang(), tag: 'smart-newtab-prayer' });
-          return;
-        } catch (e) { /* الانتقال إلى إشعارات الإضافة */ }
-      }
+    function showDesktopNotification(title, body, id = `smart-newtab-${Date.now()}`) {
+      if (!alertsEnabled() || !adhanNotifyEnabled || !canUseNotifications()) return;
       if (hasExtNotifications()) {
         try {
-          chrome.notifications.create(`smart-newtab-${Date.now()}`, {
+          chrome.notifications.create(id, {
             type: 'basic',
             iconUrl: chrome.runtime.getURL('icons/icon-128.png'),
             title: tr(title),
             message: tr(body)
           });
+          return;
         } catch (e) {}
+      }
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(tr(title), { body: tr(body), icon: 'icons/icon-128.png', dir: I18N.dir(), lang: I18N.lang(), tag: id });
       }
     }
 
@@ -608,13 +585,15 @@
       const status = $('adhanNotifyStatus');
       let btnLabel = 'تفعيل';
       let statusText = 'الإشعارات موقوفة.';
-      if (!canUseNotifications()) {
+      if (!alertsEnabled()) {
+        statusText = tr('التنبيهات موقوفة من المفتاح العام.');
+      } else if (!canUseNotifications()) {
         btnLabel = 'غير مدعوم';
         statusText = 'المتصفح لا يدعم إشعارات النظام (استخدم تنبيه ربع الساعة بالبدل).';
-      } else if (Notification.permission === 'denied') {
+      } else if (!hasExtNotifications() && Notification.permission === 'denied') {
         btnLabel = 'محجوب';
         statusText = 'الحُجب من إعدادات الموقع في المتصفح — فعّله من أيقونة القفل في شريط العنوان.';
-      } else if (Notification.permission === 'granted') {
+      } else if (hasExtNotifications() || Notification.permission === 'granted') {
         if (adhanNotifyEnabled) { btnLabel = 'مفعّل ✓'; statusText = 'سنُنبّهك قبل كل صلاة بـ 5 دقائق (الشروق مسنثنى).'; }
       }
       if (btnText) btnText.textContent = btnLabel;
@@ -622,8 +601,8 @@
     }
 
     async function toggleAdhanNotify() {
-      if (!canUseNotifications()) { syncAdhanNotifyButton(); return; }
-      if (Notification.permission === 'default') {
+      if (!alertsEnabled() || !canUseNotifications()) { syncAdhanNotifyButton(); return; }
+      if (!hasExtNotifications() && Notification.permission === 'default') {
         const perm = await Notification.requestPermission();
         if (perm !== 'granted') {
           syncAdhanNotifyButton();
@@ -648,14 +627,14 @@
     }
 
     // تنبيه 5 دقائق كخطوة إضافية داخل حلقة التذكير (تعمل والإشعارات مفعّلة فقط)
-    function checkAdhanNotify5min(prev, next, nowTs) {
+    function checkAdhanNotify5min(next, nowTs) {
       if (!adhanNotifyEnabled || !next || PRAYERS[next.index].key === 'sunrise') return;
       const marker = `${activeCityKey}|n5|${next.ts}`;
-      const due = nowTs >= next.ts - 5 * 60 * 1000 && nowTs < next.ts - 5 * 60 * 1000 + ADHAN_MAX_LATE_MS;
+      const due = NewTabAlertTiming.isPrayerReminderFresh(next.ts - 5 * 60 * 1000, nowTs);
       if (!due || store.get(NOTIFY_5MIN_KEY) === marker) return;
       store.set(NOTIFY_5MIN_KEY, marker);
       const when = new Date(next.ts).toLocaleTimeString(I18N.lang() === 'ar' ? 'ar-SA' : I18N.locale(), { hour: '2-digit', minute: '2-digit' });
-      showDesktopNotification(`بقيت 5 دقائق لصلاة ${PRAYERS[next.index].name}`, `الأذان عند ${when} — استعد للصلاة.`);
+      showDesktopNotification(`بقيت 5 دقائق لصلاة ${PRAYERS[next.index].name}`, `الأذان عند ${when} — استعد للصلاة.`, `pre5-${next.ts}`);
     }
 
     // --- 24. اختصارات لوحة المفاتيح وتلميحاتها ---
@@ -995,7 +974,7 @@
         const MIN = 24;
         const gapFor = (size) => Math.max(3, Math.round(size * 0.2));
         // أصغر عرض مريح لعرض كل الأيقونات في سطر واحد: يتقلّص شريط الذكاء ليفسح له المجال
-        const COMFY = 30;
+        const COMFY = window.innerWidth >= 1600 ? MAX : 30;
         const needed = Math.ceil(n * COMFY + (n - 1) * gapFor(COMFY) + padX);
         dock.style.minWidth = `min(${needed}px, 100%)`;
         const avail = dock.clientWidth - padX;
@@ -1623,6 +1602,7 @@
       store.subscribe(['tv_theme_preset', 'tv_custom_color'], () => {
         try { loadSavedTheme(); } catch (e) {}
       });
+      store.subscribe(CLOCK_ART_KEY, applyDigitalClockArtwork);
       store.subscribe(['tv_active_city', 'tv_custom_city', 'tv_prayer_adv'], () => {
         try {
           const savedCustom = store.getJSON('tv_custom_city', null);
@@ -1654,15 +1634,56 @@
       });
     }
 
+    async function setupQuickGuide() {
+      $('releaseVersion').textContent = globalThis.chrome?.runtime?.getManifest()?.version || '';
+      if (window.top !== window) return;
+      const claimGuide = () => {
+        const key = 'newTabGuideOpenCount';
+        const opens = Number(localStorage.getItem(key));
+        if (opens >= 2) return false;
+        localStorage.setItem(key, '2');
+        return true;
+      };
+      const show = navigator.locks ? await navigator.locks.request('new-tab-guide', claimGuide) : claimGuide();
+      if (!show) return;
+      const city = $('guideCity');
+      for (const [key, item] of Object.entries(citiesDatabase)) {
+        if (cityVisibleByDefault(key)) city.add(new Option(item.name, key));
+      }
+      city.value = activeCityKey;
+      city.onchange = () => selectCity(city.value);
+      const theme = $('guideTheme');
+      theme.replaceChildren(...Array.from($('themePresetSelect').options, option => option.cloneNode(true)));
+      theme.value = $('themePresetSelect').value;
+      theme.onchange = () => setThemePreset(theme.value, false);
+      for (const [guideId, settingId] of [['guideAlerts', 'alertsEnabledToggle'], ['guideAdhan', 'adhanEnabledToggle'],
+        ['guideClockArt', 'digitalClockArtToggle']]) {
+        const control = $(guideId);
+        const setting = $(settingId);
+        control.checked = setting.checked;
+        control.onchange = () => {
+          setting.checked = control.checked;
+          setting.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+      }
+      $('quickGuide').addEventListener('keydown', event => event.stopPropagation());
+      $('quickGuide').showModal();
+    }
+
     async function init() {
       try {
-        await store.hydrate();
-      if (globalThis.NewTabMigrations) globalThis.NewTabMigrations.runMigrations(store);
+        await withTaskStorageLock(async () => {
+          await store.hydrate();
+          await NewTabMigrations.runMigrations(store);
+        });
         ayahTranslationCache = store.getJSON(AYAH_TRANS_CACHE_KEY, {}) || {};
       } catch (error) { reportStorageFailure(error, 'initial hydration'); }
       runStep(buildCustomizationControls);
       runStep(setupEventListeners);
       runStep(setupFooterHeightSync);
+      runStep(setupSettingsNavigation);
+      runStep(setupThemeControls);
+      runStep(setupShareSettings);
       runStep(loadSavedTheme);
       runStep(loadUiScale);
       runStep(setupDisplaySettings);
@@ -1676,7 +1697,9 @@
       runStep(setupShortcutHints);
       runStep(setupKeyboardShortcuts);
       runStep(setupWeatherTooltips);
+      runStep(setupFocusExtras);
       runStep(setupPomodoro);
+      runStep(setupTafsir);
       runStep(setupSocialDockFit);
       runStep(setupLanguage);
       runStep(setupDockItemsManager);
@@ -1684,14 +1707,11 @@
       runStep(setupOpenLinksMode);
       runStep(setupViewMode);
       runStep(() => {
-        const savedCustomCity = store.getJSON('tv_custom_city', null);
-        if (isValidCustomCity(savedCustomCity)) {
-          const isYemen = savedCustomCity.tz === 'Asia/Aden' || /اليمن|yemen/i.test(savedCustomCity.region || '');
-          if (isYemen && savedCustomCity.method === 'ummalqura') {
-            savedCustomCity.method = 'mwl';
-            store.setJSON('tv_custom_city', savedCustomCity);
-          }
-          citiesDatabase.user_custom = savedCustomCity;
+        const savedCity = store.getJSON('tv_custom_city', null);
+        if (isValidCustomCity(savedCity)) {
+          const city = NewTabMigrations.normalizeLegacyCity(savedCity);
+          if (city !== savedCity) store.setJSON('tv_custom_city', city);
+          citiesDatabase.user_custom = city;
         }
       });
       runStep(loadTasks);
@@ -1730,6 +1750,7 @@
         }
       });
       runStep(() => { if (hasChromeStorage && chrome.runtime && chrome.runtime.sendMessage) chrome.runtime.sendMessage({ action: 'SYNC_ALARMS' }).catch(() => {}); });
+      await setupQuickGuide();
       runStep(tick);
       setInterval(() => { if (!document.hidden && !ayahPlaying) displayRandomAyah(); }, 300000);
       setInterval(() => { if (!document.hidden) checkDailyTasksReset(); }, 60000);

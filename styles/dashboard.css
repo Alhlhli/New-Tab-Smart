@@ -1,0 +1,519 @@
+/* The dashboard uses a light surface hierarchy and reserves the strongest
+   contrast for the clock, the next prayer, and active controls. */
+body {
+  --dashboard-radius: 1.15rem;
+  --dashboard-shadow: 0 4px 18px rgb(0 0 0 / .13);
+  --dashboard-line: color-mix(in srgb, var(--text-main) 16%, transparent);
+  --dashboard-control: color-mix(in srgb, var(--text-main) 6%, var(--panel-bg));
+  --dashboard-action-ink: #101714;
+}
+
+body.theme-beige {
+  --dashboard-shadow: 0 4px 16px rgb(29 54 40 / .065);
+  --dashboard-action-ink: #fffef8;
+}
+
+body:is(.theme-light, .theme-desert) { --dashboard-action-ink: white; }
+
+html:has(body.theme-beige) { scrollbar-color: #a5b6ac transparent; }
+
+#dashboardToolbar {
+  position: relative;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr minmax(12rem, clamp(26rem, 34vw, 54rem)) 1fr;
+  grid-template-areas: "start search end";
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  margin: 0 auto .55rem;
+  padding: .4rem .5rem;
+  background: var(--dock-bg);
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dashboard-radius);
+  box-shadow: var(--dashboard-shadow);
+  flex: none;
+}
+
+.dashboard-tools { display: flex; gap: .25rem; align-items: center; }
+.dashboard-tools-start { grid-area: start; justify-self: start; }
+.dashboard-tools-end { grid-area: end; justify-self: end; }
+
+#dashboardToolbar .corner-btn {
+  min-height: 2.35rem;
+  padding: .35rem .55rem;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  box-shadow: none;
+  background: transparent;
+  white-space: nowrap;
+}
+
+#dashboardToolbar .corner-btn:hover,
+#dashboardToolbar .corner-btn:focus-visible {
+  background: var(--dashboard-control);
+  border-color: var(--dashboard-line);
+  transform: none;
+}
+
+#dashboardToolbar .kbd-hint { display: none; }
+
+#dashboardToolbar #googleSearchBar {
+  grid-area: search;
+  direction: inherit;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+  min-height: 2.45rem;
+  padding: .18rem .25rem .18rem .35rem;
+  padding-inline-start: .75rem;
+  border: 1px solid var(--dashboard-line);
+  border-radius: .72rem;
+  background: var(--dashboard-control);
+  box-shadow: none;
+}
+
+#dashboardToolbar #googleSearchBar:focus-within { border-color: var(--accent-color); }
+#googleSearchBar input { color: var(--text-main); }
+#googleSearchBar input::placeholder { color: var(--text-main); opacity: .68; }
+#googleSearchBar button { color: var(--dashboard-action-ink); }
+body:is(.theme-beige, .theme-desert) .bg-accent.text-slate-950 { color: var(--dashboard-action-ink); }
+
+html body #dashboardMain,
+html body #mainFooter { width: 100%; margin-inline: auto; }
+
+html body #dashboardMain {
+  height: auto !important;
+  min-height: 0 !important;
+  gap: .7rem !important;
+  padding: .15rem .2rem .65rem !important;
+  transition: none !important;
+  scrollbar-color: color-mix(in srgb, var(--accent-color) 42%, transparent) transparent;
+}
+
+html body #dashboardMain .layout-group { gap: .7rem !important; }
+
+#dashboardMain .widget-card:is(.tv-panel, .tv-accent-panel),
+#widgetPrayerStatusCards > div {
+  border: 1px solid var(--panel-border);
+  border-radius: var(--dashboard-radius);
+  background: var(--panel-bg);
+  box-shadow: var(--dashboard-shadow);
+}
+
+#dashboardMain #widgetDatesCalendar { border-inline-start: 1px solid var(--panel-border); }
+#dashboardMain #widgetRamadanCountdown {
+  background: color-mix(in srgb, var(--accent-color) 6%, var(--panel-bg));
+}
+#widgetRamadanCountdown .fa-moon { color: var(--accent-color); }
+#widgetRamadanCountdown .fa-moon::before { text-shadow: none; }
+
+#dashboardMain #widgetDigitalClock[data-clock-art="on"] {
+  --clock-num-color: #fffaf0;
+  --accent-color: #ead9ac;
+  --accent-rgb: 234 217 172;
+  --panel-border: rgb(234 217 172 / .19);
+  color: #fffaf0;
+  background:
+    linear-gradient(105deg, rgb(14 34 27 / .23), rgb(14 34 27 / .52) 53%, rgb(14 34 27 / .85)),
+    #142f25 url("../images/clock-courtyard.jpg") center 46% / cover no-repeat;
+}
+
+#widgetDigitalClock[data-clock-art="on"] > div:first-child { border-color: rgb(255 250 240 / .18); }
+#widgetDigitalClock[data-clock-art="on"] .time-digits-container { font-variant-numeric: tabular-nums; }
+#widgetDigitalClock[data-clock-art="on"] .colon-pulse { animation: none; opacity: .76; }
+#widgetDigitalClock[data-clock-art="on"] .time-digits-container span { text-shadow: 0 2px 12px rgb(8 19 15 / .48); }
+
+#widgetPrayerStatusCards > .next-prayer-panel {
+  background: color-mix(in srgb, var(--accent-color) 12%, var(--panel-bg));
+  border-color: color-mix(in srgb, var(--accent-color) 36%, var(--panel-border));
+}
+
+.prayer-countdown {
+  background: var(--accent-color);
+  color: var(--dashboard-action-ink);
+  line-height: 1.25;
+}
+.prayer-elapsed {
+  background: var(--card-subtle-bg);
+  border: 1px solid var(--panel-border);
+}
+
+#widgetPrayerStatusCards .prayer-countdown > span:first-child,
+#widgetPrayerStatusCards .prayer-elapsed > span:first-child { opacity: 1; }
+
+#widgetPrayerStatusCards :is(#nextPrayerCountdown, #prevPrayerElapsed) {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#dashboardMain #widgetAyahCard > div:last-child,
+#dashboardMain #ayahSurahBadge {
+  background: var(--card-subtle-bg);
+  border-color: var(--panel-border);
+}
+
+#dashboardMain #ayahQuranicText {
+  --tw-drop-shadow: none;
+  filter: none;
+  text-wrap: pretty;
+}
+
+#dashboardMain #tasbihCenterBtn {
+  background: var(--accent-color);
+  color: var(--dashboard-action-ink);
+  box-shadow: none !important;
+}
+
+#dashboardMain #quickDhikrCount { color: inherit; background: rgb(255 255 255 / .22); }
+#dashboardMain #widgetDhikrCard > .my-auto {
+  justify-content: safe center !important;
+  overflow-y: auto;
+  scrollbar-color: color-mix(in srgb, var(--accent-color) 32%, transparent) transparent;
+}
+#dashboardMain #pomodoroWidget .pomo-btn2.primary { color: var(--dashboard-action-ink); }
+
+#dashboardMain .share-card-btn,
+#openPrayerScheduleBtn {
+  background-color: var(--card-subtle-bg);
+  border-color: var(--panel-border);
+  box-shadow: none;
+}
+#dashboardMain .share-card-btn:hover,
+#openPrayerScheduleBtn:hover {
+  background-color: color-mix(in srgb, var(--accent-color) 18%, var(--panel-bg));
+  color: var(--accent-color);
+  transform: none;
+}
+
+html body #prayersRowGrid .prayer-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon name" "icon time";
+  align-content: center;
+  align-items: center;
+  gap: .12rem .5rem !important;
+  padding: .42rem .52rem !important;
+  min-height: 3.35rem !important;
+  border-radius: .72rem;
+  border: 1px solid var(--panel-border);
+}
+
+#prayersRowGrid .pt-name { grid-area: name; }
+#prayersRowGrid .pt-time { grid-area: time; justify-self: start; }
+#prayersRowGrid .prayer-tile .pt-icon {
+  grid-area: icon;
+  color: var(--accent-color);
+  filter: none;
+}
+
+#prayersRowGrid .prayer-tile.is-next {
+  background: color-mix(in srgb, var(--accent-color) 12%, var(--panel-bg));
+  border-color: var(--accent-color);
+  box-shadow: none;
+  transform: none;
+}
+
+html body #prayersRowGrid .pt-badge {
+  position: static;
+  grid-column: 2;
+  justify-self: start;
+  padding: .02rem .38rem !important;
+  transform: none;
+  box-shadow: none;
+  color: var(--dashboard-action-ink);
+}
+
+#mainFooter :is(.footer-dock, .corner-btn) {
+  border-radius: .85rem;
+  box-shadow: var(--dashboard-shadow);
+}
+
+.dashboard-theme-option { color: #274b3b; background: #f6f5ed; border-color: #bacabc; }
+.dashboard-theme-option:hover { background: #e9ece4; }
+.dashboard-theme-option > span:first-child { background: #35634f; }
+.dashboard-theme-option-desert { color: #7d401a; background: #f9efde; border-color: #d8b68c; }
+.dashboard-theme-option-desert:hover { background: #f3e0c5; }
+.dashboard-theme-option-desert > span:first-child { background: #b45309; }
+#themePopover [aria-pressed="true"] { outline: 2px solid var(--accent-color); outline-offset: 1px; }
+
+#settingsPopover { width: min(calc(100vw - 1.5rem), 31rem); }
+.settings-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--modal-bg);
+  padding: .6rem 0 .45rem;
+}
+.settings-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#settingsPopover [role="tab"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .14rem;
+  min-width: 0;
+  padding-inline: .12rem;
+  line-height: 1.2;
+}
+#settingsPopover [role="tab"]:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+#settingsPopover .settings-tab.is-active { color: var(--dashboard-action-ink); }
+.settings-subheading { display: block; margin: .35rem 0; font-weight: 800; }
+#backupStatus:empty { margin: 0; }
+
+#dashboardToolbar :focus-visible,
+#dashboardMain :focus-visible,
+#mainFooter :focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  #dashboardToolbar .dashboard-tools .corner-btn > span:not([id]) { display: none; }
+
+  html body #dashboardMain:not(.custom-layout) #topRowSection {
+    height: clamp(4.1rem, 8.6vh, 4.85rem);
+    flex-basis: clamp(4.1rem, 8.6vh, 4.85rem) !important;
+  }
+
+  html body #dashboardMain:not(.custom-layout) #lowerWidgetsSection {
+    flex-basis: 25rem !important;
+    min-height: 25rem !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr) minmax(0, 1fr);
+    grid-template-rows: max-content minmax(16rem, 1fr) !important;
+  }
+
+  #dashboardMain:not(.custom-layout) #lowerWidgetsSection > #widgetPrayerRowBar { grid-area: 1 / 1 / 2 / -1; }
+  #dashboardMain:not(.custom-layout) #lowerWidgetsSection > #widgetAyahCard { grid-area: 2 / 2; }
+  #dashboardMain:not(.custom-layout) #lowerWidgetsSection > #widgetDhikrCard { grid-area: 2 / 1; }
+  #dashboardMain:not(.custom-layout) #lowerWidgetsSection > #widgetWeatherCard { grid-area: 2 / 3; }
+
+  #dashboardMain #widgetDhikrCard #quickDhikrText {
+    font-family: 'Amiri', serif;
+    font-size: calc(clamp(1.05rem, 1.4vw, 1.35rem) * var(--ui-scale, 1) * var(--wfs, 1)) !important;
+    line-height: 1.45 !important;
+  }
+  #dashboardMain #widgetDhikrCard #tasbihCenterBtn { padding-block: .42rem !important; }
+
+  #dashboardMain #weatherSevenDaysGrid > [data-weather-day]:not([data-weather-day="0"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    gap: .08rem .24rem;
+    border-radius: .58rem;
+  }
+  #weatherSevenDaysGrid > [data-weather-day]:not([data-weather-day="0"]) > div {
+    margin: 0;
+    font-size: .65rem;
+  }
+  #weatherSevenDaysGrid > [data-weather-day]:not([data-weather-day="0"]) > div:last-child {
+    grid-column: 1 / -1;
+  }
+  #weatherSevenDaysGrid [data-weather-day="0"] > .min-w-0 > span:nth-child(2) { display: none; }
+  #weatherSevenDaysGrid [data-weather-day="0"] .font-mono { margin-top: .05rem; }
+  #weatherSevenDaysGrid [data-weather-day="0"] .text-2xl { font-size: 1.05rem; line-height: 1; }
+  #weatherSevenDaysGrid .font-mono > span { font-size: .65rem; }
+
+  html body.view-mode-calm #dashboardMain #lowerWidgetsSection {
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  #dashboardToolbar :is(#googleBtn, #settingsBtn) > span:not([id]) { display: inline !important; }
+  #dashboardMain #weatherMetricsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  #dashboardMain #weatherMetricsGrid .weather-metric-tile { align-items: flex-start; }
+  #dashboardMain #windVal { white-space: nowrap; font-size: .68rem !important; }
+}
+
+@media (min-width: 1650px) {
+  html body #dashboardMain,
+  html body #dashboardMain .layout-group { gap: clamp(.8rem, .7vw, 1.25rem) !important; }
+  html body #dashboardMain:not(.custom-layout) #topRowSection {
+    height: clamp(4.75rem, 8vh, 6rem);
+    flex-basis: clamp(4.75rem, 8vh, 6rem) !important;
+  }
+  html body #prayersRowGrid .prayer-tile { padding: .6rem .85rem !important; }
+  html body #prayersRowGrid .pt-name { font-size: .98rem !important; }
+  html body #prayersRowGrid .pt-time { font-size: 1.12rem !important; }
+  #dashboardMain #weatherSevenDaysGrid :is(.font-mono > span, .text-\[11px\]) { font-size: .84rem; }
+  html body #prayersRowGrid .prayer-tile,
+  #dashboardMain #weatherSevenDaysGrid > [data-weather-day]:not([data-weather-day="0"]) {
+    grid-template-columns: auto auto;
+    justify-content: center !important;
+    column-gap: .55rem;
+  }
+  html body #widgetPrayerStatusCards :is(#nextPrayerCountdown, #prevPrayerElapsed) {
+    font-size: clamp(1.2rem, 1.35vw, 1.85rem) !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  html body { width: 100% !important; }
+  #dashboardToolbar {
+    position: sticky;
+    top: .3rem;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "start end" "search search";
+  }
+  #dashboardToolbar .dashboard-tools .corner-btn > span:not([id]) { display: none; }
+  #dashboardToolbar .corner-btn { min-width: 2.2rem; justify-content: center; }
+  html body #dashboardMain { flex: 0 0 auto !important; overflow: visible !important; }
+  #dashboardMain #widgetDigitalClock { min-height: 9.8rem; }
+  #lowerWidgetsSection > #widgetPrayerRowBar { order: -2; }
+  #mainFooter { padding-block: .35rem; }
+}
+
+@media (max-width: 639px) {
+  #dashboardToolbar { gap: .38rem !important; }
+  #dashboardToolbar .dashboard-tools { gap: .1rem; }
+  #dashboardToolbar .corner-btn { padding-inline: .38rem; }
+  #widgetPrayerStatusCards > div { min-height: 4.1rem; }
+  #prayerBarCityName { display: none; }
+  #prayersRowGrid .pt-icon { font-size: 1.05rem; }
+  #prayersRowGrid .pt-name { font-size: .78rem; }
+  #prayersRowGrid .pt-time { font-size: .84rem; }
+  #dashboardMain #widgetAyahCard > div:first-child { flex-wrap: wrap; gap: .4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dashboardToolbar *,
+  #dashboardMain .widget-card,
+  #mainFooter .corner-btn { transition: none !important; }
+}
+
+body:not(.hide-shortcut-hints) .kbd-hint { display: inline-flex !important; }
+body:not(.hide-shortcut-hints) :is(#cityChangeBtn, #widgetDhikrCard button, #dashboardToolbar button):has(.kbd-hint) { width: auto; gap: .18rem; }
+#tasbihSettingsPopover label:has(:disabled), #tasbihSettingsPopover div:has(> :disabled) { opacity: .55; }
+#quickGuide {
+  margin: auto; width: min(26rem, 92vw); max-height: 90vh; overflow: auto;
+  background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--panel-border);
+  border-radius: 1.4rem; padding: clamp(1rem, 3vw, 2rem);
+}
+#quickGuide::backdrop { background: rgb(0 0 0 / .48); }
+#quickGuide form { display: grid; gap: .85rem; }
+#quickGuide h2 { color: var(--accent-color); font-size: 1.35rem; font-weight: 800; }
+#quickGuide p { line-height: 1.65; }
+#quickGuide label { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+#quickGuide select, #quickGuide button { padding: .45rem .75rem; border-radius: .65rem; }
+#quickGuide button { background: var(--accent-color); color: var(--dashboard-action-ink); }
+@media (min-width: 1600px) and (min-height: 750px) {
+  html body #widgetSocialDock a { width: var(--soc-size) !important; height: var(--soc-size) !important; }
+  #widgetSocialDock a i { font-size: calc(var(--soc-size) * .52) !important; }
+}
+
+#shareCardDialog { overflow-y: auto; }
+#shareAyahSettings label { display: inline-flex; align-items: center; gap: .4rem; margin: .35rem 0 .15rem .9rem; }
+
+.share-design-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(9rem,1fr)); gap: .5rem; margin-block: .6rem; }
+.share-design-grid label { display: flex; align-items: center; gap: .35rem; }
+
+.quiet-presets { display: flex; gap: .5rem; margin-block: .5rem; }
+.quiet-presets button, #openTafsir, .focus-choice { background: var(--card-subtle-bg); color: var(--accent-color); border: 1px solid var(--panel-border); border-radius: .65rem; padding: .2rem .5rem; }
+.focus-choice { max-width: 100%; width: 100%; font-size: .75rem; }
+.ambient-setting { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem; }
+.ambient-setting select { max-width: 65%; }
+#tafsirDialog { margin: auto; width: min(35rem, 92vw); max-height: 85vh; overflow: auto; border-radius: 1rem; padding: 1.5rem; background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--panel-border); }
+#tafsirDialog::backdrop { background: #0007; }
+#tafsirDialog h2 { color: var(--accent-color); font-weight: 800; font-size: 1.3rem; }
+#tafsirDialog form { float: inline-end; }
+#tafsirBody { white-space: pre-line; margin-top: .7rem; line-height: 1.9; }
+@media (hover: hover) and (pointer: fine) {
+  #dashboardMain.custom-layout.quiet-preset:not(.layout-editing) .widget-card:not(:hover):not(:focus-within) :is(.share-card-btn, #weatherMetricsGrid, #weatherSevenDaysGrid, #ayahCountNote, #quickDhikrVirtue, .tw-foot, #pomodoroDots, #ayahTadabburText) { opacity: 0; }
+}
+
+#focusPanel .focus-task-field { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-block: .85rem; font-weight: 700; }
+#focusPanel .focus-task-field select { max-width: 70%; padding: .45rem; border-radius: .65rem; }
+#focusToggleBtn { width: auto; padding-inline: 1rem; gap: .45rem; border-radius: 1rem; }
+#focusPanel .focus-preferences { border-top: 1px solid var(--panel-border); padding-block: .6rem; }
+#focusPanel summary { cursor: pointer; font-weight: 800; color: var(--accent-color); }
+#focusPanel .focus-ctrl-row { flex-wrap: wrap; }
+
+/* The dashboard uses the document direction, so column one is at inline start. */
+@media (min-width: 1024px) {
+  html body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #topRowSection {
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+  }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #topRowSection > #widgetCityHeader { grid-area: 1 / 1 / 2 / 5; }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #topRowSection > #widgetDatesCalendar { grid-area: 1 / 5 / 2 / 13; }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #topRowSection > #widgetRamadanCountdown { grid-area: 1 / 13 / 2 / 17; }
+  html body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #middleWidgetsSection {
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    height: clamp(12rem, 23vh, 17rem);
+    flex-basis: clamp(12rem, 23vh, 17rem) !important;
+  }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #middleWidgetsSection > #widgetDigitalClock { grid-area: 1 / 1 / 2 / 5; }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #middleWidgetsSection > #widgetAnalogClockCard { grid-area: 1 / 5 / 2 / 8; }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #middleWidgetsSection > #widgetPrayerStatusCards { grid-area: 1 / 8 / 2 / 13; }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #middleWidgetsSection > #widgetPomodoroCard { grid-area: 1 / 13 / 2 / 17; }
+  html body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #lowerWidgetsSection {
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    grid-template-rows: max-content minmax(16rem, 1fr) !important;
+  }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #lowerWidgetsSection > #widgetAyahCard { grid-area: 1 / 1 / 3 / 8; }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #lowerWidgetsSection > #widgetPrayerRowBar { grid-area: 1 / 8 / 2 / 17; }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #lowerWidgetsSection > #widgetDhikrCard { grid-area: 2 / 8 / 3 / 13; }
+  body:not(.view-mode-calm) #dashboardMain:not(.custom-layout, .previous-layout) #lowerWidgetsSection > #widgetWeatherCard { grid-area: 2 / 13 / 3 / 17; }
+}
+
+.ramadan-inline { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .65rem; }
+#widgetDatesCalendar .dates-main-col { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; }
+#widgetDatesCalendar .dates-greg-row { margin-block-start: 0; }
+@media (min-width: 1024px) {
+  html body { padding-block-start: .3rem !important; }
+  #dashboardToolbar { padding-block: .18rem; margin-block-end: .5rem; }
+  html body #dashboardMain:not(.custom-layout, .previous-layout),
+  html body #dashboardMain:not(.custom-layout, .previous-layout) > .layout-group { gap: .5rem !important; }
+  html body #dashboardMain:not(.custom-layout, .previous-layout) #lowerWidgetsSection { min-height: 26rem !important; }
+  html body #widgetPomodoroCard #pomodoroWidget .pomo-ring { --pomo-size: clamp(6rem, calc(23vh - 4.6rem), 11.5rem) !important; }
+}
+
+#widgetRamadanCountdown > div { width: 100%; gap: .5rem; }
+#widgetRamadanCountdown .ramadan-inline { flex-direction: column; gap: 0; }
+#ramadanPrayer { margin-inline-start: auto; text-align: left; }
+#widgetDatesCalendar .dates-main-col { column-gap: clamp(.9rem, 1.6vw, 2rem); }
+html body #widgetDatesCalendar #gregorianDateFull { font-size: clamp(1.04rem, 1.3vw, 1.48rem) !important; }
+#widgetDatesCalendar .dates-greg-prefix { font-size: .9rem; }
+#widgetPomodoroCard .pomo-side { min-width: 0; max-width: 50%; }
+#focusTaskChoice { width: 100%; text-overflow: ellipsis; }
+#smartStoreModal .store-primary-card { background: linear-gradient(125deg, var(--panel-bg),color-mix(in srgb,var(--accent-color) 18%,var(--panel-bg))) !important; color: var(--text-main); border: 1px solid var(--accent-color); border-inline-start-width: 4px; }
+#smartStoreModal #extModalPrimaryBtn { color: var(--dashboard-action-ink); }
+#dashboardToolbar .dashboard-tools .corner-btn > span:not([id]) { display: inline; }
+#dashboardToolbar .dashboard-tools { flex-wrap: wrap; }
+@media (min-width: 1024px) {
+  #dashboardToolbar { grid-template-columns: minmax(0,1fr) minmax(12rem,25%) minmax(0,1fr); }
+}
+@media (max-width: 639px) {
+  #dashboardToolbar .corner-btn { gap: .15rem; padding-inline: .22rem; }
+  #dashboardToolbar .corner-btn > span { font-size: .64rem; }
+}
+
+#prayerScheduleTableBody td[dir="ltr"] { white-space: nowrap; }
+.store-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(9rem,1fr)); gap: .5rem; }
+#extStoreReviews { display: grid; place-items: center; border-radius: .75rem; font-weight: 700; }
+
+html body #widgetPrayerStatusCards .prayer-countdown #nextPrayerCountdown {
+  display: block;
+  font-size: clamp(1.45rem, 8cqw, 2.6rem) !important;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+body.compact-labels :is(#dashboardToolbar .corner-btn, #mainFooter .corner-btn, #aiToolsScroll a) > span:not([id]),
+body.compact-labels :is(#ayahCountNote, #quickDhikrVirtue) {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+@media (max-width: 640px), (max-width: 960px) and (pointer: coarse) {
+  body.compact-labels :is(#dashboardToolbar, #mainFooter) .kbd-hint { display: none !important; }
+  body.compact-labels #dashboardToolbar .corner-btn { min-height: 2.5rem; min-width: 2.5rem; }
+  body.compact-labels #dashboardToolbar .dashboard-tools { gap: .2rem; }
+}
+
+html[dir="ltr"] :is(#settingsPopover, #shortcutsPopover, #kahfPopover) { right: .75rem; left: auto; transform-origin: top right; }
+html[dir="ltr"] #googlePopover { left: .75rem; right: auto; transform-origin: top left; }

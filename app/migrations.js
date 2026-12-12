@@ -15,12 +15,14 @@
       ? raw.subtasks
           .filter((st) => st && typeof st.text === 'string' && st.text.trim())
           .map((st, idx) => ({
+            ...st,
             id: Number.isFinite(Number(st.id)) ? Number(st.id) : (id + idx + 1),
             text: String(st.text).trim(),
             done: Boolean(st.done)
           }))
       : [];
     return {
+      ...raw,
       id,
       text,
       done: Boolean(raw.done),
@@ -33,52 +35,38 @@
     };
   }
 
-  function runMigrations(storeAdapter) {
-    if (!storeAdapter || typeof storeAdapter.get !== 'function') {
-      return { from: 0, to: 0, changed: false };
-    }
+  function normalizeLegacyCity(city) {
+    if (city?.method !== 'ummalqura') return city;
+    const isYemen = city.tz === 'Asia/Aden' || /اليمن|yemen/i.test(String(city.region || ''));
+    return isYemen ? { ...city, method: 'mwl' } : city;
+  }
+
+  async function runMigrations(storeAdapter) {
     const current = parseInt(String(storeAdapter.get(SCHEMA_KEY, '1') || '1'), 10) || 1;
     if (current >= SCHEMA_VERSION) {
       return { from: current, to: current, changed: false };
     }
 
-    let changed = false;
-
-    if (current < 2) {
-      // 1) Remove deprecated screensaver & burn-in keys
-      ['tv_burn_in', 'tv_screensaver_auto_mins'].forEach((k) => {
-        if (storeAdapter.get(k, null) !== null) {
-          storeAdapter.remove(k);
-          changed = true;
-        }
-      });
-
-      // 2) Migrate saved Yemeni custom city from ummalqura to mwl
-      const customCity = storeAdapter.getJSON ? storeAdapter.getJSON('tv_custom_city', null) : null;
-      if (customCity && typeof customCity === 'object') {
-        const isYemen = customCity.tz === 'Asia/Aden' || /اليمن|yemen/i.test(String(customCity.region || ''));
-        if (isYemen && customCity.method === 'ummalqura') {
-          customCity.method = 'mwl';
-          storeAdapter.setJSON('tv_custom_city', customCity);
-          changed = true;
-        }
-      }
-
-      // 3) Normalize legacy tasks schema cleanly without losing any existing task
-      const rawTasks = storeAdapter.getJSON ? storeAdapter.getJSON('tv_tasks_data', null) : null;
-      if (Array.isArray(rawTasks)) {
-        const normalized = rawTasks.map((t, idx) => normalizeLegacyTask(t, idx)).filter(Boolean);
-        storeAdapter.setJSON('tv_tasks_data', normalized);
-        changed = true;
-      }
-
-      storeAdapter.set(SCHEMA_KEY, String(SCHEMA_VERSION));
+    const deprecated = ['tv_burn_in', 'tv_screensaver_auto_mins'].filter((key) => storeAdapter.get(key) !== null);
+    if (deprecated.length && !await storeAdapter.removeMany(deprecated)) {
+      throw new Error('Could not remove deprecated settings');
     }
 
+    const updates = { [SCHEMA_KEY]: String(SCHEMA_VERSION) };
+    const customCity = storeAdapter.getJSON('tv_custom_city', null);
+    const city = normalizeLegacyCity(customCity);
+    if (city !== customCity) updates.tv_custom_city = JSON.stringify(city);
+
+    const rawTasks = storeAdapter.getJSON('tv_tasks_data', null);
+    if (Array.isArray(rawTasks)) {
+      updates.tv_tasks_data = JSON.stringify(rawTasks.map(normalizeLegacyTask).filter(Boolean));
+    }
+    await storeAdapter.setMany(updates);
+    const changed = deprecated.length > 0 || Object.keys(updates).length > 1;
     return { from: current, to: SCHEMA_VERSION, changed };
   }
 
-  const api = Object.freeze({ SCHEMA_VERSION, SCHEMA_KEY, runMigrations, normalizeLegacyTask });
+  const api = Object.freeze({ SCHEMA_VERSION, SCHEMA_KEY, runMigrations, normalizeLegacyTask, normalizeLegacyCity });
   root.NewTabMigrations = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : globalThis);

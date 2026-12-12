@@ -1,5 +1,6 @@
     // --- 6. POPOVERS ---
     function closeAllPopovers() {
+      const settingsHadFocus = $('settingsPopover').contains(document.activeElement);
       document.querySelectorAll('.popover-card').forEach((el) => {
         el.classList.add('hidden');
       });
@@ -8,6 +9,7 @@
       const stModal = $('smartStoreModal');
       if (stModal) stModal.classList.add('hidden');
       $('popoverBackdrop').classList.add('hidden');
+      if (settingsHadFocus) $('settingsBtn').focus({ preventScroll: true });
     }
 
     function togglePopover(id) {
@@ -20,6 +22,16 @@
           try { runLazyInitForPopover(id); } catch (e) {}
         }
         target.classList.remove('hidden');
+        const anchor = ['settingsPopover', 'googlePopover', 'kahfPopover', 'shortcutsPopover'].includes(id)
+          && $(id.replace('Popover', 'Btn'));
+        if (anchor && anchor.offsetWidth) {
+          const button = anchor.getBoundingClientRect();
+          const width = target.offsetWidth;
+          const left = Math.max(4, Math.min(button.left, document.documentElement.clientWidth - width - 4));
+          target.style.left = left + 'px';
+          target.style.right = 'auto';
+        }
+        if (id === 'settingsPopover') target.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
         if (id === 'prayerScheduleModal') {
           try { renderPrayerSchedule(); } catch (e) {}
         }
@@ -28,6 +40,8 @@
     }
 
     // --- 7. THEMES & COLOR ENGINE ---
+    const DEFAULT_THEME = 'theme-beige';
+    const themeButtons = () => Array.from(document.querySelectorAll('#themePopover [data-action="setThemePreset"]'));
     function hexToRgb(hex) {
       const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
       return result
@@ -39,6 +53,8 @@
       const classes = document.body.classList;
       Array.from(classes).filter((c) => c.startsWith('theme-')).forEach((c) => classes.remove(c));
       classes.add(themeClass);
+      $('themePresetSelect').value = themeClass;
+      themeButtons().forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.arg === themeClass)));
     }
 
     // المتغيرات المخصصة تُكتب على body لأن كلاس الثيم يعرّف المتغيرات عليه أيضاً
@@ -49,11 +65,17 @@
       style.setProperty('--accent-color', hex);
       style.setProperty('--accent-rgb', `${rgb.r} ${rgb.g} ${rgb.b}`);
       style.setProperty('--glow-color', `rgb(${rgb.r} ${rgb.g} ${rgb.b} / 0.35)`);
+      const [red, green, blue] = [rgb.r, rgb.g, rgb.b].map((value) => {
+        const srgb = value / 255;
+        return srgb <= .04045 ? srgb / 12.92 : ((srgb + .055) / 1.055) ** 2.4;
+      });
+      const luminance = .2126 * red + .7152 * green + .0722 * blue;
+      style.setProperty('--dashboard-action-ink', luminance > .19 ? '#101714' : '#fffef8');
       store.set('tv_custom_color', hex);
     }
 
     function clearCustomColor() {
-      ['--accent-color', '--accent-rgb', '--glow-color'].forEach((prop) => document.body.style.removeProperty(prop));
+      ['--accent-color', '--accent-rgb', '--glow-color', '--dashboard-action-ink'].forEach((prop) => document.body.style.removeProperty(prop));
       store.remove('tv_custom_color');
     }
 
@@ -62,17 +84,26 @@
       if (/^#[0-9a-f]{6}$/i.test(hex)) $('customColorPicker').value = hex;
     }
 
-    function setThemePreset(themeClass) {
+    function setThemePreset(themeClass, closePicker = true) {
+      if (!themeButtons().some((button) => button.dataset.arg === themeClass)) return;
       applyThemeClass(themeClass);
       clearCustomColor();
       store.set('tv_theme_preset', themeClass);
       syncColorPicker();
-      closeAllPopovers();
+      if (closePicker) closeAllPopovers();
+    }
+
+    function setupThemeControls() {
+      const select = $('themePresetSelect');
+      select.replaceChildren(...themeButtons().map((button) => new Option(
+        button.lastElementChild.textContent.trim(), button.dataset.arg
+      )));
+      select.addEventListener('change', () => setThemePreset(select.value, false));
     }
 
     function loadSavedTheme() {
-      const savedTheme = store.get('tv_theme_preset', 'theme-beige');
-      applyThemeClass(/^theme-[a-z]+$/.test(savedTheme) ? savedTheme : 'theme-beige');
+      const savedTheme = store.get('tv_theme_preset', DEFAULT_THEME);
+      applyThemeClass(themeButtons().some((button) => button.dataset.arg === savedTheme) ? savedTheme : DEFAULT_THEME);
       const savedColor = store.get('tv_custom_color', '');
       if (savedColor) applyCustomColor(savedColor);
       syncColorPicker();
@@ -118,13 +149,17 @@
         .replace(/ى/g, 'ي');
     }
 
+    function cityVisibleByDefault(key) {
+      return key === activeCityKey || !['rass', 'bukayriyah', 'badaya', 'mithnab'].includes(key);
+    }
+
     function setupCityPicker(filterText = '') {
       const container = $('cityButtonsGrid');
       container.replaceChildren();
 
       const normQ = normalizeArabicQuery(filterText);
       const keys = Object.keys(citiesDatabase).filter((key) => {
-        if (!normQ) return true;
+        if (!normQ) return cityVisibleByDefault(key);
         const c = citiesDatabase[key];
         return normalizeArabicQuery(c.name).includes(normQ) || normalizeArabicQuery(c.region).includes(normQ) || key.includes(normQ);
       });
@@ -612,38 +647,33 @@
       canvas.width = W;
       canvas.height = H;
 
-      const cs = getComputedStyle(document.body);
-      const accent = (cs.getPropertyValue('--accent-color') || '#f59e0b').trim();
-      const textMain = (cs.getPropertyValue('--text-main') || '#f8fafc').trim();
-      const isLight = document.body.classList.contains('theme-light') || document.body.classList.contains('theme-beige');
-
-      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      if (document.body.classList.contains('theme-beige')) {
-        bgGrad.addColorStop(0, '#f5ebd6');
-        bgGrad.addColorStop(1, '#ead8b8');
-      } else if (document.body.classList.contains('theme-light')) {
-        bgGrad.addColorStop(0, '#f8fafc');
-        bgGrad.addColorStop(1, '#e2e8f0');
-      } else if (document.body.classList.contains('theme-emerald')) {
-        bgGrad.addColorStop(0, '#022c22');
-        bgGrad.addColorStop(1, '#064e3b');
-      } else if (document.body.classList.contains('theme-sapphire')) {
-        bgGrad.addColorStop(0, '#09152b');
-        bgGrad.addColorStop(1, '#172554');
-      } else if (document.body.classList.contains('theme-amethyst')) {
-        bgGrad.addColorStop(0, '#1e0b36');
-        bgGrad.addColorStop(1, '#3b0764');
-      } else {
-        bgGrad.addColorStop(0, '#090d16');
-        bgGrad.addColorStop(1, '#111827');
-      }
-      ctx.fillStyle = bgGrad;
+      const selectedTheme = $('shareTheme').value;
+      const theme = selectedTheme === 'auto' ? themeButtons().find(button => document.body.classList.contains(button.dataset.arg))?.dataset.arg : selectedTheme;
+      const palettes = {
+        'theme-beige': ['#f6f5ed', '#e5eae2', '#346451'],
+        'theme-desert': ['#f5ebd6', '#ead8b8', '#a34c0c'],
+        'theme-light': ['#f8fafc', '#e2e8f0', '#0369a1'],
+        'theme-emerald': ['#022c22', '#064e3b', '#6ee7b7'],
+        'theme-sapphire': ['#09152b', '#172554', '#93c5fd'],
+        'theme-amethyst': ['#1e0b36', '#3b0764', '#d8b4fe'],
+        'theme-oled': ['#000000', '#171717', '#e5e5e5'],
+        'theme-gold': ['#171109', '#30210d', '#fbbf24']
+      };
+      const [base, end, highlight] = palettes[theme] || palettes['theme-beige'];
+      const isLight = ['theme-beige', 'theme-desert', 'theme-light'].includes(theme);
+      const accent = selectedTheme === 'auto' ? getComputedStyle(document.body).getPropertyValue('--accent-color').trim() : highlight;
+      const textMain = isLight ? '#18251d' : '#f8fafc';
+      const background = ctx.createLinearGradient(0, 0, W, H);
+      background.addColorStop(0, base);
+      background.addColorStop(1, $('shareBackground').value === 'solid' ? base : end);
+      ctx.fillStyle = background;
       ctx.fillRect(0, 0, W, H);
-
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 4;
-      drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 36);
-      ctx.stroke();
+      if ($('shareBorder').checked) {
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 4;
+        drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 36);
+        ctx.stroke();
+      }
 
       ctx.direction = 'rtl';
       ctx.textAlign = 'center';
@@ -654,6 +684,25 @@
       const gregDate = ($('gregorianDateFull') && $('gregorianDateFull').textContent) || '';
       const dayName = ($('dayOfWeekName') && $('dayOfWeekName').textContent) || '';
 
+      const showCity = $('shareCity').checked;
+      const showDate = $('shareDate').checked;
+      const drawSignature = () => {
+        const parts = [];
+        if ($('shareBrand').checked) parts.push(tr('اللوحة الذكية (New Tab Smart)'));
+        if (showCity) parts.push(tr(cityName));
+        const caption = parts.join('  •  ');
+        const logo = $('shareLogoImage');
+        const hasLogo = $('shareLogo').checked && logo.complete && logo.naturalWidth > 0;
+        ctx.fillStyle = textMain;
+        ctx.font = '700 24px Tajawal, Cairo, sans-serif';
+        const offset = hasLogo && caption ? 25 : 0;
+        if (caption) ctx.fillText(caption, W / 2 - offset, H - 48, W - 170);
+        if (hasLogo) {
+          const width = Math.min(ctx.measureText(caption).width, W - 170);
+          ctx.drawImage(logo, W / 2 + width / 2 + (caption ? -10 : -20), H - 77, 40, 40);
+        }
+      };
+
       if (isSchedule) {
         const rows = buildScheduleRowsForShare(city);
         const modeTitle = prayerScheduleMode === 'month'
@@ -662,17 +711,17 @@
 
         ctx.fillStyle = accent;
         ctx.font = '900 38px Cairo, Tajawal, sans-serif';
-        ctx.fillText(`🕋 ${modeTitle} — ${cityName}`, W / 2, 92);
+        ctx.fillText(`🕋 ${tr(modeTitle)}`, W / 2, 92);
 
         ctx.fillStyle = textMain;
         ctx.font = '700 22px Tajawal, Cairo, sans-serif';
-        ctx.fillText(`${city.region || ''} • ${hijriDate} (${gregDate})`, W / 2, 132);
+        ctx.fillText([showCity && tr(city.region), showDate && hijriDate, showDate && gregDate].filter(Boolean).join(' • '), W / 2, 132);
 
         const tableX = 52;
         const tableY = 160;
         const tableW = W - 104;
         const headerH = 54;
-        const rowH = Math.floor((H - tableY - headerH - 70) / Math.max(rows.length, 30));
+        const rowH = Math.floor((H - tableY - headerH - 90) / Math.max(rows.length, 30));
 
         // أعمدة الجدول من اليمين إلى اليسار: اليوم | الميلادي | الهجري | الفجر | الشروق | الظهر | العصر | المغرب | العشاء
         const cols = [
@@ -698,7 +747,7 @@
         cols.forEach((col) => {
           const cw = tableW * col.w;
           const cx = curRight - cw / 2;
-          ctx.fillText(col.label, cx, tableY + 35);
+          ctx.fillText(tr(col.label), cx, tableY + 35);
           curRight -= cw;
         });
 
@@ -726,14 +775,14 @@
             const cx = rRight - cw / 2;
             ctx.fillStyle = r.isToday ? accent : textMain;
             ctx.font = r.isToday ? '900 20px Cairo, monospace' : '700 19px Cairo, monospace';
-            ctx.fillText(String(r[col.key] || ''), cx, ry + Math.round(rowH * 0.68));
+            ctx.fillText(tr(String(r[col.key] || '')), cx, ry + Math.round(rowH * 0.68));
             rRight -= cw;
           });
         });
 
         ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 255, 255, 0.65)';
         ctx.font = '700 20px Tajawal, Cairo, sans-serif';
-        ctx.fillText(`اللوحة الذكية • مواقيت الصلاة الفلكية لمدينة ${cityName}`, W / 2, H - 42);
+        drawSignature();
         return;
       }
 
@@ -743,10 +792,10 @@
       const titles = {
         ayah: '🕌 تَدَبُّرُ آيَةٍ كَرِيمَة',
         dhikr: '📿 ذِكرُ السَّاعَةِ وَالاسْتِغْفَار',
-        prayers: `🕋 مَوَاقِيتُ الصَّلَاةِ — ${cityName}`,
+        prayers: `🕋 مَوَاقِيتُ الصَّلَاةِ`,
         dates: '🌙 التَّقْوِيمُ الهِجْرِيُّ وَعَدَّادُ رَمَضَان'
       };
-      ctx.fillText(titles[cardType] || titles.ayah, W / 2, 130);
+      ctx.fillText(tr(titles[cardType] || titles.ayah), W / 2, 130);
       ctx.fillRect(W / 2 - 140, 155, 280, 3);
 
       if (cardType === 'ayah') {
@@ -762,31 +811,40 @@
         ctx.fillText(surah, W / 2, 223);
 
         ctx.fillStyle = textMain;
-        ctx.font = '700 44px "Amiri Quran", Amiri, Cairo, serif';
-        const ayahLines = wrapCanvasText(ctx, ayahText, W - 180).slice(0, 6);
-        const startY = 340 + Math.max(0, (4 - ayahLines.length) * 32);
-        ayahLines.forEach((line, idx) => {
-          ctx.fillText(line, W / 2, startY + idx * 74);
-        });
+        const showReflection = $('shareReflection').checked;
+        const verseTop = 260;
+        const verseBottom = showReflection ? 690 : 925;
+        let size = Number($('shareAyahSize').value);
+        let lines;
+        do {
+          ctx.font = `700 ${size}px "Amiri Quran", Amiri, Cairo, serif`;
+          lines = wrapCanvasText(ctx, ayahText, W - 160);
+          if (lines.length * size * 1.7 <= verseBottom - verseTop || size <= 12) break;
+          size -= 2;
+        } while (true);
+        const baseline = (verseTop + verseBottom - lines.length * size * 1.7) / 2 + size * 1.12;
+        lines.forEach((line, i) => ctx.fillText(line, W / 2, baseline + i * size * 1.7));
 
-        const boxY = 710;
-        ctx.fillStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(0,0,0,0.34)';
-        drawRoundedRect(ctx, 90, boxY, W - 180, 220, 28);
-        ctx.fill();
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        if (showReflection) {
+          const boxY = 710;
+          ctx.fillStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(0,0,0,0.34)';
+          drawRoundedRect(ctx, 90, boxY, W - 180, 220, 28);
+          ctx.fill();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 2;
+          ctx.stroke();
 
-        ctx.fillStyle = accent;
-        ctx.font = '900 28px Cairo, Tajawal, sans-serif';
-        ctx.fillText('🌱 لَطِيفَةٌ وَتَدَبُّر:', W / 2, boxY + 50);
+          ctx.fillStyle = accent;
+          ctx.font = '900 28px Cairo, Tajawal, sans-serif';
+          ctx.fillText(tr('🌱 لَطِيفَةٌ وَتَدَبُّر:'), W / 2, boxY + 50);
 
-        ctx.fillStyle = textMain;
-        ctx.font = '600 26px Tajawal, Cairo, sans-serif';
-        const tadLines = wrapCanvasText(ctx, tadabbur, W - 240).slice(0, 3);
-        tadLines.forEach((line, idx) => {
-          ctx.fillText(line, W / 2, boxY + 102 + idx * 44);
-        });
+          ctx.fillStyle = textMain;
+          ctx.font = '600 26px Tajawal, Cairo, sans-serif';
+          const tadLines = wrapCanvasText(ctx, tadabbur, W - 240).slice(0, 3);
+          tadLines.forEach((line, idx) => {
+            ctx.fillText(line, W / 2, boxY + 102 + idx * 44);
+          });
+        }
       } else if (cardType === 'dhikr') {
         const dhikrText = ($('quickDhikrText') && $('quickDhikrText').textContent) || '';
         const virtueText = ($('quickDhikrVirtue') && $('quickDhikrVirtue').textContent) || '';
@@ -817,7 +875,7 @@
 
         ctx.fillStyle = accent;
         ctx.font = '900 34px Cairo, Tajawal, sans-serif';
-        ctx.fillText(`وِرد التسبيح اليومي: ${progressCount} / ${targetText}`, W / 2, 862);
+        ctx.fillText(`${tr('وِرد التسبيح اليومي')}: ${progressCount} / ${targetText}`, W / 2, 862);
       } else if (cardType === 'prayers') {
         const nextName = ($('nextPrayerName') && $('nextPrayerName').textContent) || '--';
         const nextTime = ($('nextPrayerTime') && $('nextPrayerTime').textContent) || '--:--';
@@ -832,10 +890,10 @@
 
         ctx.fillStyle = accent;
         ctx.font = '900 34px Cairo, Tajawal, sans-serif';
-        ctx.fillText(`الصلاة القادمة: ${nextName} (${nextTime})`, W / 2, 260);
+        ctx.fillText(`${tr('الصلاة القادمة')}: ${nextName} (${nextTime})`, W / 2, 260);
         ctx.fillStyle = textMain;
         ctx.font = '800 30px Cairo, monospace';
-        ctx.fillText(`المتبقي للأذان: ${nextRem}`, W / 2, 325);
+        ctx.fillText(`${tr('المتبقي للأذان')}: ${nextRem}`, W / 2, 325);
 
         const tiles = Array.from(document.querySelectorAll('#prayersRowGrid .prayer-tile'));
         const cols = 3;
@@ -898,7 +956,7 @@
 
         ctx.fillStyle = textMain;
         ctx.font = '700 32px Tajawal, Cairo, sans-serif';
-        ctx.fillText(`الموافق: ${gregDate}`, W / 2, 610);
+        ctx.fillText(`${tr('الموافق:')} ${gregDate}`, W / 2, 610);
 
         ctx.fillStyle = isLight ? 'rgba(217, 119, 6, 0.14)' : 'rgba(245, 158, 11, 0.16)';
         drawRoundedRect(ctx, 140, 710, W - 280, 185, 28);
@@ -909,7 +967,7 @@
 
         ctx.fillStyle = textMain;
         ctx.font = '800 30px Tajawal, Cairo, sans-serif';
-        ctx.fillText('🌙 متبقي على شهر رمضان المبارك', W / 2, 778);
+        ctx.fillText(tr('🌙 متبقي على شهر رمضان المبارك'), W / 2, 778);
         ctx.fillStyle = accent;
         ctx.font = '900 46px Cairo, Tajawal, sans-serif';
         ctx.fillText(ramadan, W / 2, 852);
@@ -917,7 +975,8 @@
 
       ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 255, 255, 0.65)';
       ctx.font = '700 22px Tajawal, Cairo, sans-serif';
-      ctx.fillText(`${cityName} • ${dayName} ${hijriDate} • ${gregDate}`, W / 2, 1005);
+      if (showDate) ctx.fillText(`${dayName} ${hijriDate} • ${gregDate}`, W / 2, 974);
+      drawSignature();
     }
 
     function setShareModalStatus(msg) {
@@ -981,7 +1040,7 @@
       if ($('extModalPrimaryTitle')) $('extModalPrimaryTitle').textContent = `متصفح ${primary.name}`;
       if ($('extModalPrimarySub')) $('extModalPrimarySub').textContent = primary.sub;
       if ($('extModalPrimaryBtn')) $('extModalPrimaryBtn').href = primary.url;
-      if ($('extModalPrimaryBtnText')) $('extModalPrimaryBtnText').textContent = `تثبيت الإضافة لمتصفح ${primary.name} الآن`;
+      $('extStoreReviews').href = primary.url + (curKey === 'chrome' ? '/reviews' : curKey === 'firefox' ? 'reviews/' : '');
 
       if ($('extModalSec1') && others[0]) {
         $('extModalSec1').href = others[0].url;
@@ -1007,6 +1066,39 @@
       }
     }
 
+    function setupShareSettings() {
+      const theme = $('shareTheme');
+      for (const button of themeButtons()) {
+        theme.add(new Option(button.lastElementChild.textContent.trim(), button.dataset.arg));
+      }
+      const controls = Array.from($('shareDesign').querySelectorAll('select, input'));
+      const saved = store.getJSON('tv_share_design', {}) || {};
+      for (const input of controls) {
+        const value = saved[input.id];
+        if (input.type === 'checkbox') input.checked = value !== false;
+        else if (Array.from(input.options).some(option => option.value === value)) input.value = value;
+      }
+      $('shareDesign').addEventListener('change', () => {
+        store.setJSON('tv_share_design', Object.fromEntries(controls.map(input => [
+          input.id, input.type === 'checkbox' ? input.checked : input.value
+        ])));
+        renderShareCardCanvas(currentShareCardType);
+      });
+      $('shareLogoImage').addEventListener('load', () => {
+        if (!$('shareCardModal').classList.contains('hidden')) renderShareCardCanvas(currentShareCardType);
+      });
+      const size = $('shareAyahSize');
+      const reflection = $('shareReflection');
+      const savedSize = store.get('tv_share_ayah_size', '68');
+      size.value = ['56', '68', '80'].includes(savedSize) ? savedSize : '68';
+      reflection.checked = store.get('tv_share_reflection', '1') === '1';
+      $('shareAyahSettings').addEventListener('change', () => {
+        store.set('tv_share_ayah_size', size.value);
+        store.set('tv_share_reflection', reflection.checked ? '1' : '0');
+        renderShareCardCanvas(currentShareCardType);
+      });
+    }
+
     function shareCardImage(cardType = 'ayah') {
       currentShareCardType = ['ayah', 'dhikr', 'prayers', 'dates', 'schedule'].includes(cardType) ? cardType : 'ayah';
       const modal = $('shareCardModal');
@@ -1025,6 +1117,7 @@
           : 'py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition');
       });
 
+      $('shareAyahSettings').hidden = currentShareCardType !== 'ayah';
       triggerHaptic(25);
       renderShareCardCanvas(currentShareCardType);
     }

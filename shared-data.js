@@ -491,6 +491,294 @@
     "tz": "America/New_York",
     "method": "isna"
   },
+  "nouakchott": {
+    "name": "نواكشوط",
+    "region": "موريتانيا",
+    "lat": 18.07,
+    "lon": -15.96,
+    "tz": "Africa/Nouakchott",
+    "method": "mwl"
+  },
+  "djibouti": {
+    "name": "جيبوتي",
+    "region": "جيبوتي",
+    "lat": 11.59,
+    "lon": 43.15,
+    "tz": "Africa/Djibouti",
+    "method": "mwl"
+  },
+  "mogadishu": {
+    "name": "مقديشو",
+    "region": "الصومال",
+    "lat": 2.05,
+    "lon": 45.32,
+    "tz": "Africa/Mogadishu",
+    "method": "mwl"
+  },
+  "moroni": {
+    "name": "موروني",
+    "region": "جزر القمر",
+    "lat": -11.7,
+    "lon": 43.25,
+    "tz": "Indian/Comoro",
+    "method": "mwl"
+  },
+  "kabul": {
+    "name": "كابل",
+    "region": "أفغانستان",
+    "lat": 34.56,
+    "lon": 69.21,
+    "tz": "Asia/Kabul",
+    "method": "karachi"
+  },
+  "tirana": {
+    "name": "تيرانا",
+    "region": "ألبانيا",
+    "lat": 41.33,
+    "lon": 19.82,
+    "tz": "Europe/Tirane",
+    "method": "mwl"
+  },
+  "baku": {
+    "name": "باكو",
+    "region": "أذربيجان",
+    "lat": 40.41,
+    "lon": 49.87,
+    "tz": "Asia/Baku",
+    "method": "mwl"
+  },
+  "dhaka": {
+    "name": "دكا",
+    "region": "بنغلاديش",
+    "lat": 23.81,
+    "lon": 90.41,
+    "tz": "Asia/Dhaka",
+    "method": "karachi"
+  },
+  "porto-novo": {
+    "name": "بورتو نوفو",
+    "region": "بنين",
+    "lat": 6.5,
+    "lon": 2.63,
+    "tz": "Africa/Porto-Novo",
+    "method": "mwl"
+  },
+  "bandar-seri-begawan": {
+    "name": "بندر سري بكاوان",
+    "region": "بروناي",
+    "lat": 4.9,
+    "lon": 114.94,
+    "tz": "Asia/Brunei",
+    "method": "mwl"
+  },
+  "ouagadougou": {
+    "name": "واغادوغو",
+    "region": "بوركينا فاسو",
+    "lat": 12.37,
+    "lon": -1.52,
+    "tz": "Africa/Ouagadougou",
+    "method": "mwl"
+  },
+  "yaounde": {
+    "name": "ياوندي",
+    "region": "الكاميرون",
+    "lat": 3.85,
+    "lon": 11.5,
+    "tz": "Africa/Douala",
+    "method": "mwl"
+  },
+  "ndjamena": {
+    "name": "نجامينا",
+    "region": "تشاد",
+    "lat": 12.13,
+    "lon": 15.06,
+    "tz": "Africa/Ndjamena",
+    "method": "mwl"
+  },
+  "yamoussoukro": {
+    "name": "ياموسوكرو",
+    "region": "ساحل العاج",
+    "lat": 6.82,
+    "lon": -5.28,
+    "tz": "Africa/Abidjan",
+    "method": "mwl"
+  },
+  "libreville": {
+    "name": "ليبرفيل",
+    "region": "الغابون",
+    "lat": 0.39,
+    "lon": 9.45,
+    "tz": "Africa/Libreville",
+    "method": "mwl"
+  },
+  "banjul": {
+    "name": "بانجول",
+    "region": "غامبيا",
+    "lat": 13.45,
+    "lon": -16.58,
+    "tz": "Africa/Banjul",
+    "method": "mwl"
+  },
+  "conakry": {
+    "name": "كوناكري",
+    "region": "غينيا",
+    "lat": 9.54,
+    "lon": -13.68,
+    "tz": "Africa/Conakry",
+    "method": "mwl"
+  },
+  "bissau": {
+    "name": "بيساو",
+    "region": "غينيا بيساو",
+    "lat": 11.86,
+    "lon": -15.6,
+    "tz": "Africa/Bissau",
+    "method": "mwl"
+  },
+  "georgetown": {
+    "name": "جورج تاون",
+    "region": "غيانا",
+    "lat": 6.8,
+    "lon": -58.16,
+    "tz": "America/Guyana",
+    "method": "mwl"
+  },
+  "tehran": {
+    "name": "طهران",
+    "region": "إيران",
+    "lat": 35.69,
+    "lon": 51.39,
+    "tz": "Asia/Tehran",
+    "method": "mwl"
+  },
+  "astana": {
+    "name": "أستانا",
+    "region": "كازاخستان",
+    "lat": 51.17,
+    "lon": 71.43,
+    "tz": "Asia/Almaty",
+    "method": "mwl"
+  },
+  "bishkek": {
+    "name": "بيشكيك",
+    "region": "قيرغيزستان",
+    "lat": 42.87,
+    "lon": 74.6,
+    "tz": "Asia/Bishkek",
+    "method": "mwl"
+  },
+  "male": {
+    "name": "ماليه",
+    "region": "المالديف",
+    "lat": 4.18,
+    "lon": 73.51,
+    "tz": "Indian/Maldives",
+    "method": "mwl"
+  },
+  "bamako": {
+    "name": "باماكو",
+    "region": "مالي",
+    "lat": 12.64,
+    "lon": -8,
+    "tz": "Africa/Bamako",
+    "method": "mwl"
+  },
+  "maputo": {
+    "name": "مابوتو",
+    "region": "موزمبيق",
+    "lat": -25.97,
+    "lon": 32.57,
+    "tz": "Africa/Maputo",
+    "method": "mwl"
+  },
+  "niamey": {
+    "name": "نيامي",
+    "region": "النيجر",
+    "lat": 13.51,
+    "lon": 2.13,
+    "tz": "Africa/Niamey",
+    "method": "mwl"
+  },
+  "abuja": {
+    "name": "أبوجا",
+    "region": "نيجيريا",
+    "lat": 9.08,
+    "lon": 7.4,
+    "tz": "Africa/Lagos",
+    "method": "mwl"
+  },
+  "islamabad": {
+    "name": "إسلام آباد",
+    "region": "باكستان",
+    "lat": 33.69,
+    "lon": 73.05,
+    "tz": "Asia/Karachi",
+    "method": "karachi"
+  },
+  "dakar": {
+    "name": "داكار",
+    "region": "السنغال",
+    "lat": 14.72,
+    "lon": -17.47,
+    "tz": "Africa/Dakar",
+    "method": "mwl"
+  },
+  "freetown": {
+    "name": "فريتاون",
+    "region": "سيراليون",
+    "lat": 8.48,
+    "lon": -13.23,
+    "tz": "Africa/Freetown",
+    "method": "mwl"
+  },
+  "paramaribo": {
+    "name": "باراماريبو",
+    "region": "سورينام",
+    "lat": 5.85,
+    "lon": -55.2,
+    "tz": "America/Paramaribo",
+    "method": "mwl"
+  },
+  "dushanbe": {
+    "name": "دوشنبه",
+    "region": "طاجيكستان",
+    "lat": 38.56,
+    "lon": 68.79,
+    "tz": "Asia/Dushanbe",
+    "method": "mwl"
+  },
+  "lome": {
+    "name": "لومي",
+    "region": "توغو",
+    "lat": 6.13,
+    "lon": 1.22,
+    "tz": "Africa/Lome",
+    "method": "mwl"
+  },
+  "ashgabat": {
+    "name": "عشق آباد",
+    "region": "تركمانستان",
+    "lat": 37.96,
+    "lon": 58.33,
+    "tz": "Asia/Ashgabat",
+    "method": "mwl"
+  },
+  "kampala": {
+    "name": "كمبالا",
+    "region": "أوغندا",
+    "lat": 0.35,
+    "lon": 32.58,
+    "tz": "Africa/Kampala",
+    "method": "mwl"
+  },
+  "tashkent": {
+    "name": "طشقند",
+    "region": "أوزبكستان",
+    "lat": 41.3,
+    "lon": 69.24,
+    "tz": "Asia/Tashkent",
+    "method": "mwl"
+  },
   "toronto": {
     "name": "تورنتو (Toronto)",
     "region": "كندا • ISNA",

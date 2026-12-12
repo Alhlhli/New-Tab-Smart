@@ -1,16 +1,21 @@
     // --- 16d. ADHAN TAKBEER SOUND (الملف الصوتي يُحفظ محلياً في IndexedDB) ---
     const ADHAN_ENABLED_KEY = 'tv_adhan_enabled';
+    const ADHAN_NOTIFY_KEY = 'tv_adhan_notify';
     const ADHAN_VOLUME_KEY = 'tv_adhan_volume';
     const ADHAN_FILE_NAME_KEY = 'tv_adhan_file_name';
     const ADHAN_LAST_KEY = 'tv_adhan_last';
-    const ADHAN_FILE_ID = 'adhan-audio';
+    const {
+      adhanFileId: ADHAN_FILE_ID, reminderFileId: REMIND_FILE_ID,
+      salawatUrl: SALAWAT_AUDIO_URL, fileDb, adhanTrack
+    } = NewTabAudioFiles;
     const ADHAN_MAX_BYTES = 3 * 1024 * 1024;
-    const ADHAN_MAX_LATE_MS = 120000; // لا يُشغَّل الصوت إذا تأخر اكتشاف الوقت أكثر من دقيقتين (مثل الاستيقاظ من السكون)
+    const ALERTS_KEY = NewTabAlertTiming.settingsKey;
+    const alertsEnabled = () => store.get(ALERTS_KEY, '1') === '1';
 
     // --- لافتة رسائل موحدة (الأذان، التنبيهات، وتلميحات الإخفاء) ---
     let noticeTimer = null;
 
-    function showNoticeToast(text, iconName = 'fa-bell', durationMs = 30000) {
+    function showNoticeToast(text, iconName = 'fa-bell', durationMs = 3000) {
       const banner = $('prayerNoticeBanner');
       if (!banner) return;
       $('prayerNoticeText').textContent = text;
@@ -18,7 +23,7 @@
       banner.classList.remove('hidden');
       if (noticeTimer) clearTimeout(noticeTimer);
       if (durationMs > 0) {
-        noticeTimer = setTimeout(dismissPrayerNotice, durationMs);
+        noticeTimer = setTimeout(dismissPrayerNotice, Math.min(durationMs, 3000));
       }
     }
 
@@ -111,6 +116,7 @@
       return true;
     }
 
+
     let adhanEnabled = false;
     let adhanVolume = 80;
     let adhanAudio = null;
@@ -120,16 +126,6 @@
 
     // --- نوع صوت الأذان: مقاطع مختصرة جاهزة / أذان كامل / ملف مخصص ---
     const ADHAN_SOURCE_KEY = 'tv_adhan_source';
-    const ADHAN_SHORT_TRACKS = [
-      'https://file.garden/an5JdIrGtwwEoiH6/tab/adhan1.mp3',
-      'https://file.garden/an5JdIrGtwwEoiH6/tab/adhan2.mp3',
-      'https://file.garden/an5JdIrGtwwEoiH6/tab/adhan3.mp3',
-      'https://file.garden/an5JdIrGtwwEoiH6/tab/adhan4.mp3'
-    ];
-    const ADHAN_FULL_TRACKS = [
-      'https://download.tvquran.com/download/TvQuran.com__Athan/TvQuran.com__08.athan.mp3', // ناصر القطامي
-      'https://download.tvquran.com/download/TvQuran.com__Athan/TvQuran.com__05.athan.mp3'  // ماجد الهمذاني
-    ];
     let adhanSource = 'short';
 
     const REMIND_ENABLED_BEFORE_KEY = 'tv_remind_before';
@@ -138,12 +134,10 @@
     const REMIND_VOLUME_KEY = 'tv_remind_volume';
     const REMIND_LAST_BEFORE_KEY = 'tv_remind_before_last';
     const REMIND_LAST_AFTER_KEY = 'tv_remind_after_last';
-    const REMIND_FILE_ID = 'remind-audio';
     const REMIND_FILE_NAME_KEY = 'tv_remind_file_name';
     const REMIND_LEAD_MS = 15 * 60 * 1000; // ربع ساعة
 
     // تنبيه كل ساعة + مقطع الصلاة على النبي ﷺ
-    const SALAWAT_AUDIO_URL = 'https://file.garden/an5JdIrGtwwEoiH6/tab/sly.m4a';
     const REMIND_HOURLY_KEY = 'tv_remind_hourly';
     const REMIND_HOURLY_LAST_KEY = 'tv_remind_hourly_last';
     const REMIND_HOURLY_TONE_KEY = 'tv_remind_hourly_tone';
@@ -156,60 +150,16 @@
     let remindVolume = 70;
     let remindAudio = null;
     let remindUrl = '';
-    let hourlyTone = 'salawat'; // v1.6.5: نغمة مستقلة لتنبيه كل ساعة (فصل عن remindTone)
+    let hourlyTone = 'hourly-ding'; // نغمة مستقلة لرأس الساعة تختلف عن نغمة التركيز والتنبيهات
 
-    function randomTrack(tracks) {
-      if (!tracks.length) return '';
-      return tracks[Math.floor(Math.random() * tracks.length)];
-    }
-
-    function getAdhanElement() {
+    function getAdhanElement(prayer) {
       if (adhanSource === 'custom') return adhanAudio;
-      const url = randomTrack(adhanSource === 'full' ? ADHAN_FULL_TRACKS : ADHAN_SHORT_TRACKS);
+      const url = adhanTrack(adhanSource, prayer);
       if (!url) return null;
       const audio = new Audio(url);
       audio.preload = 'auto';
       return audio;
     }
-
-    const fileDb = {
-      open() {
-        return new Promise((resolve, reject) => {
-          const request = indexedDB.open('smart-newtab', 1);
-          request.onupgradeneeded = () => {
-            if (!request.result.objectStoreNames.contains('files')) {
-              request.result.createObjectStore('files');
-            }
-          };
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => reject(request.error);
-        });
-      },
-      async run(mode, operation) {
-        const db = await this.open();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction('files', mode);
-          const request = operation(tx.objectStore('files'));
-          tx.oncomplete = () => { db.close(); resolve(request.result); };
-          tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
-        });
-      },
-      async get(id) {
-        const res = await this.run('readonly', (s) => s.get(id));
-        if (!res) return null;
-        if (res instanceof Blob) return res;
-        if (res && res.buffer) return new Blob([res.buffer], { type: res.type || 'audio/mpeg' });
-        return null;
-      },
-      async put(id, blob) {
-        // تحويل الملف إلى ArrayBuffer لتفادي قيود Firefox عند تخزين كائنات File مباشرة في IndexedDB داخل الإضافات
-        const buffer = await blob.arrayBuffer();
-        const record = { buffer, type: blob.type || 'audio/mpeg', name: blob.name || '' };
-        return this.run('readwrite', (s) => s.put(record, id));
-      },
-      remove(id) { return this.run('readwrite', (s) => s.delete(id)); },
-      clear() { return this.run('readwrite', (s) => s.clear()); }
-    };
 
     function renderAdhanStatus(message = '') {
       const status = $('adhanStatus');
@@ -217,9 +167,9 @@
       let text = message;
       if (!text) {
         if (adhanSource === 'short') {
-          text = 'المصادر الجاهزة: تُشغَّل مقاطعةُ أذانٍ مختصرة (أحد 4 مقاطع) تلقائياً عند كل أذان.';
+          text = 'لكل صلاة مقطع أذان مختصر ثابت.';
         } else if (adhanSource === 'full') {
-          text = 'الأذان الكامل من TVQuran (يُختار قارئ عشوائياً من القائمة تلقائياً).';
+          text = 'لكل صلاة مقطع أذان كامل ثابت من TVQuran.';
         } else if (adhanAudio) {
           text = `الملف المخصّص الحالي: ${store.get(ADHAN_FILE_NAME_KEY, 'صوت مخصص')}`;
         } else {
@@ -251,8 +201,8 @@
       renderAdhanStatus();
     }
 
-    function playAdhan() {
-      const audio = getAdhanElement();
+    function playAdhan(prayer) {
+      const audio = getAdhanElement(prayer);
       if (!audio) {
         if (adhanSource === 'custom') return Promise.resolve(false);
         // المصادر الجاهزة تحتاج الإنترنت فقط ولا ملفاً
@@ -288,13 +238,14 @@
 
       if (!adhanEnabled || !baseline) return;
       if (baseline.city !== activeCityKey || baseline.ts === prev.ts) return;
-      if (PRAYERS[prev.index].key === 'sunrise' || nowTs - prev.ts > ADHAN_MAX_LATE_MS) return;
+      const prayer = PRAYERS[prev.index].key;
+      if (prayer === 'sunrise' || !NewTabAlertTiming.isFresh(prev.ts, nowTs)) return;
 
       // يمنع تكرار التشغيل عند وجود أكثر من تبويب مفتوح
       if (store.get(ADHAN_LAST_KEY) === String(prev.ts)) return;
       store.set(ADHAN_LAST_KEY, String(prev.ts));
 
-      playAdhan().then((played) => {
+      playAdhan(prayer).then((played) => {
         adhanAutoplayBlocked = !played;
         renderAdhanStatus();
         if (!played) showNoticeToast(`حان الآن وقت صلاة ${PRAYERS[prev.index].name} (لم يعمل صوت الأذان)`, 'fa-mosque', 15000);
@@ -378,7 +329,9 @@
       if (!status) return;
       let text = message;
       if (!text) {
-        if (!remindBeforeEnabled && !remindAfterEnabled && !remindHourlyEnabled) {
+        if (!alertsEnabled()) {
+          text = tr('التنبيهات موقوفة من المفتاح العام.');
+        } else if (!remindBeforeEnabled && !remindAfterEnabled && !remindHourlyEnabled) {
           text = 'التنبيهات مغلقة.';
         } else {
           const parts = [];
@@ -402,7 +355,7 @@
       $('remindRemoveBtn').disabled = !(remindTone === 'custom' && remindAudio);
     }
 
-    function playReminderSound() {
+    function playReminderSound(prayer) {
       // يطغى على أي صوت آخر قِيد التشغيل
       if (audioBus.key && audioBus.key !== 'remind') {
         try { audioBus.element.pause(); } catch (e) { /* لا صوت نشط */ }
@@ -427,7 +380,7 @@
         return Promise.resolve(Boolean(playToneChime(Number(remindTone.slice(5)), remindVolume)));
       }
       if (remindTone === 'adhan-short') {
-        const audio = new Audio(randomTrack(ADHAN_SHORT_TRACKS));
+        const audio = new Audio(adhanTrack('short', prayer));
         audio.volume = remindVolume / 100;
         claimAudio('remind', audio);
         return audio.play().then(() => true).catch(() => false);
@@ -467,7 +420,7 @@
         return Promise.resolve(Boolean(playToneChime(Number(hourlyTone.slice(5)), remindVolume)));
       }
       if (hourlyTone === 'adhan-short') {
-        const audio = new Audio(randomTrack(ADHAN_SHORT_TRACKS));
+        const audio = new Audio(adhanTrack('short'));
         audio.volume = remindVolume / 100;
         claimAudio('remind', audio);
         return audio.play().then(() => true).catch(() => false);
@@ -528,6 +481,8 @@
     }
 
     function syncRemindControls() {
+      const master = $('alertsEnabledToggle');
+      const enabled = alertsEnabled();
       const beforeToggle = $('remindBeforeToggle');
       const afterToggle = $('remindAfterToggle');
       const hourlyToggle = $('hourlyRemindToggle');
@@ -536,6 +491,10 @@
       if (beforeToggle) beforeToggle.checked = remindBeforeEnabled;
       if (afterToggle) afterToggle.checked = remindAfterEnabled;
       if (hourlyToggle) hourlyToggle.checked = remindHourlyEnabled;
+      if (master) master.checked = enabled;
+      for (const control of [beforeToggle, afterToggle, hourlyToggle, $('adhanNotifyBtn')]) {
+        if (control) control.disabled = !enabled;
+      }
       if (toneSelect) toneSelect.value = remindTone;
       const hourlyToneSelect = $('hourlyToneSelect');
       if (hourlyToneSelect) hourlyToneSelect.value = hourlyTone;
@@ -553,12 +512,25 @@
       remindHourlyEnabled = store.get(REMIND_HOURLY_KEY, '0') === '1'; // متوقف افتراضياً
       const savedTone = store.get(REMIND_TONE_KEY, 'salawat');
       remindTone = ['salawat', 'chime1', 'chime2', 'chime3', 'adhan-short', 'hourly-ding', 'custom'].includes(savedTone) ? savedTone : 'salawat';
-      const savedHourlyTone = store.get(REMIND_HOURLY_TONE_KEY, 'salawat');
-      hourlyTone = REMIND_HOURLY_TONES.includes(savedHourlyTone) ? savedHourlyTone : 'salawat';
+      const savedHourlyTone = store.get(REMIND_HOURLY_TONE_KEY, 'hourly-ding');
+      hourlyTone = REMIND_HOURLY_TONES.includes(savedHourlyTone) ? savedHourlyTone : 'hourly-ding';
       const savedVolume = Number(store.get(REMIND_VOLUME_KEY, '70'));
       remindVolume = Number.isFinite(savedVolume) ? Math.min(100, Math.max(0, savedVolume)) : 70;
 
       syncRemindControls();
+      $('alertsEnabledToggle').addEventListener('change', async (event) => {
+        const toggle = event.currentTarget;
+        const desired = toggle.checked ? '1' : '0';
+        try { await store.setMany({ [ALERTS_KEY]: desired }); } catch (_) { /* Storage notice is shown by the store. */ }
+        syncRemindControls();
+        syncAdhanNotifyButton();
+        if (!alertsEnabled()) dismissPrayerNotice();
+      });
+      store.subscribe(ALERTS_KEY, () => {
+        syncRemindControls();
+        syncAdhanNotifyButton();
+        if (!alertsEnabled()) dismissPrayerNotice();
+      });
 
       const beforeToggle = $('remindBeforeToggle');
       const afterToggle = $('remindAfterToggle');
@@ -621,13 +593,13 @@
     }
 
     // يُستدعى كل ثانية بعد checkAdhan: يحرّق التنبيه مرة واحدة لكل صلاة لكل حدّ زمني
-    function fireReminderIfDue(kind, marker, due, text, iconName) {
+    function fireReminderIfDue(kind, prayer, marker, due, text, iconName) {
       if (!due) return;
       const storeKey = kind === 'before' ? REMIND_LAST_BEFORE_KEY : REMIND_LAST_AFTER_KEY;
       if (store.get(storeKey) === marker) return;
       store.set(storeKey, marker);
       showNoticeToast(text, iconName, 45000);
-      playReminderSound().then((played) => {
+      playReminderSound(prayer).then((played) => {
         adhanAutoplayBlocked = !played;
         if (!played) renderRemindStatus('وقت التنبيه حان لكن الصوت محجوب، اضغط «تجربة» لتفعيل الصوت.');
       });
@@ -656,14 +628,16 @@
     }
 
     function checkReminders(prev, next, nowTs) {
-      checkAdhanNotify5min(prev, next, nowTs);
+      if (!alertsEnabled()) return;
+      checkAdhanNotify5min(next, nowTs);
       checkHourlyReminder(nowTs);
       const salawatSuffix = remindTone === 'salawat' ? ' — اللهم صلِّ وسلِّم على نبينا محمد ﷺ' : '';
       if (remindBeforeEnabled && next && PRAYERS[next.index].key !== 'sunrise') {
         fireReminderIfDue(
           'before',
+          PRAYERS[next.index].key,
           `${activeCityKey}|${next.ts}`,
-          nowTs >= next.ts - REMIND_LEAD_MS && nowTs < next.ts - REMIND_LEAD_MS + ADHAN_MAX_LATE_MS,
+          NewTabAlertTiming.isPrayerReminderFresh(next.ts - REMIND_LEAD_MS, nowTs),
           `اقترب وقت صلاة ${PRAYERS[next.index].name} — بقيت ربع ساعة${salawatSuffix}`,
           'fa-hourglass-half'
         );
@@ -671,8 +645,9 @@
       if (remindAfterEnabled && prev && PRAYERS[prev.index].key !== 'sunrise') {
         fireReminderIfDue(
           'after',
+          PRAYERS[prev.index].key,
           `${activeCityKey}|${prev.ts}`,
-          nowTs >= prev.ts + REMIND_LEAD_MS && nowTs < prev.ts + REMIND_LEAD_MS + ADHAN_MAX_LATE_MS,
+          NewTabAlertTiming.isPrayerReminderFresh(prev.ts + REMIND_LEAD_MS, nowTs),
           `مرّت ربع ساعة على أذان صلاة ${PRAYERS[prev.index].name}${salawatSuffix}`,
           'fa-bell'
         );
@@ -688,8 +663,8 @@
       'tv_theme_preset', 'tv_custom_color', 'tv_tasbih_reset_mode',
       'tv_active_city', 'tv_custom_city', 'tv_tasks_expanded', 'tv_tasks_height',
       'tv_tasks_data', 'tv_tasks_last_reset', 'tv_tasks_pinned', 'tv_scratchpad', 'tv_daily_tasbih', 'tv_big_tasbih', 'tv_ui_scale',
-      CLOCK_STYLE_KEY, CLOCK_NUMERALS_KEY, DATE_FOCUS_KEY, CLOCK_24H_KEY, CLOCK_LITE_MARKS_KEY,
-      ADHAN_ENABLED_KEY, ADHAN_VOLUME_KEY, ADHAN_SOURCE_KEY,
+      CLOCK_STYLE_KEY, CLOCK_NUMERALS_KEY, DATE_FOCUS_KEY, CLOCK_LITE_MARKS_KEY, CLOCK_ART_KEY, 'tv_compact_labels',
+      ADHAN_ENABLED_KEY, ADHAN_NOTIFY_KEY, ADHAN_VOLUME_KEY, ADHAN_SOURCE_KEY, ALERTS_KEY,
       REMIND_ENABLED_BEFORE_KEY, REMIND_ENABLED_AFTER_KEY, REMIND_TONE_KEY, REMIND_VOLUME_KEY,
       REMIND_HOURLY_KEY, REMIND_HOURLY_TONE_KEY, TASBIH_TARGET_KEY, TASBIH_ALERT_KEY, KAHF_KEY, KAHF_RECITER_KEY, 'tv_shortcut_hints',
       'tv_view_mode', 'tv_shortcuts_enabled', 'tv_open_links_mode', 'tv_dock_hidden_v1', 'tv_dock_order_v1', 'tv_dock_usage_v1', 'tv_dock_smart_sort', 'tv_lang', 'tv_focus_v2', 'tv_prayer_adv'
@@ -730,7 +705,7 @@
         const updates = globalThis.NewTabBackup.validatePayload(payload, BACKUP_APP_ID, BACKUP_KEYS);
 
         // setMany confirms chrome.storage.local write before changing the live cache.
-        await store.setMany(updates);
+        await withTaskStorageLock(() => store.setMany(updates));
         setBackupStatus(`تم استيراد ${Object.keys(updates).length} عنصراً دون حذف الإعدادات غير الموجودة في الملف. جارٍ إعادة التحميل...`);
         setTimeout(() => location.reload(), 700);
       } catch (e) {

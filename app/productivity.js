@@ -4,64 +4,43 @@
     const TASKS_PINNED_KEY = 'tv_tasks_pinned';
     const TASK_PRIORITIES = ['high', 'medium', 'normal'];
 
-    let myTasks = [
+    const defaultTasks = [
       { id: 1, text: 'قراءة ورد القرآن اليومي وتدبر آياته', done: false, priority: 'high', daily: true, dueDate: '', dueTime: '', note: '', subtasks: [] },
       { id: 2, text: 'أذكار الصباح والمساء والاستغفار', done: true, priority: 'medium', daily: true, dueDate: '', dueTime: '', note: '', subtasks: [] },
       { id: 3, text: 'صلاة الوتر وركعتي الضحى', done: false, priority: 'normal', daily: true, dueDate: '', dueTime: '', note: '', subtasks: [] }
     ];
+    let myTasks = defaultTasks;
     let activeTaskFilter = 'all';
     let editingTaskId = null;
     const expandedSubtaskIds = new Set();
     let draggedTaskId = null;
 
-    function normalizeTask(raw, fallbackIdx = 0) {
-      const id = Number.isFinite(Number(raw.id)) ? Number(raw.id) : (Date.now() + fallbackIdx);
-      const priority = TASK_PRIORITIES.includes(raw.priority) ? raw.priority : 'normal';
-      const subtasks = Array.isArray(raw.subtasks)
-        ? raw.subtasks
-            .filter((st) => st && typeof st.text === 'string' && st.text.trim())
-            .map((st, idx) => ({
-              id: Number.isFinite(Number(st.id)) ? Number(st.id) : (id + idx + 1),
-              text: String(st.text).trim(),
-              done: Boolean(st.done)
-            }))
-        : [];
-      return {
-        id,
-        text: String(raw.text || '').trim(),
-        done: Boolean(raw.done),
-        priority,
-        daily: Boolean(raw.daily),
-        dueDate: typeof raw.dueDate === 'string' ? raw.dueDate.trim() : '',
-        dueTime: typeof raw.dueTime === 'string' ? raw.dueTime.trim() : '',
-        note: typeof raw.note === 'string' ? raw.note.trim() : '',
-        subtasks
-      };
+    function decodeTasks(raw) {
+      try {
+        const tasks = JSON.parse(raw);
+        if (Array.isArray(tasks)) return tasks.map(NewTabMigrations.normalizeLegacyTask).filter(Boolean);
+      } catch (error) {
+        if (raw != null) console.warn('[New Tab Smart] Could not read saved tasks:', error);
+      }
+      return defaultTasks;
     }
 
     function checkDailyTasksReset() {
-      const today = localDateKey();
-      const lastReset = store.get(TASKS_RESET_KEY, null);
-      if (lastReset === today) return false;
-      store.set(TASKS_RESET_KEY, today);
-      if (lastReset === null) return false;
-      let changed = false;
-      myTasks = myTasks.map((t) => {
-        if (!t.daily) return t;
-        const hadDone = t.done || (t.subtasks && t.subtasks.some((st) => st.done));
-        if (!hadDone) return t;
-        changed = true;
-        return {
-          ...t,
+      if (store.get(TASKS_RESET_KEY) === localDateKey()) return;
+      return updateTasks((tasks, saved, updates) => {
+        const today = localDateKey();
+        const lastReset = saved[TASKS_RESET_KEY];
+        if (lastReset === today) return tasks;
+        updates[TASKS_RESET_KEY] = today;
+        if (lastReset == null || !tasks.some((t) => t.daily && (t.done || t.subtasks.some((st) => st.done)))) {
+          return tasks;
+        }
+        return tasks.map((task) => task.daily ? {
+          ...task,
           done: false,
-          subtasks: (t.subtasks || []).map((st) => ({ ...st, done: false }))
-        };
+          subtasks: task.subtasks.map((subtask) => ({ ...subtask, done: false }))
+        } : task);
       });
-      if (changed) {
-        store.setJSON(TASKS_DATA_KEY, myTasks);
-        renderTasks();
-      }
-      return changed;
     }
 
     function isTaskOverdue(task) {
@@ -112,20 +91,36 @@
     }
 
     function loadTasks() {
-      const saved = store.getJSON(TASKS_DATA_KEY, null);
-      if (Array.isArray(saved)) {
-        myTasks = saved
-          .filter((t) => t && typeof t.text === 'string' && t.text.trim())
-          .map((t, idx) => normalizeTask(t, idx));
-      }
+      myTasks = decodeTasks(store.get(TASKS_DATA_KEY));
       checkDailyTasksReset();
       applyTasksPinned(store.get(TASKS_PINNED_KEY, '0') === '1', { persist: false });
       renderTasks();
     }
 
-    function saveTasks() {
-      store.setJSON(TASKS_DATA_KEY, myTasks);
-      renderTasks();
+    function updateTasks(update) {
+      return withTaskStorageLock(async () => {
+        const keys = [TASKS_DATA_KEY, TASKS_RESET_KEY];
+        const saved = hasChromeStorage
+          ? await chromeStorageCall('get', keys)
+          : Object.fromEntries(keys.map((key) => [key, store.get(key)]));
+        const tasks = decodeTasks(saved[TASKS_DATA_KEY]);
+        const updates = {};
+        const next = update(tasks, saved, updates);
+        if (next !== tasks) updates[TASKS_DATA_KEY] = JSON.stringify(next);
+        if (Object.keys(updates).length) await store.setMany(updates);
+        myTasks = next;
+        renderTasks();
+        return true;
+      }).catch((error) => {
+        reportStorageFailure(error, 'tasks');
+        return false;
+      });
+    }
+
+    function nextTaskId(items) {
+      let id = Date.now();
+      while (items.some((item) => item.id === id)) id++;
+      return id;
     }
 
     function setTaskFilter(filter) {
@@ -219,6 +214,7 @@
     }
 
     function renderTasks() {
+      refreshFocusTasks();
       const container = $('tasksListContainer');
       if (!container) return;
       container.replaceChildren();
@@ -449,17 +445,15 @@
 
     function toggleTask(id) {
       id = Number(id);
-      myTasks = myTasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
       try { triggerHaptic(25); } catch (e) {}
-      saveTasks();
+      return updateTasks((tasks) => tasks.map((t) => t.id === id ? { ...t, done: !t.done } : t));
     }
 
     function deleteTask(id) {
       id = Number(id);
       if (editingTaskId === id) editingTaskId = null;
       expandedSubtaskIds.delete(id);
-      myTasks = myTasks.filter((t) => t.id !== id);
-      saveTasks();
+      return updateTasks((tasks) => tasks.filter((t) => t.id !== id));
     }
 
     function startEditTask(id) {
@@ -472,7 +466,7 @@
       renderTasks();
     }
 
-    function saveEditTask(id) {
+    async function saveEditTask(id) {
       id = Number(id);
       const textEl = $(`editTaskText_${id}`);
       const text = textEl ? textEl.value.trim() : '';
@@ -482,48 +476,48 @@
       const dailyEl = $(`editTaskDaily_${id}`);
       const dateEl = $(`editTaskDate_${id}`);
       const timeEl = $(`editTaskTime_${id}`);
-      myTasks = myTasks.map((t) => (t.id === id ? {
-        ...t,
-        text,
-        note: noteEl ? noteEl.value.trim() : t.note,
-        priority: prioEl && TASK_PRIORITIES.includes(prioEl.value) ? prioEl.value : t.priority,
-        daily: dailyEl ? Boolean(dailyEl.checked) : t.daily,
-        dueDate: dateEl ? dateEl.value : t.dueDate,
-        dueTime: timeEl ? timeEl.value : t.dueTime
-      } : t));
-      editingTaskId = null;
-      saveTasks();
+      const fields = { text };
+      if (noteEl) fields.note = noteEl.value.trim();
+      if (prioEl && TASK_PRIORITIES.includes(prioEl.value)) fields.priority = prioEl.value;
+      if (dailyEl) fields.daily = dailyEl.checked;
+      if (dateEl) fields.dueDate = dateEl.value;
+      if (timeEl) fields.dueTime = timeEl.value;
+      const saved = await updateTasks((tasks) => tasks.map((task) => task.id === id ? { ...task, ...fields } : task));
+      if (saved && editingTaskId === id) {
+        editingTaskId = null;
+        renderTasks();
+      }
     }
 
     function moveTaskUp(id) {
-      id = Number(id);
-      const idx = myTasks.findIndex((t) => t.id === id);
-      if (idx <= 0) return;
-      const copy = [...myTasks];
-      [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
-      myTasks = copy;
-      saveTasks();
+      return moveTask(id, -1);
     }
 
     function moveTaskDown(id) {
-      id = Number(id);
-      const idx = myTasks.findIndex((t) => t.id === id);
-      if (idx < 0 || idx >= myTasks.length - 1) return;
-      const copy = [...myTasks];
-      [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
-      myTasks = copy;
-      saveTasks();
+      return moveTask(id, 1);
+    }
+
+    function moveTask(id, direction) {
+      return updateTasks((tasks) => {
+        const index = tasks.findIndex((task) => task.id === Number(id));
+        const target = index + direction;
+        if (index < 0 || target < 0 || target >= tasks.length) return tasks;
+        const ordered = [...tasks];
+        [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
+        return ordered;
+      });
     }
 
     function reorderTasksById(fromId, toId) {
-      const fromIdx = myTasks.findIndex((t) => t.id === Number(fromId));
-      const toIdx = myTasks.findIndex((t) => t.id === Number(toId));
-      if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
-      const copy = [...myTasks];
-      const [moved] = copy.splice(fromIdx, 1);
-      copy.splice(toIdx, 0, moved);
-      myTasks = copy;
-      saveTasks();
+      return updateTasks((tasks) => {
+        const fromIdx = tasks.findIndex((task) => task.id === Number(fromId));
+        const toIdx = tasks.findIndex((task) => task.id === Number(toId));
+        if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return tasks;
+        const ordered = [...tasks];
+        const [moved] = ordered.splice(fromIdx, 1);
+        ordered.splice(toIdx, 0, moved);
+        return ordered;
+      });
     }
 
     function toggleTaskSubtasks(id) {
@@ -533,50 +527,38 @@
       renderTasks();
     }
 
-    function addSubtask(taskId) {
+    async function addSubtask(taskId) {
       taskId = Number(taskId);
       const input = $(`subtaskInput_${taskId}`);
       const text = input ? input.value.trim() : '';
       if (!text) return;
-      myTasks = myTasks.map((t) => (t.id === taskId ? {
-        ...t,
-        subtasks: [...(t.subtasks || []), { id: Date.now(), text, done: false }]
-      } : t));
       expandedSubtaskIds.add(taskId);
-      saveTasks();
-      const nextInput = $(`subtaskInput_${taskId}`);
-      if (nextInput) nextInput.focus();
+      const saved = await updateSubtasks(taskId, (items) => [...items, { id: nextTaskId(items), text, done: false }]);
+      if (saved) $(`subtaskInput_${taskId}`)?.focus();
+    }
+
+    function updateSubtasks(taskId, update) {
+      return updateTasks((tasks) => tasks.map((task) => task.id === taskId
+        ? { ...task, subtasks: update(task.subtasks) }
+        : task));
     }
 
     function toggleSubtask(arg) {
       const [tid, sid] = String(arg || '').split(':').map(Number);
-      myTasks = myTasks.map((t) => (t.id === tid ? {
-        ...t,
-        subtasks: (t.subtasks || []).map((st) => (st.id === sid ? { ...st, done: !st.done } : st))
-      } : t));
       try { triggerHaptic(20); } catch (e) {}
-      saveTasks();
+      return updateSubtasks(tid, (items) => items.map((st) => st.id === sid ? { ...st, done: !st.done } : st));
     }
 
     function deleteSubtask(arg) {
       const [tid, sid] = String(arg || '').split(':').map(Number);
-      myTasks = myTasks.map((t) => (t.id === tid ? {
-        ...t,
-        subtasks: (t.subtasks || []).filter((st) => st.id !== sid)
-      } : t));
-      saveTasks();
+      return updateSubtasks(tid, (items) => items.filter((st) => st.id !== sid));
     }
 
     function clearCompletedTasks() {
-      const before = myTasks.length;
-      // نحتفظ بالمهام اليومية المتكررة ونمسح المهام المنجزة غير اليومية
-      myTasks = myTasks.filter((t) => !(t.done && !t.daily));
-      if (myTasks.length !== before) {
-        saveTasks();
-      }
+      return updateTasks((tasks) => tasks.filter((task) => !task.done || task.daily));
     }
 
-    function addNewTask() {
+    async function addNewTask() {
       const input = $('newTaskInput');
       const text = input ? input.value.trim() : '';
       if (!text) return;
@@ -586,33 +568,34 @@
       const timeEl = $('newTaskDueTime');
       const noteEl = $('newTaskNote');
 
-      myTasks.unshift({
-        id: Date.now(),
-        text,
-        done: false,
+      const saved = await insertTask(text, {
         priority: prioEl && TASK_PRIORITIES.includes(prioEl.value) ? prioEl.value : 'normal',
         daily: dailyEl ? Boolean(dailyEl.checked) : false,
         dueDate: dateEl ? dateEl.value : '',
         dueTime: timeEl ? timeEl.value : '',
-        note: noteEl ? noteEl.value.trim() : '',
-        subtasks: []
+        note: noteEl ? noteEl.value.trim() : ''
       });
 
+      if (!saved || input.value.trim() !== text) return;
       input.value = '';
       if (noteEl) noteEl.value = '';
       if (dateEl) dateEl.value = '';
       if (timeEl) timeEl.value = '';
       if (dailyEl) dailyEl.checked = false;
       selectNewTaskPriority('normal');
-      saveTasks();
     }
 
-    function addPinnedTask() {
+    async function addPinnedTask() {
       const input = $('pinnedTaskInput');
       const text = input ? input.value.trim() : '';
       if (!text) return;
-      myTasks.unshift({
-        id: Date.now(),
+      const saved = await insertTask(text);
+      if (saved && input.value.trim() === text) input.value = '';
+    }
+
+    function insertTask(text, fields = {}) {
+      return updateTasks((tasks) => [{
+        id: nextTaskId(tasks),
         text,
         done: false,
         priority: 'normal',
@@ -620,10 +603,9 @@
         dueDate: '',
         dueTime: '',
         note: '',
-        subtasks: []
-      });
-      input.value = '';
-      saveTasks();
+        subtasks: [],
+        ...fields
+      }, ...tasks]);
     }
 
     // --- 5b. TASKS POPOVER EXPAND / RESIZE ---
@@ -844,6 +826,7 @@
       LAYOUT_WIDGETS.forEach(({ id }) => {
         const el = $(id);
         if (!el) return;
+        el.style.removeProperty('--card-scale');
         el.style.left = '';
         el.style.top = '';
         el.style.width = '';
@@ -917,6 +900,7 @@
       const dash = layoutDashboard();
       if (!layoutData || !dash || !dash.classList.contains('custom-layout')) return;
 
+      dash.classList.toggle('quiet-preset', layoutData.preset?.startsWith('quiet-') === true);
       const width = dash.clientWidth;
       const height = dash.clientHeight || 800;
       if (!width) return;
@@ -929,14 +913,16 @@
         const rect = layoutData.widgets[id];
         if (!el || !rect) return;
 
+        const factor = (layoutData.scale[id] || 100) / 100;
+        el.style.setProperty('--card-scale', String(factor));
         el.style.left = `${rect.x * width}px`;
-        el.style.width = `${Math.max(0, rect.w * width)}px`;
+        el.style.width = `${Math.max(0, rect.w * width / factor)}px`;
 
         const topPx = rect.y * (useHeight ? height : width);
         const heightPx = rect.h * (useHeight ? height : width);
 
         el.style.top = `${topPx}px`;
-        el.style.height = `${Math.max(0, heightPx)}px`;
+        el.style.height = `${Math.max(0, heightPx / factor)}px`;
 
         if (!el.classList.contains('widget-hidden')) {
           maxBottom = Math.max(maxBottom, topPx + heightPx);
@@ -1217,9 +1203,13 @@
     }
 
     function switchSettingsTab(tab) {
-      if (!['widgets', 'layout', 'appearance', 'prayer', 'adhan'].includes(tab)) return;
-      document.querySelectorAll('[data-settings-tab]').forEach((btn) => {
-        btn.classList.toggle('is-active', btn.dataset.settingsTab === tab);
+      const tabs = $('settingsTabs');
+      if (!Array.from(tabs.children).some((button) => button.dataset.settingsTab === tab)) return;
+      Array.from(tabs.children).forEach((button) => {
+        const active = button.dataset.settingsTab === tab;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-selected', String(active));
+        button.tabIndex = active ? 0 : -1;
       });
       document.querySelectorAll('[data-settings-panel]').forEach((panel) => {
         panel.classList.toggle('hidden', panel.dataset.settingsPanel !== tab);
@@ -1229,84 +1219,86 @@
       if (tab === 'prayer') renderPrayerAdvUI();
     }
 
-    // تقسيمات جاهزة هندسية متناسقة (تُطبّق كنسب من عرض اللوحة)
-    const LAYOUT_PRESETS = {
-      // 1) نمط التوازن والتركيز الروحي
-      focus: {
-        widgetCityHeader: { x: 0.006, y: 0.008, w: 0.28, h: 0.038 },
-        widgetRamadanCountdown: { x: 0.292, y: 0.008, w: 0.28, h: 0.038 },
-        widgetDatesCalendar: { x: 0.578, y: 0.008, w: 0.416, h: 0.038 },
-        widgetDigitalClock: { x: 0.006, y: 0.052, w: 0.58, h: 0.125 },
-        widgetPrayerStatusCards: { x: 0.592, y: 0.052, w: 0.402, h: 0.125 },
-        widgetPrayerRowBar: { x: 0.006, y: 0.183, w: 0.988, h: 0.058 },
-        widgetAyahCard: { x: 0.006, y: 0.247, w: 0.454, h: 0.155 },
-        widgetDhikrCard: { x: 0.466, y: 0.247, w: 0.264, h: 0.155 },
-        widgetWeatherCard: { x: 0.736, y: 0.247, w: 0.258, h: 0.155 }
-      },
-      // 2) النمط الشبكي المنظم بأبعاد متوازنة ومتساوية
-      grid: {
-        widgetCityHeader: { x: 0.006, y: 0.008, w: 0.24, h: 0.038 },
-        widgetRamadanCountdown: { x: 0.252, y: 0.008, w: 0.24, h: 0.038 },
-        widgetDatesCalendar: { x: 0.498, y: 0.008, w: 0.496, h: 0.038 },
-        widgetDigitalClock: { x: 0.006, y: 0.052, w: 0.49, h: 0.13 },
-        widgetPrayerStatusCards: { x: 0.504, y: 0.052, w: 0.49, h: 0.13 },
-        widgetPrayerRowBar: { x: 0.006, y: 0.188, w: 0.988, h: 0.058 },
-        widgetAyahCard: { x: 0.006, y: 0.252, w: 0.325, h: 0.155 },
-        widgetDhikrCard: { x: 0.337, y: 0.252, w: 0.325, h: 0.155 },
-        widgetWeatherCard: { x: 0.668, y: 0.252, w: 0.326, h: 0.155 }
-      },
-      // 3) نمط المصحف والتدبر (مساحة فسيحة بارزة للآية الكريمة)
-      quran: {
-        widgetCityHeader: { x: 0.006, y: 0.008, w: 0.28, h: 0.038 },
-        widgetRamadanCountdown: { x: 0.292, y: 0.008, w: 0.28, h: 0.038 },
-        widgetDatesCalendar: { x: 0.578, y: 0.008, w: 0.416, h: 0.038 },
-        widgetAyahCard: { x: 0.006, y: 0.052, w: 0.52, h: 0.21 },
-        widgetDigitalClock: { x: 0.532, y: 0.052, w: 0.462, h: 0.10 },
-        widgetPrayerStatusCards: { x: 0.532, y: 0.158, w: 0.462, h: 0.104 },
-        widgetPrayerRowBar: { x: 0.006, y: 0.268, w: 0.988, h: 0.058 },
-        widgetDhikrCard: { x: 0.006, y: 0.332, w: 0.49, h: 0.135 },
-        widgetWeatherCard: { x: 0.504, y: 0.332, w: 0.49, h: 0.135 }
+    function setupSettingsNavigation() {
+      const tablist = $('settingsTabs');
+      const tabs = Array.from(tablist.children);
+      for (const button of tabs) {
+        const key = button.dataset.settingsTab;
+        const panel = document.querySelector(`[data-settings-panel="${key}"]`);
+        button.id = `settings-tab-${key}`;
+        panel.id = `settings-panel-${key}`;
+        button.setAttribute('role', 'tab');
+        button.setAttribute('aria-controls', panel.id);
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', button.id);
       }
+      switchSettingsTab(tabs[0].dataset.settingsTab);
+      tablist.addEventListener('keydown', (event) => {
+        const from = tabs.indexOf(event.target);
+        if (from < 0) return;
+        const rtl = getComputedStyle(tablist).direction === 'rtl';
+        let index = from;
+        if (event.key === 'Home') index = 0;
+        else if (event.key === 'End') index = tabs.length - 1;
+        else if (event.key === 'ArrowRight') index += rtl ? -1 : 1;
+        else if (event.key === 'ArrowLeft') index += rtl ? 1 : -1;
+        else return;
+        event.preventDefault();
+        const target = tabs[(index + tabs.length) % tabs.length];
+        switchSettingsTab(target.dataset.settingsTab);
+        target.focus({ preventScroll: true });
+      });
+    }
+
+    // Each row specifies its height and the relative widths of its cards.
+    const layoutRows = {
+      grid: [
+        [.12, 'CityHeader:2 DatesCalendar:3 RamadanCountdown:2'],
+        [.25, 'DigitalClock:3 PrayerStatusCards:3 AnalogClockCard:2 PomodoroCard:2'],
+        [.18, 'PrayerRowBar:1'],
+        [.45, 'WeatherCard:3 AyahCard:4 DhikrCard:3']
+      ],
+      focus: [
+        [.12, 'DatesCalendar:3 CityHeader:2 RamadanCountdown:2'],
+        [.38, 'PomodoroCard:5 DigitalClock:3 AnalogClockCard:2'],
+        [.19, 'PrayerStatusCards:2 PrayerRowBar:5'],
+        [.31, 'DhikrCard:3 WeatherCard:3 AyahCard:4']
+      ],
+      quran: [
+        [.12, 'RamadanCountdown:2 CityHeader:2 DatesCalendar:3'],
+        [.44, 'AyahCard:6 DhikrCard:4'],
+        [.18, 'PrayerRowBar:3 PrayerStatusCards:1'],
+        [.26, 'DigitalClock:3 PomodoroCard:3 AnalogClockCard:2 WeatherCard:3']
+      ]
     };
 
-    // بناء إحداثيات هندسية ذكية تملأ كامل ارتفاع الشاشة بدون أي تداخل إطلاقاً
-    function generateSmartPresetGeometry(presetName) {
-      if (presetName === 'focus' || presetName === 'grid') {
-        return {
-          widgetCityHeader: { x: 0.008, w: 0.24, y: 0.012, h: 0.07 },
-          widgetRamadanCountdown: { x: 0.258, w: 0.32, y: 0.012, h: 0.07 },
-          widgetDatesCalendar: { x: 0.588, w: 0.404, y: 0.012, h: 0.07 },
-          widgetDigitalClock: { x: 0.008, w: 0.32, y: 0.095, h: 0.23 },
-          widgetAnalogClockCard: { x: 0.338, w: 0.17, y: 0.095, h: 0.23 },
-          widgetPomodoroCard: { x: 0.518, w: 0.23, y: 0.095, h: 0.23 },
-          widgetPrayerStatusCards: { x: 0.758, w: 0.234, y: 0.095, h: 0.23 },
-          widgetAyahCard: { x: 0.008, w: 0.32, y: 0.34, h: 0.46 },
-          widgetDhikrCard: { x: 0.338, w: 0.324, y: 0.34, h: 0.46 },
-          widgetWeatherCard: { x: 0.672, w: 0.32, y: 0.34, h: 0.46 },
-          widgetPrayerRowBar: { x: 0.008, w: 0.984, y: 0.815, h: 0.17 }
-        };
-      } else if (presetName === 'quran') {
-        return {
-          widgetCityHeader: { x: 0.008, w: 0.24, y: 0.012, h: 0.07 },
-          widgetRamadanCountdown: { x: 0.258, w: 0.32, y: 0.012, h: 0.07 },
-          widgetDatesCalendar: { x: 0.588, w: 0.404, y: 0.012, h: 0.07 },
-          widgetDigitalClock: { x: 0.008, w: 0.32, y: 0.095, h: 0.22 },
-          widgetAnalogClockCard: { x: 0.338, w: 0.17, y: 0.095, h: 0.22 },
-          widgetPomodoroCard: { x: 0.518, w: 0.23, y: 0.095, h: 0.22 },
-          widgetPrayerStatusCards: { x: 0.758, w: 0.234, y: 0.095, h: 0.22 },
-          widgetAyahCard: { x: 0.008, w: 0.42, y: 0.33, h: 0.47 },
-          widgetDhikrCard: { x: 0.438, w: 0.28, y: 0.33, h: 0.47 },
-          widgetWeatherCard: { x: 0.728, w: 0.264, y: 0.33, h: 0.47 },
-          widgetPrayerRowBar: { x: 0.008, w: 0.984, y: 0.815, h: 0.17 }
-        };
+    function generateSmartPresetGeometry(preset) {
+      const rows = layoutRows[preset === 'quiet-reading' ? 'quran' : preset === 'quiet-work' ? 'focus' : preset];
+      if (!rows) return null;
+      const result = {};
+      let top = 0;
+      for (const [height, spec] of rows) {
+        const cards = spec.split(' ').map(pair => pair.split(':'));
+        const total = cards.reduce((sum, card) => sum + Number(card[1]), 0);
+        let left = 0;
+        for (const [name, weight] of cards) {
+          const width = Number(weight) / total;
+          result['widget' + name] = { x: left + .004, y: top + .006, w: width - .008, h: height - .012 };
+          left += width;
+        }
+        top += height;
       }
-      return null;
+      return result;
     }
 
     function applyLayoutPreset(preset) {
       if (!layoutIsAllowed()) return;
-      if (preset === 'classic') {
+      if (preset === 'classic' || preset === 'previous') {
         resetCustomLayout();
+        if (preset === 'previous') {
+          layoutDashboard().classList.add('previous-layout');
+          store.set('tv_previous_layout', '1');
+        }
         closeAllPopovers();
         displayRandomAyah();
         fetchWeather();
@@ -1481,7 +1473,18 @@
       dragHandle.addEventListener('pointerdown', (event) => startLayoutPointer(event, widget, 'move'));
       resizeHandle.addEventListener('pointerdown', (event) => startLayoutPointer(event, widget, 'resize'));
 
-      widget.append(dragHandle, resizeHandle);
+      const shape = resizeHandle.cloneNode(false);
+      shape.className = 'layout-handle layout-shape-handle';
+      shape.title = 'تشكيل البطاقة أفقياً وعمودياً؛ انقر مرتين لاستعادة تناسبها';
+      shape.setAttribute('aria-label', shape.title);
+      setSafeHtml(shape, '<i class="fa-solid fa-up-right-and-down-left-from-center"></i>');
+      shape.addEventListener('pointerdown', event => startLayoutPointer(event, widget, 'shape'));
+      shape.addEventListener('dblclick', () => {
+        layoutData.widgets[widget.id] = scaledLayoutRect(layoutData.base[widget.id], layoutData.scale[widget.id]);
+        applyLayoutGeometry();
+        saveLayoutData();
+      });
+      widget.append(dragHandle, resizeHandle, shape);
     }
 
     function setLayoutEditing(enabled) {
@@ -1527,6 +1530,8 @@
         startX: event.clientX,
         startY: event.clientY,
         rect: { ...rect },
+        slot: { ...rect },
+        startScale: layoutData.scale[widget.id] || 100,
         width: dash.clientWidth || 1,
         moved: false
       };
@@ -1561,31 +1566,46 @@
           w: layoutDrag.rect.w,
           h: layoutDrag.rect.h
         };
+      } else if (layoutDrag.mode === 'shape') {
+        next = { ...layoutDrag.rect, w: Math.min(1 - layoutDrag.rect.x, Math.max(60 / width, layoutDrag.rect.w + dx)),
+          h: Math.max(42 / (useHeight ? height : width), layoutDrag.rect.h + dy) };
       } else {
-        const minWidth = Math.min(layoutDrag.rect.w, LAYOUT_MIN_CARD_WIDTH / width);
-        const minHeight = Math.min(layoutDrag.rect.h, LAYOUT_MIN_CARD_HEIGHT / width);
-
-        let newWidth = layoutDrag.rect.w - dx;
-        let newX = layoutDrag.rect.x + dx;
-
-        if (newWidth < minWidth) {
-          newWidth = minWidth;
-          newX = layoutDrag.rect.x + layoutDrag.rect.w - minWidth;
-        }
-        if (newX < 0) {
-          newX = 0;
-          newWidth = layoutDrag.rect.x + layoutDrag.rect.w;
-        }
-        newWidth = Math.min(newWidth, 1 - newX);
-
-        next = {
-          x: newX,
-          y: layoutDrag.rect.y,
-          w: Math.max(minWidth, newWidth),
-          h: Math.max(minHeight, layoutDrag.rect.h + dy)
-        };
+        const base = layoutData.base[layoutDrag.id];
+        const delta = Math.abs(dx / base.w) >= Math.abs(dy / base.h) ? -dx / base.w : dy / base.h;
+        const requested = Math.round(layoutDrag.startScale + delta * 100);
+        const scale = Math.max(50, Math.min(200, requested));
+        layoutData.scale[layoutDrag.id] = scale;
+        next = scaledLayoutRect(base, scale);
+        refreshScaleControl(layoutDrag.id);
       }
 
+      if (layoutDrag.mode === 'move') {
+        const peers = Object.entries(layoutData.widgets).filter(([id]) =>
+          id !== layoutDrag.id && !$(id)?.classList.contains('widget-hidden'));
+        const bounds = dash.getBoundingClientRect();
+        const px = (event.clientX - bounds.left + dash.scrollLeft) / width;
+        const py = (event.clientY - bounds.top + dash.scrollTop) / (useHeight ? height : width);
+        const target = peers.find(([, r]) => Math.abs(px - r.x - r.w / 2) < r.w * .32 &&
+          Math.abs(py - r.y - r.h / 2) < r.h * .32);
+        if (target && layoutDrag.moved) {
+          const [id, slot] = target;
+          layoutData.widgets[id] = layoutData.base[id] = { ...layoutDrag.slot };
+          layoutData.scale[id] = 100;
+          refreshScaleControl(id);
+          layoutData.scale[layoutDrag.id] = 100;
+          layoutData.base[layoutDrag.id] = { ...slot };
+          next = { ...slot };
+          Object.assign(layoutDrag, { slot: { ...slot }, rect: { ...slot }, startX: event.clientX, startY: event.clientY });
+        } else {
+          const snap = (value, edges, unit) => edges.reduce((best, edge) =>
+            Math.abs(edge - value) < Math.min(10 / unit, Math.abs(best - value)) ? edge : best, Infinity);
+          const x = snap(next.x, peers.flatMap(([, r]) => [r.x, r.x + r.w + 6 / width, r.x - next.w - 6 / width]), width);
+          const yUnit = useHeight ? height : width;
+          const y = snap(next.y, peers.flatMap(([, r]) => [r.y, r.y + r.h + 6 / yUnit, r.y - next.h - 6 / yUnit]), yUnit);
+          if (Number.isFinite(x)) next.x = Math.max(0, Math.min(1 - next.w, x));
+          if (Number.isFinite(y)) next.y = Math.max(0, y);
+        }
+      }
       layoutData.widgets[layoutDrag.id] = next;
       applyLayoutGeometry();
       event.preventDefault();
@@ -1604,8 +1624,10 @@
 
       if (finished.moved && layoutData && layoutData.widgets[finished.id]) {
         const current = layoutData.widgets[finished.id];
-        layoutData.base[finished.id] = { ...current };
-        layoutData.scale[finished.id] = 100;
+        if (finished.mode === 'move') {
+          const base = layoutData.base[finished.id];
+          layoutData.base[finished.id] = { ...base, x: current.x + current.w - base.w, y: current.y };
+        }
         saveLayoutData();
         refreshScaleControl(finished.id);
       }
@@ -1616,6 +1638,8 @@
       layoutData = null;
       layoutDrag = null;
       store.remove(LAYOUT_STORAGE_KEY);
+      store.remove('tv_previous_layout');
+      layoutDashboard()?.classList.remove('previous-layout');
 
       const dash = layoutDashboard();
       if (dash) {
@@ -1627,6 +1651,7 @@
     }
 
     function setupLayoutCustomization() {
+      layoutDashboard().classList.toggle('previous-layout', store.get('tv_previous_layout') === '1');
       loadLayoutData();
       syncLayoutControlsAvailability();
       syncLayoutState();

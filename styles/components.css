@@ -256,6 +256,8 @@
       border: 1.5px solid rgb(var(--accent-rgb) / .45);
     }
     .tasbih-main-count { font-size: calc(1.45rem * var(--ui-scale, 1) * var(--wfs, 1)); line-height: 1.15; min-width: 2.4rem; }
+    #adhkarCompletionBadge.is-complete { color: #10b981; border-color: rgba(16, 185, 129, .45); background: rgba(16, 185, 129, .14); }
+    #tasbihCenterBtn.is-dhikr-done { border-color: rgba(16, 185, 129, .55) !important; }
     .tasbih-wird { margin-top: .6rem; padding: .55rem .6rem .5rem; border-radius: 1rem; background: var(--card-subtle-bg); border: 1px solid rgb(var(--accent-rgb) / .25); }
     .tw-head { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .4rem; }
     .tw-label { font-weight: 800; font-size: calc(.82rem * var(--ui-scale, 1) * var(--wfs, 1)); flex: 1; text-align: start; }
@@ -390,7 +392,7 @@
       white-space: nowrap;
       direction: ltr;
     }
-    :is(body.theme-light, body.theme-beige) .kbd-hint {
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .kbd-hint {
       background: rgba(15, 23, 42, 0.08);
       color: var(--text-main);
       border-color: rgba(15, 23, 42, 0.22);
@@ -424,7 +426,7 @@
       transition: all 0.2s ease;
       direction: ltr;
     }
-    :is(body.theme-light, body.theme-beige) .ramadan-offset-btn {
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .ramadan-offset-btn {
       background: rgba(15, 23, 42, 0.06);
       border-color: rgba(15, 23, 42, 0.16);
     }
@@ -789,21 +791,6 @@
        - بطاقة التسبيح في منتصف الشاشة مع نبض اهتزازي بصري
        - نافذة مشاركة البطاقات كصور عالية الدقة
        ===================================================================== */
-    :root {
-      --footer-h: 74px;
-    }
-    #dashboardMain {
-      height: calc(100vh - 16px - var(--footer-h)) !important;
-      padding-top: 3.1rem !important;
-      padding-bottom: 0.25rem !important;
-      transition: padding-top 0.35s ease, height 0.35s ease !important;
-    }
-    @supports (height: 100dvh) {
-      #dashboardMain {
-        height: calc(100dvh - 16px - var(--footer-h)) !important;
-      }
-    }
-
     /* ضبط مقاسات البطاقات الثلاث المستقلة (الساعة الرقمية، التناظرية، التركيز) */
     #digitalHours,
     #digitalMinutes {
@@ -1313,7 +1300,7 @@
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
-    :is(body.theme-light, body.theme-beige) .weather-metric-tile {
+    :is(body.theme-light, body.theme-beige, body.theme-desert) .weather-metric-tile {
       background: rgba(15, 23, 42, 0.045);
       border-color: rgba(15, 23, 42, 0.12);
     }

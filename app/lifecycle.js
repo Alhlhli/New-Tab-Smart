@@ -90,6 +90,10 @@
           : (typeof browser !== 'undefined' && browser.search && typeof browser.search.query === 'function' ? browser.search : null);
         if (searchApi) {
           searchApi.query({ text: query, disposition });
+        } else if (!hasChromeStorage) {
+          const url = new URL('https://www.google.com/search');
+          url.searchParams.set('q', query);
+          window.open(url, openLinksMode === 'same' ? '_self' : '_blank', 'noopener');
         }
         input.value = '';
         input.blur();
@@ -596,7 +600,15 @@
         } catch (e) {}
       }
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(tr(title), { body: tr(body), icon: 'icons/icon-128.png', dir: I18N.dir(), lang: I18N.lang(), tag: id });
+        const options = { body: tr(body), icon: 'icons/icon-128.png', dir: I18N.dir(), lang: I18N.lang(), tag: id };
+        // On mobile, notifications are delivered through the active web app worker.
+        if (navigator.serviceWorker?.controller) {
+          navigator.serviceWorker.getRegistration().then(registration => registration?.showNotification(tr(title), options))
+            .catch(error => console.warn('[New Tab Smart] Notification unavailable', error));
+        } else {
+          try { new Notification(tr(title), options); }
+          catch (error) { console.warn('[New Tab Smart] Notification unavailable', error); }
+        }
       }
     }
 
@@ -678,8 +690,10 @@
     }
 
     function setupViewMode() {
-      const mobile = matchMedia('(max-width: 640px), (max-width: 960px) and (pointer: coarse)');
-      const preferences = () => mobile.matches ? MOBILE_VIEW : DESKTOP_VIEW;
+      const smallScreen = matchMedia('(max-width: 640px), (max-width: 960px) and (pointer: coarse)');
+      const deviceScreen = matchMedia('(max-width: 1023px)');
+      const preferences = () => smallScreen.matches || (mobileDevice && deviceScreen.matches)
+        ? MOBILE_VIEW : DESKTOP_VIEW;
       const compact = $('compactLabelsToggle');
       const calm = $('calmModeToggle');
       const button = $('viewModeBtn');
@@ -687,8 +701,10 @@
 
       function apply() {
         const keys = preferences();
-        compact.checked = store.get(keys.compact, mobile.matches ? '1' : '0') === '1';
-        calm.checked = store.get(keys.mode, mobile.matches ? 'calm' : 'full') === 'calm';
+        const mobile = keys === MOBILE_VIEW;
+        document.body.classList.toggle('mobile-layout', mobile);
+        compact.checked = store.get(keys.compact, mobile ? '1' : '0') === '1';
+        calm.checked = store.get(keys.mode, mobile ? 'calm' : 'full') === 'calm';
         document.body.classList.toggle('compact-labels', compact.checked);
         document.body.classList.toggle('view-mode-calm', calm.checked);
         $('guideCompact').checked = compact.checked;
@@ -706,7 +722,8 @@
         store.set(preferences().mode, calm.checked ? 'calm' : 'full');
         apply();
       });
-      mobile.addEventListener('change', apply);
+      smallScreen.addEventListener('change', apply);
+      if (mobileDevice) deviceScreen.addEventListener('change', apply);
       document.addEventListener('tv-lang-change', apply);
       store.subscribe(VIEW_KEYS, apply);
       apply();
@@ -1664,7 +1681,7 @@
     }
 
     async function setupQuickGuide() {
-      $('releaseVersion').textContent = globalThis.chrome?.runtime?.getManifest()?.version || '';
+      $('releaseVersion').textContent = globalThis.chrome?.runtime?.getManifest?.()?.version || document.querySelector('meta[name=application-version]')?.content || '';
       if (window.top !== window) return;
       const claimGuide = () => {
         const key = 'newTabGuideOpenCount';

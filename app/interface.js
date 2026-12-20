@@ -525,6 +525,10 @@
     // --- جسر التواصل مع نظام أندرويد الأصلي (Android Native Bridge via BridgeChromeClient) ---
     // لا يعمل جسر أندرويد إلا داخل WebView الخاص بتطبيق الـ APK حصراً (وليس عند فتح الملف في المتصفح العادي)
     const IS_ANDROID_APK = location.search.includes('apk=1') && location.href.includes('android_asset') && /Android/i.test(navigator.userAgent || '');
+    const iPad = /iPad/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const appleMobile = iPad || /iPhone|iPod/i.test(navigator.userAgent);
+    const androidMobile = IS_ANDROID_APK || /Android/i.test(navigator.userAgent);
+    const mobileDevice = appleMobile || androidMobile || navigator.userAgentData?.mobile || /Mobi/i.test(navigator.userAgent);
     let androidBridgeAvailable = IS_ANDROID_APK;
 
     function callAndroidBridge(command, payload = '') {
@@ -970,6 +974,7 @@
     }
 
     function populateSmartStoreUI() {
+      if (IS_ANDROID_APK) $('installApp').hidden = true;
       const curKey = detectCurrentBrowserStoreKey();
       const primary = OFFICIAL_BROWSER_STORES[curKey] || OFFICIAL_BROWSER_STORES.chrome;
       const others = Object.keys(OFFICIAL_BROWSER_STORES)
@@ -977,7 +982,10 @@
         .map((k) => OFFICIAL_BROWSER_STORES[k]);
 
       // النافذة المنبثقة
-      if ($('extModalDetectedBadge')) $('extModalDetectedBadge').textContent = `تم التعرف على متصفحك: ${primary.name}`;
+      const device = iPad ? 'iPad' : appleMobile ? 'iPhone' : androidMobile ? 'Android' : tr('عرض الجوال');
+      $('extModalDetectedBadge').textContent = mobileDevice ? device : tr(`تم التعرف على متصفحك: ${primary.name}`);
+      $('storeTitle').textContent = tr(mobileDevice ? 'اللوحة الذكية للجوال' : 'روابط التحميل الرسمية لإضافة اللوحة الذكية');
+      $('storeEdition').textContent = tr(mobileDevice ? 'إضافة المتصفح للكمبيوتر' : 'النسخة المخصصة لمتصفحك الحالي');
       if ($('extModalPrimaryIcon')) $('extModalPrimaryIcon').className = primary.icon;
       if ($('extModalPrimaryTitle')) $('extModalPrimaryTitle').textContent = `متصفح ${primary.name}`;
       if ($('extModalPrimarySub')) $('extModalPrimarySub').textContent = primary.sub;

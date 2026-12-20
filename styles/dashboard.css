@@ -545,38 +545,211 @@ body.compact-labels :is(#ayahCountNote, #quickDhikrVirtue) {
   overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 
-@media (max-width: 640px), (max-width: 960px) and (pointer: coarse) {
-  body.compact-labels .kbd-hint { display: none !important; }
-  body.compact-labels #dashboardToolbar .corner-btn {
-    min-height: 2.5rem;
-    min-width: clamp(2rem, 10vw, 2.5rem);
+/* The same mobile state drives the controls and the layout, including rotation. */
+.install-action:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  border-radius: .8rem;
+  padding: .65rem .8rem;
+  background: var(--accent-color);
+  color: var(--dashboard-action-ink);
+  font-weight: 800;
+  font-size: .9rem;
+}
+#installApp { margin-bottom: .8rem; }
+body.mobile-layout .guide-shortcuts { display: none; }
+body.mobile-layout #quickGuide :is(label, select) { min-width: 0; }
+body.mobile-layout #quickGuide select { max-width: 67%; }
+body.mobile-layout #prayerNoticeBanner { width: min(92%,28rem); bottom: 1rem; }
+body.mobile-layout :is(#widgetAyahCard > div:first-child, #widgetAyahCard > div:first-child > div:last-child) { flex-wrap: wrap; }
+body.mobile-layout #ayahTadabburText { display: block; overflow: visible; }
+body.mobile-layout #widgetDatesCalendar .truncate { white-space: normal; overflow: visible; text-wrap: balance; }
+body.mobile-layout #widgetDatesCalendar .dates-main-col > div { max-width: 100%; }
+body.mobile-layout #widgetDatesCalendar { flex-wrap: wrap; }
+body.mobile-layout #fastingReminderBadge { order: 1; max-width: 100%; margin-inline: auto; }
+body.mobile-layout #widgetPrayerRowBar button { min-height: 2rem; min-width: 2rem; justify-content: center; }
+body.mobile-layout #cityChangeBtn { min-width: 2rem; min-height: 2rem; }
+body.mobile-layout.compact-labels {
+  --dashboard-radius: .95rem;
+  justify-content: flex-start;
+  padding-bottom: max(.5rem, env(safe-area-inset-bottom)) !important;
+}
+body.mobile-layout.compact-labels.view-mode-calm #dashboardMain { flex: 1 0 auto !important; }
+body.mobile-layout.compact-labels.view-mode-calm #lowerWidgetsSection {
+  flex-grow: 1 !important;
+  grid-template-rows: max-content minmax(min-content,1fr) !important;
+}
+body.mobile-layout.compact-labels.view-mode-calm #mainFooter { gap: .5rem; padding: 0; }
+body.mobile-layout.compact-labels.view-mode-calm #mainFooter > :is(button,#themeSwitcherWrap) { flex: 1; }
+body.mobile-layout.compact-labels.view-mode-calm #mainFooter .corner-btn { width: 100%; justify-content: center; min-height: 2.5rem; }
+body.mobile-layout.compact-labels .kbd-hint { display: none !important; }
+body.mobile-layout.compact-labels #dashboardToolbar {
+  top: 0;
+  padding: .15rem .4rem .35rem;
+  margin-bottom: .36rem;
+  gap: .28rem !important;
+}
+body.mobile-layout.compact-labels #dashboardToolbar .corner-btn {
+  min-height: 2.35rem;
+  min-width: clamp(2rem,10vw,2.5rem);
+}
+body.mobile-layout.compact-labels #dashboardToolbar .dashboard-tools { gap: .1rem; }
+body.mobile-layout.compact-labels #dashboardToolbar #googleSearchBar { min-height: 2.35rem; }
+html body.mobile-layout.compact-labels #dashboardMain,
+html body.mobile-layout.compact-labels #dashboardMain .layout-group { gap: .42rem !important; }
+body.mobile-layout.compact-labels #dashboardMain { padding: 0 0 .35rem !important; }
+body.mobile-layout.compact-labels #widgetDatesCalendar { gap: .4rem; padding: .45rem .6rem; }
+body.mobile-layout.compact-labels #widgetDatesCalendar :is(.dates-day-label,.dates-divider,.dates-greg-prefix,.dates-hijri-row i),
+body.mobile-layout.compact-labels #openPrayerScheduleBtn > span,
+body.mobile-layout.compact-labels #widgetPrayerStatusCards .prayer-symbol { display: none; }
+body.mobile-layout.compact-labels #widgetDatesCalendar .dates-main-col { flex-basis: 8rem; }
+body.mobile-layout.compact-labels #dashboardMain #widgetDigitalClock {
+  min-height: 0;
+  padding: .4rem .7rem !important;
+  gap: .12rem;
+}
+body.mobile-layout.compact-labels #widgetDigitalClock { overflow: visible; }
+body.mobile-layout.compact-labels #widgetDigitalClock .time-digits-container { gap: .15rem; }
+body.mobile-layout.compact-labels #widgetDigitalClock > div:first-child { margin: 0 !important; padding-bottom: .15rem; }
+body.mobile-layout.compact-labels #widgetPrayerStatusCards { grid-template-rows: auto auto; }
+body.mobile-layout.compact-labels #widgetPrayerStatusCards > div {
+  padding: .45rem .55rem;
+  gap: .28rem;
+  flex-wrap: wrap;
+}
+body.mobile-layout.compact-labels #widgetPrayerStatusCards :is(.prayer-countdown,.prayer-elapsed) {
+  margin-inline-start: auto;
+  padding: .25rem .45rem;
+}
+html body.mobile-layout.compact-labels #widgetPrayerStatusCards .prayer-countdown #nextPrayerCountdown {
+  font-size: clamp(1.25rem,5.8vw,1.55rem) !important;
+}
+body.mobile-layout.compact-labels #widgetPrayerRowBar { padding: .35rem; }
+body.mobile-layout.compact-labels #widgetPrayerRowBar > div:first-child { padding: 0 .2rem .25rem; margin-bottom: .25rem; }
+body.mobile-layout.compact-labels #prayersRowGrid { gap: .28rem; }
+html body.mobile-layout.compact-labels #prayersRowGrid .prayer-tile {
+  padding: .28rem !important;
+  gap: .12rem .3rem !important;
+  min-height: 3.1rem !important;
+}
+body.mobile-layout.compact-labels #widgetAyahCard { padding: .55rem; }
+body.mobile-layout.compact-labels #widgetAyahCard > div:first-child { padding-bottom: .28rem; }
+body.mobile-layout.compact-labels #widgetAyahCard > div:first-child > div:first-child { display: none; }
+body.mobile-layout.compact-labels #widgetAyahCard > div:first-child > div:last-child { width: 100%; }
+body.mobile-layout.compact-labels #widgetAyahCard button { min-width: 2rem; min-height: 2rem; justify-content: center; }
+body.mobile-layout.compact-labels #ayahSurahBadge { margin-inline-start: auto; }
+body.mobile-layout.compact-labels #widgetAyahCard #ayahTextContainer { padding: .38rem 0 !important; }
+body.mobile-layout.compact-labels #ayahQuranicText { padding: 0 .25rem; line-height: 1.8; }
+body.mobile-layout.compact-labels #widgetAyahCard > div:last-child { padding: .45rem .6rem; gap: .4rem; }
+body.mobile-layout.compact-labels #ayahTadabburText { font-size: .9rem; line-height: 1.5; }
+body.mobile-layout.compact-labels #ayahTadabburLabel { font-size: .8rem; }
+
+@media (max-width: 640px) {
+  body.mobile-layout.compact-labels.view-mode-calm #topRowSection {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
-  body.compact-labels #dashboardToolbar .dashboard-tools { gap: .1rem; }
-  body.compact-labels #prayerNoticeBanner { width: min(92%, 28rem); bottom: 1rem; }
-  body.compact-labels #dashboardMain #widgetDigitalClock {
-    min-height: 0;
-    padding-block: .5rem !important;
-    gap: .25rem;
+  body.mobile-layout.compact-labels.view-mode-calm #topRowSection > :is(#widgetCityHeader,#widgetDatesCalendar) {
+    grid-column: auto !important;
+    min-width: 0;
   }
-  body.compact-labels #widgetPrayerStatusCards { grid-template-rows: auto auto; }
-  body.compact-labels #widgetPrayerStatusCards > div { padding: .5rem .65rem; gap: .35rem; flex-wrap: wrap; }
-  body.compact-labels #widgetPrayerStatusCards .prayer-symbol { display: none; }
-  body.compact-labels #widgetPrayerStatusCards :is(.prayer-countdown, .prayer-elapsed) {
-    margin-inline-start: auto;
-    padding-inline: .5rem;
+  body.mobile-layout.compact-labels.view-mode-calm #widgetCityHeader {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: .2rem;
+    padding: .32rem;
   }
-  html body.compact-labels #widgetPrayerStatusCards .prayer-countdown #nextPrayerCountdown {
-    font-size: clamp(1.34rem, 6.6vw, 1.7rem) !important;
+  body.mobile-layout.compact-labels.view-mode-calm #widgetCityHeader :is(.fa-location-dot,#currentRegionSubtitle) { display: none; }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetCityHeader [data-arg="cityPopover"] > div { justify-content: center; gap: .25rem; flex-wrap: wrap; }
+  body.mobile-layout.compact-labels.view-mode-calm #currentCityName { font-size: .98rem; line-height: 1.35; overflow-wrap: anywhere; }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetCityHeader > div { min-width: 0; max-width: 100%; }
+  body.mobile-layout.compact-labels.view-mode-calm #fullscreenBtn { display: none; }
+  body.mobile-layout.compact-labels.view-mode-calm #cityChangeBtn { min-width: 1.6rem; min-height: 1.6rem; }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetDatesCalendar { gap: .1rem .4rem; }
+  body.mobile-layout.compact-labels.view-mode-calm .dates-day-col { flex: 1; }
+  body.mobile-layout.compact-labels.view-mode-calm #dayOfWeekName { font-size: .94rem; line-height: 1.3; }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetDatesCalendar .dates-main-col {
+    order: 1;
+    flex: 1 0 100%;
+    justify-content: start;
+    gap: .1rem .5rem;
   }
-  body.compact-labels #cityChangeBtn { min-width: 2rem; min-height: 2rem; }
-  body.compact-labels #widgetDatesCalendar { gap: .5rem; padding-inline: .65rem; flex-wrap: wrap; }
-  body.compact-labels #widgetDatesCalendar :is(.dates-divider, .dates-greg-prefix, .dates-hijri-row i) { display: none; }
-  body.compact-labels #widgetDatesCalendar .dates-main-col { flex-basis: 8rem; }
-  body.compact-labels #widgetDatesCalendar .dates-main-col > div { max-width: 100%; }
-  body.compact-labels #widgetDatesCalendar .truncate { white-space: normal; text-wrap: balance; }
-  body.compact-labels #fastingReminderBadge { order: 1; max-width: 100%; margin-inline: auto; }
-  body.compact-labels #openPrayerScheduleBtn > span { display: none; }
-  body.compact-labels #widgetPrayerRowBar button { min-height: 2rem; min-width: 2rem; justify-content: center; }
+  html body.mobile-layout.compact-labels.view-mode-calm #widgetDatesCalendar :is(#gregorianDateFull,#hijriDateFull) { font-size: .88rem !important; }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetDigitalClock { flex-direction: row !important; align-items: center !important; }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetDigitalClock > div:first-child {
+    width: auto; flex-direction: column; gap: .15rem; padding: 0; border: 0;
+  }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetDigitalClock .my-auto { margin-inline: auto; padding: 0; }
+  body.mobile-layout.compact-labels.view-mode-calm :is(#widgetDigitalClock,#widgetPrayerStatusCards) { grid-column: 1 / -1 !important; }
+  body.mobile-layout.compact-labels #prayersRowGrid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+}
+
+@media (min-width: 641px) {
+  body.mobile-layout.compact-labels #dashboardToolbar {
+    grid-template-columns: auto minmax(0,1fr) auto;
+    grid-template-areas: "start search end";
+    padding-block: .25rem;
+  }
+  body.mobile-layout.compact-labels.view-mode-calm #middleWidgetsSection > #widgetDigitalClock { grid-column: span 5 !important; }
+  body.mobile-layout.compact-labels.view-mode-calm #middleWidgetsSection > #widgetPrayerStatusCards { grid-column: span 7 !important; }
+  body.mobile-layout.compact-labels #digitalHours,
+  body.mobile-layout.compact-labels #digitalMinutes { font-size: calc(3rem * var(--ui-scale, 1) * var(--wfs, 1)) !important; }
+}
+
+@media (max-width: 1023px) {
+  body.mobile-layout.compact-labels.view-mode-calm #widgetPrayerStatusCards {
+    grid-template-rows: auto;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: .42rem;
+  }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetPrayerStatusCards > div {
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    min-width: 0;
+    padding: .34rem;
+  }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetPrayerStatusCards :is(.prayer-countdown,.prayer-elapsed) {
+    margin: 0;
+    width: 100%;
+  }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetPrayerStatusCards :is(#nextPrayerName,#prevPrayerName) { font-size: 1.1rem; line-height: 1.4; }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetPrayerStatusCards :is(#nextPrayerTime,#prevPrayerTime) { font-size: .94rem; }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetPrayerStatusCards .items-baseline { justify-content: center; flex-wrap: wrap; gap: .1rem .3rem; }
+  body.mobile-layout.compact-labels.view-mode-calm #prevPrayerElapsed { font-size: 1.15rem !important; line-height: 1.25; }
+}
+
+@media (min-width: 641px) and (max-width: 759px) {
+  body.mobile-layout.compact-labels #dashboardToolbar .corner-btn { min-width: 2.15rem; padding-inline: .25rem; }
+  body.mobile-layout.compact-labels #widgetCityHeader { padding-inline: .55rem; }
+  body.mobile-layout.compact-labels #dashboardMain #widgetDatesCalendar { padding-block: .25rem; }
+  body.mobile-layout.compact-labels #widgetDatesCalendar :is(#hijriDateFull,#dayOfWeekName) { font-size: 1rem; }
+  body.mobile-layout.compact-labels #prayersRowGrid .pt-name { font-size: .76rem; }
+  body.mobile-layout.compact-labels #prayersRowGrid .pt-time { font-size: .81rem; }
+}
+
+@media (max-width: 365px) {
+  body.mobile-layout.compact-labels #widgetPrayerRowBar > div:first-child > div { gap: .2rem; }
+  body.mobile-layout.compact-labels #widgetPrayerRowBar > div:first-child .fa-kaaba { display: none; }
+  body.mobile-layout.compact-labels.view-mode-calm .dates-day-col { flex: 0 1 auto; }
+  body.mobile-layout.compact-labels.view-mode-calm #widgetDatesCalendar { padding: .24rem .4rem; }
+  body.mobile-layout.compact-labels #widgetPrayerStatusCards :is(.prayer-countdown,.prayer-elapsed) { padding-block: .16rem; }
+  body.mobile-layout.compact-labels #widgetPrayerStatusCards > div { gap: .12rem; }
+  body.mobile-layout.compact-labels #dashboardToolbar .corner-btn { min-height: 2.15rem; }
+}
+
+@media (max-width: 365px), (min-width: 641px) and (max-width: 759px) {
+  html body.mobile-layout.compact-labels #prayersRowGrid .prayer-tile {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "name" "time";
+    justify-items: center;
+  }
+  body.mobile-layout.compact-labels #prayersRowGrid .pt-icon { display: none; }
+  body.mobile-layout.compact-labels #prayersRowGrid .pt-time { justify-self: center; }
+  html body.mobile-layout.compact-labels #prayersRowGrid .pt-badge { grid-column: 1; justify-self: center; }
 }
 
 html[dir="ltr"] :is(#settingsPopover, #shortcutsPopover, #kahfPopover) { right: .75rem; left: auto; transform-origin: top right; }

@@ -623,6 +623,11 @@
       const verseEl = $('ayahQuranicText');
       const wrapEl = $('ayahTextContainer') || (verseEl ? verseEl.parentElement : null);
       if (!verseEl || !wrapEl) return;
+      // Mobile rows grow with the verse. Measuring their own growing height inflates the font on every resize.
+      if (document.body.classList.contains('mobile-layout')) {
+        verseEl.style.removeProperty('--ayah-fit');
+        return;
+      }
       const availH = wrapEl.clientHeight;
       const availW = wrapEl.clientWidth;
       if (availH < 30 || availW < 100) return;

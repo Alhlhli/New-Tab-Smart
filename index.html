@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>New Tab Smart</title>
   
+  <meta name="theme-color" content="#35634f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="اللوحة الذكية">
+  <link rel="apple-touch-icon" href="web/icon-192.png">
+  <link rel="manifest" href="web/app.webmanifest">
+  <link rel="stylesheet" href="web/install.css">
+  <script src="web/install.js" defer></script>
+  
+  
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%8C%3C/text%3E%3C/svg%3E">
 
   <!-- Offline-First Performance & Icon Fallback Engine (v2.0.0) -->
@@ -24,6 +33,7 @@
   <link rel="stylesheet" href="styles/components.css">
   <link rel="stylesheet" href="styles/fit.css" media="(min-width: 1024px)">
   <link rel="stylesheet" href="styles/dashboard.css">
+  <meta name="application-version" content="2.6.4">
 </head>
 
 <body class="theme-beige relative w-screen h-screen flex flex-col justify-between p-3 lg:p-4 overflow-hidden">
@@ -60,6 +70,12 @@
       <i class="fa-solid fa-magnifying-glass text-xs"></i>
     </button>
   </form>
+
+  
+  <button id="installMobile" type="button" hidden class="install-action">
+    <i class="fa-solid fa-download" aria-hidden="true"></i><span>تثبيت التطبيق</span>
+  </button>
+  
 
   <!-- 2. الركن الأيسر العلوي: سورة الكهف + الإعدادات + الاختصارات -->
   <div class="dashboard-tools dashboard-tools-end">
@@ -2254,7 +2270,7 @@
           </div>
           <div>
             <span id="extModalDetectedBadge" class="inline-block text-[10px] font-bold text-accent bg-accent-subtle border border-accent/30 px-2 py-0.5 rounded-full mb-0.5">تم التعرف على متصفحك تلقائياً</span>
-            <h3 class="text-sm lg:text-base font-black font-cairo">روابط التحميل الرسمية لإضافة اللوحة الذكية</h3>
+            <h3 id="storeTitle" class="text-sm lg:text-base font-black font-cairo">روابط التحميل الرسمية لإضافة اللوحة الذكية</h3>
           </div>
         </div>
         <button type="button" data-action="closeAllPopovers" class="w-7 h-7 rounded-lg bg-accent-subtle hover:bg-accent text-accent hover:text-slate-950 flex items-center justify-center transition">
@@ -2267,13 +2283,17 @@
         <p id="storeIntro">اللوحة الذكية تجمع مواقيت الصلاة والأذان والقرآن والمهام والطقس في كل تبويب جديد.</p>
         <textarea id="storeLinks" hidden readonly rows="6" aria-label="روابط المتاجر"></textarea>
       </div>
+      <a id="installApp" class="install-action" href="https://alhlhli.github.io/New-Tab-Smart/" target="_blank" rel="noopener noreferrer">
+        <i class="fa-solid fa-download" aria-hidden="true"></i>
+        <span>تثبيت التطبيق على الجوال</span>
+      </a>
       <div class="store-primary-card rounded-2xl p-4 mb-4">
         <div class="flex items-center gap-3.5 mb-3">
           <div class="w-14 h-14 rounded-2xl bg-accent-subtle border border-accent/40 flex items-center justify-center text-accent text-3xl flex-shrink-0">
             <i id="extModalPrimaryIcon" class="fa-brands fa-chrome"></i>
           </div>
           <div>
-            <span class="text-[10px] font-extrabold text-accent block">النسخة المخصصة لمتصفحك الحالي</span>
+            <span id="storeEdition" class="text-[10px] font-extrabold text-accent block">النسخة المخصصة لمتصفحك الحالي</span>
             <h4 id="extModalPrimaryTitle" class="font-cairo font-black text-lg sm:text-xl">متصفح Google Chrome</h4>
             <p id="extModalPrimarySub" class="text-[11px] opacity-80">متجر Chrome Web Store الرسمي — تثبيت وتحديث تلقائي</p>
           </div>
@@ -2411,6 +2431,16 @@
     <strong>آخر سبعة أيام</strong>
     <div id="logTotals" role="status"></div>
   </dialog>
+  
+  <dialog id="installHelp" aria-labelledby="installTitle">
+    <form method="dialog">
+      <img src="web/icon-192.png" width="56" height="56" alt="">
+      <h2 id="installTitle">تثبيت اللوحة الذكية</h2>
+      <p id="installSteps"></p>
+      <button type="submit" class="install-action">إغلاق</button>
+    </form>
+  </dialog>
+  
   <dialog id="quickGuide" aria-labelledby="guideTitle">
     <form method="dialog">
       <h2 id="guideTitle">مرحباً بك في اللوحة الذكية</h2>
@@ -2435,7 +2465,10 @@
       <label>تخفيف تفاصيل الواجهة <input id="guideCompact" type="checkbox"></label>
       <label>وضع هادئ <input id="guideCalm" type="checkbox"></label>
       <label>خلفية الساعة الرقمية <input id="guideClockArt" type="checkbox"></label>
-      <p>اضغط مسافة للتسبيح، و / للبحث، و ? لعرض الاختصارات. يمكنك تغيير اختياراتك لاحقاً من الإعدادات.</p>
+      
+      <button type="button" id="guideInstall" class="install-action" hidden>تثبيت التطبيق على الجوال</button>
+      
+      <p class="guide-shortcuts">اضغط مسافة للتسبيح، و / للبحث، و ? لعرض الاختصارات. يمكنك تغيير اختياراتك لاحقاً من الإعدادات.</p>
       <button class="theme-pill-btn" type="submit">الانتقال إلى اللوحة</button>
     </form>
   </dialog>

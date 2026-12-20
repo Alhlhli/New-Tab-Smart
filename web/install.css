@@ -1,0 +1,29 @@
+#installHelp {
+  margin: auto;
+  width: min(23rem,92vw);
+  padding: 1.3rem;
+  background: var(--panel-bg);
+  color: var(--text-main);
+  border-radius: 1.3rem;
+  border: 1px solid var(--panel-border);
+  text-align: center;
+}
+#installHelp::backdrop { background: #0007; }
+#installHelp form { display: grid; gap: .8rem; line-height: 1.7; }
+#installHelp img { margin-inline: auto; border-radius: 1rem; }
+#installTitle { font-size: 1.2rem; color: var(--accent-color); font-weight: 800; }
+body:not(.mobile-layout) :is(#installMobile,#guideInstall) { display: none; }
+body.mobile-layout #dashboardToolbar:has(#installMobile:not([hidden])) {
+  grid-template-columns: repeat(8,minmax(0,1fr));
+  grid-template-areas: "start start start start end end end end" "search search search search search install install install";
+}
+#installMobile { grid-area: install; min-height: 2.35rem; padding: .35rem .25rem; font-size: .78rem; }
+@media (min-width: 641px) {
+  body.mobile-layout.compact-labels #dashboardToolbar:has(#installMobile:not([hidden])) {
+    grid-template-columns: auto minmax(0,1fr) 8.5rem auto;
+    grid-template-areas: "start search install end";
+  }
+}
+@media (max-width: 365px) {
+  body.mobile-layout.compact-labels #installMobile i { display: none; }
+}

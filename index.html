@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="styles/components.css">
   <link rel="stylesheet" href="styles/fit.css" media="(min-width: 1024px)">
   <link rel="stylesheet" href="styles/dashboard.css">
-  <meta name="application-version" content="2.6.4">
+  <meta name="application-version" content="2.6.5">
 </head>
 
 <body class="theme-beige relative w-screen h-screen flex flex-col justify-between p-3 lg:p-4 overflow-hidden">
@@ -2260,6 +2260,22 @@
     </div>
   </div>
 
+  <dialog id="extensionShareDialog" class="journal" aria-labelledby="extensionShareTitle">
+    <form method="dialog" class="journal-actions">
+      <strong id="extensionShareTitle">مشاركة الأداة</strong>
+      <button class="theme-pill-btn" aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </form>
+    <a class="demo-link" target="_blank" rel="noopener noreferrer">التجربة المباشرة</a>
+    <div class="share-destinations">
+      <a id="shareByWhatsApp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i><span>واتساب</span></a>
+      <a id="shareByTelegram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram"></i><span>تيليجرام</span></a>
+      <a id="shareByEmail"><i class="fa-solid fa-envelope"></i><span>البريد الإلكتروني</span></a>
+    </div>
+    <textarea id="storeLinks" readonly rows="6" dir="auto" aria-label="نص المشاركة"></textarea>
+    <p id="extensionCopyStatus" role="status"></p>
+    <button id="copyExtensionText" type="button" class="journal-main">نسخ للحافظة</button>
+  </dialog>
+
   <!-- ================= النافذة المنبثقة الذكية للمتاجر الرسمية (تبرز متصفحك الحالي وتخفف البقية) ================= -->
   <div id="smartStoreModal" class="hidden fixed inset-0 flex items-center justify-center p-3" style="z-index: 96;">
     <div class="tv-panel rounded-3xl p-5 w-full max-w-[490px] flex flex-col justify-between border-2 border-accent/55 shadow-2xl font-tajawal">
@@ -2281,7 +2297,7 @@
       <!-- 1. البطاقة الكبيرة والبارزة للمتصفح المكتشف -->
       <div class="share-extension">
         <p id="storeIntro">اللوحة الذكية تجمع مواقيت الصلاة والأذان والقرآن والمهام والطقس في كل تبويب جديد.</p>
-        <textarea id="storeLinks" hidden readonly rows="6" aria-label="روابط المتاجر"></textarea>
+        <a class="demo-link" target="_blank" rel="noopener noreferrer">التجربة المباشرة</a>
       </div>
       <a id="installApp" class="install-action" href="https://alhlhli.github.io/New-Tab-Smart/" target="_blank" rel="noopener noreferrer">
         <i class="fa-solid fa-download" aria-hidden="true"></i>

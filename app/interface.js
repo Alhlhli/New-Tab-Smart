@@ -1025,18 +1025,54 @@
       return copyDashboardText(text, 'تم نسخ اليوم والتاريخين إلى الحافظة');
     }
 
+    const extensionCopied = 'تم نسخ رابط التجربة والنبذة وروابط المتاجر إلى الحافظة';
+    let sharingExtension = false;
+
+    function extensionCopyFeedback(copied) {
+      if (!$('extensionShareDialog').open) return;
+      dismissPrayerNotice();
+      $('extensionCopyStatus').textContent = tr(copied ? extensionCopied : 'تعذّر النسخ التلقائي. يمكنك نسخ النص المحدد يدوياً.');
+      if (!copied) {
+        $('storeLinks').focus();
+        $('storeLinks').select();
+      }
+    }
+
     async function shareExtension() {
-      const links = Object.values(OFFICIAL_BROWSER_STORES).map(store => store.name + '\n' + store.url);
-      const text = [$('storeIntro').textContent.trim(), ...links].join('\n\n');
-      if (await copyDashboardText(text, 'تم نسخ النبذة وروابط المتاجر إلى الحافظة')) return;
-      openSmartStoreModal();
+      if (sharingExtension) return;
+      const url = $('installApp').href;
+      const title = tr('اللوحة الذكية (New Tab Smart)');
+      const intro = $('storeIntro').textContent.trim();
+      const demo = tr('التجربة المباشرة');
+      const stores = Object.values(OFFICIAL_BROWSER_STORES).map(store => store.name + '\n' + store.url);
+      const text = [intro, demo + '\n' + url, ...stores].join('\n\n');
+      // Start both operations in the same click. Awaiting the clipboard can lose user activation.
+      sharingExtension = true;
+      const copy = copyDashboardText(text, extensionCopied);
+      try {
+        const data = { title, url, text: [intro, ...stores, demo].join('\n\n') };
+        if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+          await navigator.share(data);
+          return;
+        }
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+      } finally {
+        sharingExtension = false;
+      }
+
+      const encoded = encodeURIComponent(text);
+      $('shareByWhatsApp').href = 'https://wa.me/?text=' + encoded;
+      $('shareByTelegram').href = 'https://t.me/share/url?url=' + encodeURIComponent(url)
+        + '&text=' + encodeURIComponent([intro, ...stores].join('\n\n'));
+      $('shareByEmail').href = 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encoded;
       $('storeLinks').value = text;
-      $('storeLinks').hidden = false;
-      $('storeLinks').select();
+      $('extensionCopyStatus').textContent = '';
+      $('extensionShareDialog').showModal();
+      extensionCopyFeedback(await copy);
     }
 
     function openSmartStoreModal() {
-      $('storeLinks').hidden = true;
       triggerHaptic(25);
       populateSmartStoreUI();
       dismissPrayerNotice();
@@ -1049,6 +1085,10 @@
     }
 
     function setupShareSettings() {
+      for (const link of document.querySelectorAll('.demo-link')) link.href = $('installApp').href;
+      $('copyExtensionText').onclick = async () => {
+        extensionCopyFeedback(await copyDashboardText($('storeLinks').value, extensionCopied));
+      };
       const theme = $('shareTheme');
       for (const button of themeButtons()) {
         theme.add(new Option(button.lastElementChild.textContent.trim(), button.dataset.arg));

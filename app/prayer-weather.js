@@ -71,12 +71,21 @@
       return `${pad2(Math.floor(totalSecs / 3600))}:${pad2(Math.floor((totalSecs % 3600) / 60))}:${pad2(totalSecs % 60)}`;
     }
 
-    // أمس + اليوم + غداً (18 وقتاً مرتبة زمنياً) لإيجاد الصلاة السابقة والقادمة دائماً
+    function displayPrayerName(prayer, weekday) {
+      return tr(globalThis.NEW_TAB_PRAYER_ENGINE.prayerName(prayer, weekday, I18N.lang()));
+    }
+
+    function entryPrayerName(entry) {
+      return displayPrayerName(PRAYERS[entry.index], entry.weekday);
+    }
+
+    // أمس واليوم وغداً حسب تاريخ المدينة المختارة
     function buildPrayerTimeline(city, year, month, day) {
       const timeline = [];
       for (let offset = -1; offset <= 1; offset++) {
         const times = computePrayerTimes(year, month, day + offset, city);
-        PRAYERS.forEach((p, index) => timeline.push({ index, ts: times[p.key] }));
+        const weekday = new Date(Date.UTC(year, month - 1, day + offset)).getUTCDay();
+        PRAYERS.forEach((p, index) => timeline.push({ index, weekday, ts: times[p.key] }));
       }
       return timeline;
     }
@@ -124,9 +133,10 @@
       if (preview) {
         const { year, month, day } = zonedDate(city.tz, Date.now());
         const times = computePrayerTimes(year, month, day, city);
+        const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
         setSafeHtml(preview, PRAYERS.map((p) => `
           <div class="flex items-center justify-between">
-            <span class="opacity-80">${p.name}</span>
+            <span class="opacity-80">${displayPrayerName(p, weekday)}</span>
             <span dir="ltr" class="font-mono font-bold text-accent">${formatClockTime(times[p.key], city.tz)}</span>
           </div>`).join(''));
       }
@@ -203,17 +213,18 @@
       const prev = prayerTimeline[nextPos - 1];
       checkAdhan(prev, nowTs);
       checkReminders(prev, next, nowTs);
+      if (document.hidden) return;
 
-      $('nextPrayerName').textContent = PRAYERS[next.index].name;
+      $('nextPrayerName').textContent = entryPrayerName(next);
       $('nextPrayerTime').textContent = formatClockTime(next.ts, city.tz);
       $('nextPrayerCountdown').textContent = formatDuration(next.ts - nowTs);
 
-      $('prevPrayerName').textContent = PRAYERS[prev.index].name;
+      $('prevPrayerName').textContent = entryPrayerName(prev);
       $('prevPrayerTime').textContent = formatClockTime(prev.ts, city.tz);
       $('prevPrayerElapsed').textContent = formatDuration(nowTs - prev.ts);
 
       // الشريط السفلي يُعاد رسمه فقط عند تغيّر المدينة أو اليوم أو الصلاة القادمة
-      const signature = `${timelineKey}|${next.index}`;
+      const signature = `${timelineKey}|${next.index}|${I18N.lang()}`;
       if (signature !== prayerRowSignature) {
         prayerRowSignature = signature;
         renderPrayerRowGrid(prayerTimeline.slice(PRAYERS.length, PRAYERS.length * 2), next.index, city.tz);
@@ -231,7 +242,7 @@
         card.className = `prayer-tile${isNext ? ' is-next' : ''}`;
         card.dataset.prayer = prayer.key;
         setSafeHtml(card, `
-          <span class="pt-name font-tajawal">${prayer.name}</span>
+          <span class="pt-name font-tajawal">${entryPrayerName(entry)}</span>
           <div class="pt-icon"><i class="fa-solid ${prayer.icon}"></i></div>
           <span class="pt-time" dir="ltr">${formatClockTime(entry.ts, timeZone)}</span>
           ${isNext ? '<span class="pt-badge">القادمة</span>' : ''}
@@ -243,13 +254,104 @@
 
     // --- 11b. PRAYER SCHEDULE MODAL (30 Days / Past-Future / Monthly) ---
     let prayerScheduleMode = 'next30'; // 'next30' | 'past15_next15' | 'month'
-    let prayerScheduleYear = new Date().getFullYear();
-    let prayerScheduleMonth = new Date().getMonth() + 1; // 1-12
+    const scheduleDayMs = 86400000;
+    const scheduleSelections = new Map();
 
-    const ARABIC_MONTHS = [
-      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
-    ];
+    function scheduleToday(city) {
+      const {year, month, day} = zonedDate(city.tz, Date.now());
+      return Date.UTC(year, month - 1, day, 12);
+    }
+
+    // Use UTC noon for civil dates. The selected city's zone is applied only to prayer times.
+    function scheduleHijriDate(timestamp) {
+      const parts = {};
+      for (const {type, value} of scheduleHijriFormatter.formatToParts(timestamp + hijriShiftMs())) {
+        if (type === 'year' || type === 'month') parts[type] = Number(value);
+      }
+      return parts;
+    }
+
+    function scheduleMonthStart(calendar, year, month, today) {
+      if (calendar === 'gregorian') return Date.UTC(year, month - 1, 1, 12);
+      // The picker offers the previous, current and following year. Find the first
+      // day of the requested month, including month 13 (next year's Muharram).
+      const target = year * 12 + month - 1;
+      let low = -3 * 366;
+      let high = 3 * 366;
+      while (low < high) {
+        const middle = Math.floor((low + high) / 2);
+        const parts = scheduleHijriDate(today + middle * scheduleDayMs);
+        if (parts.year * 12 + parts.month - 1 < target) low = middle + 1;
+        else high = middle;
+      }
+      return today + low * scheduleDayMs;
+    }
+
+    function populateSchedulePicker() {
+      const calendar = $('scheduleCalendar').value;
+      const hijri = calendar === 'hijri';
+      const today = scheduleToday(citiesDatabase[activeCityKey]);
+      const date = new Date(today);
+      const current = hijri ? scheduleHijriDate(today) : {year: date.getUTCFullYear(), month: date.getUTCMonth() + 1};
+      const selection = scheduleSelections.get(calendar) || current;
+      const months = new Intl.DateTimeFormat(hijri ? I18N.hijriLocale() : I18N.locale(), {
+        month: 'long', timeZone: 'UTC', calendar: hijri ? scheduleHijriFormatter.resolvedOptions().calendar : 'gregory'
+      });
+      $('scheduleMonthSelect').replaceChildren(...Array.from({length:12}, (_, index) => {
+        const ts = scheduleMonthStart(calendar, current.year, index + 1, today);
+        const name = months.format(ts + (hijri ? hijriShiftMs() : 0));
+        return new Option(name, index + 1);
+      }));
+      $('scheduleMonthSelect').value = selection.month;
+      $('scheduleYearSelect').replaceChildren(...[-1, 0, 1].map(delta => {
+        const year = current.year + delta;
+        return new Option(String(year), year);
+      }));
+      $('scheduleYearSelect').value = Math.abs(current.year - selection.year) <= 1 ? selection.year : current.year;
+    }
+
+    function scheduleTitle() {
+      if (prayerScheduleMode === 'month') {
+        const month = $('scheduleMonthSelect').selectedOptions[0].textContent;
+        return tr('جدول شهر ' + month + ' ' + $('scheduleYearSelect').value);
+      }
+      return tr(prayerScheduleMode === 'past15_next15' ? 'جدول 15 يوماً ماضية و15 قادمة' : 'جدول مواقيت الصلاة لـ 30 يوماً');
+    }
+
+    function buildScheduleRows(city) {
+      const today = scheduleToday(city);
+      let start = today;
+      let end = start + 30 * scheduleDayMs;
+      if (prayerScheduleMode === 'past15_next15') {
+        start = today - 15 * scheduleDayMs;
+        end = today + 16 * scheduleDayMs;
+      } else if (prayerScheduleMode === 'month') {
+        const calendar = $('scheduleCalendar').value;
+        const year = Number($('scheduleYearSelect').value);
+        const month = Number($('scheduleMonthSelect').value);
+        start = scheduleMonthStart(calendar, year, month, today);
+        end = scheduleMonthStart(calendar, year, month + 1, today);
+      }
+      const hijri = scheduleHijriFormatter && new Intl.DateTimeFormat(I18N.hijriLocale(), {
+        timeZone: 'UTC', calendar: scheduleHijriFormatter.resolvedOptions().calendar,
+        day: 'numeric', month: 'short', year: 'numeric'
+      });
+      const rows = [];
+      for (let ts = start; ts < end; ts += scheduleDayMs) {
+        const date = new Date(ts);
+        const year = date.getUTCFullYear(), month = date.getUTCMonth() + 1, day = date.getUTCDate();
+        const times = computePrayerTimes(year, month, day, city);
+        const row = {
+          isToday: ts === today,
+          dayOfWeek: tr(ARABIC_DAYS[date.getUTCDay()]),
+          greg: year + '/' + pad2(month) + '/' + pad2(day),
+          hijri: hijri ? hijri.format(ts + hijriShiftMs()) : '--'
+        };
+        for (const {key} of PRAYERS) row[key] = formatClockTime(times[key], city.tz);
+        rows.push(row);
+      }
+      return rows;
+    }
 
     function setupPrayerSchedule() {
       const modal = $('prayerScheduleModal');
@@ -272,29 +374,27 @@
             monthPicker.classList.toggle('hidden', prayerScheduleMode !== 'month');
             monthPicker.classList.toggle('flex', prayerScheduleMode === 'month');
           }
+          if (prayerScheduleMode === 'month') populateSchedulePicker();
           renderPrayerSchedule();
         });
       });
 
-      const monthSel = $('scheduleMonthSelect');
-      const yearSel = $('scheduleYearSelect');
-      if (monthSel && yearSel) {
-        setSafeHtml(monthSel, ARABIC_MONTHS.map((m, idx) => `<option value="${idx + 1}">${m}</option>`).join(''));
-        monthSel.value = String(prayerScheduleMonth);
-
-        const curYear = new Date().getFullYear();
-        setSafeHtml(yearSel, [curYear - 1, curYear, curYear + 1].map((y) => `<option value="${y}">${y}</option>`).join(''));
-        yearSel.value = String(curYear);
-
-        monthSel.addEventListener('change', () => {
-          prayerScheduleMonth = Number(monthSel.value);
-          renderPrayerSchedule();
-        });
-        yearSel.addEventListener('change', () => {
-          prayerScheduleYear = Number(yearSel.value);
-          renderPrayerSchedule();
-        });
-      }
+      const calendar = $('scheduleCalendar');
+      calendar.querySelector('option[value="hijri"]').disabled = !scheduleHijriFormatter;
+      calendar.onchange = () => {
+        populateSchedulePicker();
+        renderPrayerSchedule();
+      };
+      const month = $('scheduleMonthSelect');
+      const year = $('scheduleYearSelect');
+      month.onchange = year.onchange = () => {
+        scheduleSelections.set(calendar.value, {year: Number(year.value), month: Number(month.value)});
+        renderPrayerSchedule();
+      };
+      document.addEventListener('tv-lang-change', () => {
+        if (prayerScheduleMode === 'month') populateSchedulePicker();
+        if (!modal.classList.contains('hidden')) renderPrayerSchedule();
+      });
 
       const printBtn = $('prayerSchedulePrintBtn');
       if (printBtn) {
@@ -317,73 +417,29 @@
 
       const tbody = $('prayerScheduleTableBody');
       if (!tbody) return;
-      tbody.replaceChildren();
-
-      const now = new Date();
-      const { year: curYear, month: curMonth, day: curDay } = zonedDate(city.tz, now.getTime());
-      const todayStr = `${curYear}-${pad2(curMonth)}-${pad2(curDay)}`;
-
-      const daysList = [];
-
-      if (prayerScheduleMode === 'next30') {
-        for (let i = 0; i < 30; i++) {
-          const d = new Date(Date.UTC(curYear, curMonth - 1, curDay + i));
-          daysList.push({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() });
-        }
-      } else if (prayerScheduleMode === 'past15_next15') {
-        for (let i = -15; i <= 15; i++) {
-          const d = new Date(Date.UTC(curYear, curMonth - 1, curDay + i));
-          daysList.push({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() });
-        }
-      } else if (prayerScheduleMode === 'month') {
-        const y = prayerScheduleYear;
-        const m = prayerScheduleMonth;
-        const totalDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
-        for (let day = 1; day <= totalDays; day++) {
-          daysList.push({ year: y, month: m, day });
-        }
-      }
-
-      const totalDaysNote = $('scheduleTotalDaysNote');
-      if (totalDaysNote) totalDaysNote.textContent = `${daysList.length} يوماً`;
-
-      const hijriLocale = (window.I18N && window.I18N.hijriLocale) ? window.I18N.hijriLocale() : 'ar-SA';
-      const hijriFmt = new Intl.DateTimeFormat(`${hijriLocale}-u-ca-islamic-umalqura`, {
-        day: 'numeric', month: 'short', year: 'numeric'
-      });
-
+      const rows = buildScheduleRows(city);
+      $('scheduleTotalDaysNote').textContent = rows.length + ' يوماً';
+      const fragment = document.createDocumentFragment();
       let todayRowElement = null;
-
-      daysList.forEach(({ year, month, day }) => {
-        const dateUtc = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
-        const dayOfWeek = ARABIC_DAYS[dateUtc.getUTCDay()];
-        const dateStr = `${year}-${pad2(month)}-${pad2(day)}`;
-        const isToday = dateStr === todayStr;
-
-        let hijriStr = '';
-        try { hijriStr = hijriFmt.format(dateUtc); } catch (e) { hijriStr = '--'; }
-
-        const times = computePrayerTimes(year, month, day, city);
-
-        const tr = document.createElement('tr');
-        tr.className = `transition ${isToday ? 'is-today-row bg-accent/20 border-y-2 border-accent text-accent font-bold' : 'hover:bg-[var(--card-subtle-bg)]'}`;
-        if (isToday) todayRowElement = tr;
-
-        setSafeHtml(tr, `
-          <td class="py-2 px-3 font-bold whitespace-nowrap">
-            ${dayOfWeek} ${isToday ? '<span class="text-[9px] bg-accent text-slate-950 px-1.5 py-0.5 rounded-full mr-1">اليوم</span>' : ''}
-          </td>
-          <td class="py-2 px-3 font-mono opacity-80 whitespace-nowrap" dir="ltr">${year}/${pad2(month)}/${pad2(day)}</td>
-          <td class="py-2 px-3 opacity-90 whitespace-nowrap font-tajawal">${hijriStr}</td>
-          <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.fajr, city.tz)}</td>
-          <td class="py-2 px-3 font-mono opacity-70" dir="ltr">${formatClockTime(times.sunrise, city.tz)}</td>
-          <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.dhuhr, city.tz)}</td>
-          <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.asr, city.tz)}</td>
-          <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.maghrib, city.tz)}</td>
-          <td class="py-2 px-3 font-mono font-bold" dir="ltr">${formatClockTime(times.isha, city.tz)}</td>
-        `);
-        tbody.appendChild(tr);
-      });
+      for (const row of rows) {
+        const element = document.createElement('tr');
+        element.className = row.isToday ? 'transition is-today-row bg-accent/20 border-y-2 border-accent text-accent font-bold' : 'transition hover:bg-[var(--card-subtle-bg)]';
+        if (row.isToday) todayRowElement = element;
+        const cell = (text, style, ltr = false) => {
+          const td = document.createElement('td');
+          td.className = 'py-2 px-3 whitespace-nowrap ' + style;
+          td.textContent = text;
+          if (ltr) td.dir = 'ltr';
+          element.append(td);
+        };
+        cell(row.dayOfWeek + (row.isToday ? ' · ' + tr('اليوم') : ''), 'font-bold');
+        cell(row.greg, 'font-mono opacity-80', true);
+        cell(row.hijri, 'opacity-90 font-tajawal');
+        for (const {key} of PRAYERS) cell(row[key], key === 'sunrise' ? 'font-mono opacity-70' : 'font-mono font-bold', true);
+        fragment.append(element);
+      }
+      tbody.replaceChildren(fragment);
+      $('scheduleTableWrapper').scrollTop = 0;
 
       if (todayRowElement) {
         setTimeout(() => {
@@ -423,6 +479,11 @@
       }
       return null;
     })();
+
+    const scheduleHijriFormatter = hijriNumericFormatter && new Intl.DateTimeFormat('en', {
+      calendar: hijriNumericFormatter.resolvedOptions().calendar,
+      timeZone: 'UTC', year: 'numeric', month: 'numeric'
+    });
 
     function hijriParts(date) {
       const parts = {};
@@ -877,17 +938,28 @@
       };
     }
 
-    async function fetchWeather(options = {}) {
+    function fetchWeather(options = {}) {
+      const city = citiesDatabase[activeCityKey];
+      if (!city) return;
+      const key = WEATHER_CACHE_PREFIX + activeCityKey;
+      const refresh = () => {
+        if (city !== citiesDatabase[activeCityKey]) return;
+        return refreshCityWeather(options, key);
+      };
+      return navigator.locks ? navigator.locks.request(key, refresh) : refresh();
+    }
+
+    async function refreshCityWeather(options, cacheKey) {
       const city = citiesDatabase[activeCityKey];
       if (!city) return;
 
-      const cacheKey = WEATHER_CACHE_PREFIX + activeCityKey;
-      const cached = store.getJSON(cacheKey, null);
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(cacheKey)); } catch { /* Replace invalid cache on refresh. */ }
       const now = Date.now();
       let hasRenderedCache = false;
 
       // 1) قراءة وعرض الكاش فوراً وبدون أي تأخير (0ms) لمنع وميض الشاشة أو ظهور "الطقس غير متاح"
-      if (cached && cached.data && cached.cityKey === activeCityKey) {
+      if (cached && cached.data && cached.cityKey === activeCityKey && cached.lat === city.lat && cached.lon === city.lon) {
         renderWeather(cached.data);
         hasRenderedCache = true;
         // إذا كان الكاش حديثاً (أقل من 30 دقيقة) ولم يُطلب فرض التحديث، نكتفي به
@@ -927,13 +999,16 @@
         }
       }
 
+      if (signal.aborted || city !== citiesDatabase[activeCityKey]) return;
       // 3) المعالجة وحفظ الكاش
       if (data) {
-        store.setJSON(cacheKey, { timestamp: Date.now(), cityKey: activeCityKey, data });
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), cityKey: activeCityKey, lat: city.lat, lon: city.lon, data }));
+        } catch { /* Rendering still works when the cache is full. */ }
         renderWeather(data);
       } else {
         // إذا فشلت جميع المحاولات وكان لدينا كاش سابق، نبقي عليه ولا نمسح الواجهة
-        if (!hasRenderedCache && (!cached || !cached.data)) {
+        if (!hasRenderedCache) {
           renderWeatherUnavailable();
         }
       }
@@ -1286,19 +1361,6 @@
     }
 
     function setupDisplaySettings() {
-      const compactToggle = $('compactLabelsToggle');
-      const mobileLayout = matchMedia('(max-width: 640px), (max-width: 960px) and (pointer: coarse)');
-      const applyCompactLabels = () => {
-        compactToggle.checked = store.get('tv_compact_labels', mobileLayout.matches ? '1' : '0') === '1';
-        document.body.classList.toggle('compact-labels', compactToggle.checked);
-      };
-      applyCompactLabels();
-      mobileLayout.addEventListener('change', applyCompactLabels);
-      compactToggle.addEventListener('change', () => {
-        store.set('tv_compact_labels', compactToggle.checked ? '1' : '0');
-        applyCompactLabels();
-      });
-      store.subscribe('tv_compact_labels', applyCompactLabels);
       for (const link of document.querySelectorAll('#aiToolsScroll a')) {
         if (!link.title) link.title = link.textContent.trim();
       }

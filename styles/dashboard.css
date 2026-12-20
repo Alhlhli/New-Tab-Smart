@@ -354,7 +354,7 @@ html body #prayersRowGrid .pt-badge {
 }
 
 @media (max-width: 1023px) {
-  html body { width: 100% !important; }
+  html, body { width: 100% !important; }
   #dashboardToolbar {
     position: sticky;
     top: .3rem;
@@ -493,7 +493,43 @@ html body #widgetDatesCalendar #gregorianDateFull { font-size: clamp(1.04rem, 1.
   #dashboardToolbar .corner-btn > span { font-size: .64rem; }
 }
 
-#prayerScheduleTableBody td[dir="ltr"] { white-space: nowrap; }
+#dashboardMain:not(.layout-editing) #widgetDatesCalendar { cursor: copy; }
+#dayOfWeekName { cursor: inherit; text-align: start; }
+#widgetDatesCalendar:has(#dayOfWeekName:focus-visible) { outline: 2px solid var(--accent-color); }
+#prayerScheduleModal {
+  inset: min(3vh, 2rem) clamp(.5rem, 4vw, 8rem);
+  min-width: 0;
+  max-width: none;
+  overflow: auto;
+}
+#prayerScheduleModal > div { min-width: 0; }
+#scheduleTableWrapper { min-height: 8rem; overflow: auto; }
+#scheduleTabGroup, #scheduleMonthPicker { flex-wrap: wrap; }
+#scheduleMonthPicker select {
+  min-height: 2.2rem;
+  padding: .25rem .55rem;
+  border-radius: .7rem;
+  border: 1px solid var(--dock-pill-border);
+  color: var(--text-main);
+  background: var(--dock-pill-bg);
+  font-weight: bold;
+  cursor: pointer;
+}
+#scheduleMonthPicker select:focus-visible { outline: 2px solid var(--accent-color); }
+#scheduleMonthPicker option { background: var(--panel-bg); color: var(--text-main); }
+@media (max-width: 600px) {
+  #prayerScheduleModal { inset: .5rem; padding: .75rem; }
+  #prayerScheduleModal > div:first-child > div { min-width: 0; }
+  #prayerScheduleModal > div:first-child > div:last-child { width: 100%; }
+  #prayerScheduleShareBtn { flex: 1; justify-content: center; }
+  #scheduleMonthPicker { width: 100%; gap: .25rem; }
+  #scheduleMonthPicker select { min-width: 0; padding-inline: .25rem; flex: 1 1 0; }
+  #scheduleMonthPicker #scheduleMonthSelect { flex-grow: 1.65; }
+  #scheduleTabGroup { width: 100%; gap: .25rem; }
+  #scheduleTabGroup button { flex: 1; padding: .35rem .2rem; }
+  #scheduleTabGroup i { display: none; }
+  #prayerScheduleModal > div:first-child { flex-wrap: wrap; gap: .35rem; }
+}
 .store-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(9rem,1fr)); gap: .5rem; }
 #extStoreReviews { display: grid; place-items: center; border-radius: .75rem; font-weight: 700; }
 
@@ -510,10 +546,278 @@ body.compact-labels :is(#ayahCountNote, #quickDhikrVirtue) {
 }
 
 @media (max-width: 640px), (max-width: 960px) and (pointer: coarse) {
-  body.compact-labels :is(#dashboardToolbar, #mainFooter) .kbd-hint { display: none !important; }
-  body.compact-labels #dashboardToolbar .corner-btn { min-height: 2.5rem; min-width: 2.5rem; }
-  body.compact-labels #dashboardToolbar .dashboard-tools { gap: .2rem; }
+  body.compact-labels .kbd-hint { display: none !important; }
+  body.compact-labels #dashboardToolbar .corner-btn {
+    min-height: 2.5rem;
+    min-width: clamp(2rem, 10vw, 2.5rem);
+  }
+  body.compact-labels #dashboardToolbar .dashboard-tools { gap: .1rem; }
+  body.compact-labels #prayerNoticeBanner { width: min(92%, 28rem); bottom: 1rem; }
+  body.compact-labels #dashboardMain #widgetDigitalClock {
+    min-height: 0;
+    padding-block: .5rem !important;
+    gap: .25rem;
+  }
+  body.compact-labels #widgetPrayerStatusCards { grid-template-rows: auto auto; }
+  body.compact-labels #widgetPrayerStatusCards > div { padding: .5rem .65rem; gap: .35rem; flex-wrap: wrap; }
+  body.compact-labels #widgetPrayerStatusCards .prayer-symbol { display: none; }
+  body.compact-labels #widgetPrayerStatusCards :is(.prayer-countdown, .prayer-elapsed) {
+    margin-inline-start: auto;
+    padding-inline: .5rem;
+  }
+  html body.compact-labels #widgetPrayerStatusCards .prayer-countdown #nextPrayerCountdown {
+    font-size: clamp(1.34rem, 6.6vw, 1.7rem) !important;
+  }
+  body.compact-labels #cityChangeBtn { min-width: 2rem; min-height: 2rem; }
+  body.compact-labels #widgetDatesCalendar { gap: .5rem; padding-inline: .65rem; flex-wrap: wrap; }
+  body.compact-labels #widgetDatesCalendar :is(.dates-divider, .dates-greg-prefix, .dates-hijri-row i) { display: none; }
+  body.compact-labels #widgetDatesCalendar .dates-main-col { flex-basis: 8rem; }
+  body.compact-labels #widgetDatesCalendar .dates-main-col > div { max-width: 100%; }
+  body.compact-labels #widgetDatesCalendar .truncate { white-space: normal; text-wrap: balance; }
+  body.compact-labels #fastingReminderBadge { order: 1; max-width: 100%; margin-inline: auto; }
+  body.compact-labels #openPrayerScheduleBtn > span { display: none; }
+  body.compact-labels #widgetPrayerRowBar button { min-height: 2rem; min-width: 2rem; justify-content: center; }
 }
 
 html[dir="ltr"] :is(#settingsPopover, #shortcutsPopover, #kahfPopover) { right: .75rem; left: auto; transform-origin: top right; }
 html[dir="ltr"] #googlePopover { left: .75rem; right: auto; transform-origin: top left; }
+
+#settingsSearch { min-height: 36px; padding-inline: 12px; }
+#settingsMatches { max-height: 30vh; overflow: auto; font-size: .85rem; }
+#settingsMatches button, .reset-options button {
+  display: block;
+  width: 100%;
+  padding: .55rem;
+  margin-bottom: .3rem;
+  text-align: start;
+  border-radius: .7rem;
+  background: var(--card-subtle-bg);
+}
+#settingsMatches button:hover, .reset-options button:hover { text-decoration: underline; }
+.layout-preview { display: block; position: relative; width: 72px; height: 38px; margin: 4px auto; }
+.layout-preview i { position: absolute; border: 1px solid currentColor; border-radius: 3px; opacity: .65; }
+[data-action="undoLayoutChange"]:disabled { opacity: .45; cursor: default; }
+#layoutToolbar { flex-wrap: wrap; justify-content: center; }
+#settingsTabs > button { min-width: 0; overflow-wrap: anywhere; }
+
+/* Side-by-side cards while both columns have enough room for the countdown. */
+@media (min-width: 760px) and (max-width: 1023px) {
+  body:not(.view-mode-calm) #dashboardMain #middleWidgetsSection,
+  body:not(.view-mode-calm) #dashboardMain #lowerWidgetsSection {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: row dense;
+    align-items: stretch;
+  }
+  body:not(.view-mode-calm) #dashboardMain :is(#middleWidgetsSection, #lowerWidgetsSection) > .widget-card {
+    grid-column: auto !important;
+    min-width: 0;
+  }
+  body:not(.view-mode-calm) #dashboardMain #lowerWidgetsSection > :is(#widgetPrayerRowBar, #widgetAyahCard),
+  body:not(.view-mode-calm) #dashboardMain :is(#middleWidgetsSection, #lowerWidgetsSection) > .widget-card:only-child {
+    grid-column: 1 / -1 !important;
+  }
+  #widgetPrayerStatusCards > div { flex-wrap: wrap; gap: .35rem; }
+  #dashboardMain #widgetPrayerStatusCards :is(#nextPrayerCountdown, #prevPrayerElapsed) {
+    font-size: clamp(1.15rem, 2.7vw, 1.65rem) !important;
+  }
+  #dashboardToolbar .dashboard-tools { gap: .25rem; }
+  #dashboardToolbar .dashboard-tools .corner-btn { padding-inline: .36rem; gap: .22rem; }
+  #dashboardToolbar :is(#shortcutsBtn, #viewModeBtn) > span:not([id]) { display: none; }
+  html body #dashboardMain #widgetPrayerStatusCards .prayer-countdown #nextPrayerCountdown {
+    font-size: clamp(1.1rem, 3vw, 1.8rem) !important;
+  }
+  #widgetWeatherCard #weatherMetricsGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+#smartStoreModal > .tv-panel { max-height: 94dvh; overflow-y: auto; }
+#smartStoreModal > .tv-panel > * { flex-shrink: 0; }
+.share-extension { margin-bottom: 1rem; line-height: 1.6; font-size: .9rem; }
+#storeLinks { width: 100%; margin-top: .5rem; background: var(--card-subtle-bg); color: inherit; }
+#prayerLog, .journal {
+  width: min(26rem, 94vw);
+  margin: auto;
+  max-height: 92dvh;
+  padding: 1.2rem;
+  background: var(--panel-bg);
+  color: var(--text-main);
+  border: 1px solid var(--panel-border);
+  border-radius: 1.25rem;
+  font-family: Tajawal, sans-serif;
+}
+#prayerLog::backdrop, .journal::backdrop { background: rgb(0 0 0 / .45); }
+#prayerLog form, .daily-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+}
+.daily-option {
+  margin-block: .5rem;
+  padding: .55rem .75rem;
+  background: var(--card-subtle-bg);
+  border-radius: .75rem;
+  font-weight: bold;
+}
+.daily-option select { width: 56%; }
+#logDate {
+  width: 100%;
+  max-width: none;
+  min-height: 2.45rem;
+  padding: .4rem .75rem;
+  margin-block: .8rem .2rem;
+  border-radius: .75rem;
+  font-size: .94rem;
+  font-weight: bold;
+}
+#logPrayers { margin-bottom: 1rem; }
+#logTotals { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; font-size: .88rem; }
+#logTotals span { padding: .45rem; border: 1px solid var(--panel-border); border-radius: .65rem; }
+#logTotals span:first-child { background: var(--accent-color); color: var(--dashboard-action-ink); }
+#occasionNotice { color: var(--accent-color); font-size: .75rem; line-height: 1.3; font-weight: bold; max-width: 11rem; }
+#occasionNotice:not([hidden]) { display: block; }
+#widgetDatesCalendar:has(#occasionNotice:not([hidden])) .dates-day-label,
+#openPrayerLog[hidden], #storeLinks[hidden] { display: none !important; }
+#widgetPrayerRowBar > div:first-child { flex-wrap: wrap; row-gap: .35rem; }
+#quickGuide form { gap: .6rem; }
+#quickGuide label { min-height: 1.8rem; }
+#quickGuide input[type=checkbox], .daily-option input[type=checkbox] { width: 1.05rem; height: 1.05rem; accent-color: var(--accent-color); }
+
+/* Prayer tracking */
+:is(.journal, .daily-prompt, #logOptions)[hidden], .journal [hidden] { display: none !important; }
+#settingsPopover #logDelay {
+  width: 6rem;
+  height: 2.6rem;
+  flex-shrink: 0;
+  cursor: text;
+  border: 1px solid var(--accent-color);
+  border-radius: .65rem;
+  padding: .35rem .5rem;
+  background: var(--panel-bg);
+  color: var(--text-main);
+  font-size: 1rem;
+  font-weight: bold;
+  text-align: center;
+}
+#openPrayerLog { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .55rem; border-radius: .7rem; }
+#todayPoints { font-size: .78rem; }
+#logPrayers .daily-option span { flex: 1; }
+#logPrayers b, #markGroups b {
+  font-variant-numeric: tabular-nums;
+  padding: .15rem .34rem;
+  border-radius: .55rem;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: .8rem;
+}
+#logPrayers b { color: var(--accent-color); }
+.score-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .45rem .8rem;
+  background: var(--card-subtle-bg);
+  border-radius: .75rem;
+  color: var(--accent-color);
+  font-weight: bold;
+}
+#logScore { color: var(--dashboard-action-ink); background: var(--accent-color); }
+#scoreNote { margin: .5rem 0 1rem; }
+#prayersRowGrid [data-mark] { cursor: pointer; }
+#prayersRowGrid [data-mark]:is(:hover,:focus-visible) { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+#prayersRowGrid [data-mark] .pt-name::after {
+  content: "＋";
+  margin-inline-start: .25em;
+  color: var(--accent-color);
+  font-size: .85em;
+}
+#prayersRowGrid [data-mark="done"] .pt-name::after { content: "✓"; }
+#prayersRowGrid [data-mark="missed"] .pt-name::after { content: "−"; }
+#logPrayers button { width: 100%; border: 1px solid transparent; text-align: start; }
+#logPrayers button:not(:disabled):hover { border-color: var(--accent-color); }
+#logPrayers button:disabled, .journal button:disabled { opacity: .5; cursor: default; }
+#logPrayers span { text-align: end; font-size: .88rem; }
+#logPrayers small { display: block; font-weight: normal; color: var(--text-main); }
+#logPrayers [data-status="done"] span, .journal legend, #editorPrayer { color: var(--accent-color); font-weight: 800; }
+#logPrayers [data-status="done"] span::before { content: "✓ "; }
+.journal { overflow: auto; overscroll-behavior: contain; }
+.journal-actions, .daily-prompt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.journal-actions { margin-block: .5rem; }
+.journal-actions strong { flex: 1; }
+.journal .theme-pill-btn, .daily-prompt button, .journal-main { min-height: 2.25rem; padding: .35rem .65rem; font-size: .88rem; }
+.journal-main { background: var(--accent-color); color: var(--dashboard-action-ink); flex: 1; border-radius: .85rem; font-weight: 800; }
+.journal-muted { font-size: .85rem; opacity: .82; }
+#prayerEditor { position: fixed; inset: auto; margin: 0; width: min(94vw, 25rem); padding: .75rem 1rem; box-shadow: 0 10px 48px #0003; }
+#prayerChoices:has(#markGroups[hidden]) :is(#markDone, #markMissed) { flex: 1; }
+#prayerEditor::backdrop { background: rgb(0 0 0 / .22); }
+#markGroups fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: .32rem;
+  margin-block: .55rem .85rem;
+  min-width: 0;
+}
+#markGroups legend { margin-bottom: .28rem; font-size: .84rem; }
+#markGroups label {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .23rem;
+  text-align: center;
+  font-size: .86rem;
+  font-weight: bold;
+  line-height: 1.25;
+  min-height: 2.7rem;
+  border-radius: .75rem;
+  border: 1px solid var(--panel-border);
+  background: var(--card-subtle-bg);
+  cursor: pointer;
+  padding: .35rem .16rem;
+  overflow-wrap: anywhere;
+}
+#markGroups input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+#markGroups label:hover { border-color: var(--accent-color); }
+#markGroups label:has(:focus-visible) { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+#markGroups label:has(:checked) {
+  background: var(--accent-color);
+  color: var(--dashboard-action-ink);
+  border-color: var(--accent-color);
+}
+#markGroups input:checked + span::before { content: "✓ "; }
+.daily-prompt {
+  position: fixed;
+  z-index: 150;
+  inset-inline-end: 1rem;
+  bottom: 5.8rem;
+  max-width: calc(100vw - 2rem);
+  border: 1px solid var(--panel-border);
+  border-radius: 1.1rem;
+  padding: .5rem;
+  background: var(--panel-bg);
+  color: var(--text-main);
+  box-shadow: 0 .5rem 2rem #0002;
+}
+#editorPrayer, #logTitle { font-size: 1.08rem; line-height: 1.5; }
+:is(.journal, #prayerLog, .daily-prompt) .theme-pill-btn {
+  border-radius: .75rem;
+  font-weight: 600;
+  padding: .4rem .7rem;
+}
+@media (min-width: 640px) and (max-width: 1660px) {
+  #dashboardToolbar .dashboard-tools .corner-btn { padding-inline: .35rem; gap: .35rem; }
+  #dashboardToolbar .dashboard-tools-start #storeLinksBtn > span { display: none; }
+}
+@media (min-width: 640px) and (max-width: 1279px) {
+  #dashboardToolbar .dashboard-tools-start :is(#shareExtension, #shareMainBtn) > span,
+  #dashboardToolbar .dashboard-tools-end :is(#viewModeBtn, #shortcutsBtn) > span:not([id]) { display: none; }
+}
+@media (max-width: 420px) {
+  .journal, #prayerEditor { padding: .7rem; }
+  .journal-actions { gap: .25rem; }
+  .journal-actions button { font-size: .8rem; }
+}

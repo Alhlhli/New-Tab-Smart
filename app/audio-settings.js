@@ -52,70 +52,12 @@
     document.addEventListener('pointerdown', () => ensureAudioCtx(), { once: true, capture: true });
 
     function playToneChime(variant, volume) {
-      const ctx = ensureAudioCtx();
-      if (!ctx) return false;
-      const master = ctx.createGain();
-      master.gain.value = Math.min(1, Math.max(0.001, volume / 100));
-      master.connect(ctx.destination);
-      const t0 = ctx.currentTime;
-
-      const note = (freq, start, duration, type, level) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, t0 + start);
-        gain.gain.exponentialRampToValueAtTime(level, t0 + start + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + duration);
-        osc.connect(gain).connect(master);
-        osc.start(t0 + start);
-        osc.stop(t0 + start + duration + 0.05);
-      };
-
-      if (variant === 2) {
-        // نغمة 2: ثلاث نبرات متتالية
-        note(494, 0.0, 0.22, 'triangle', 0.9);
-        note(622, 0.3, 0.22, 'triangle', 0.9);
-        note(494, 0.6, 0.3, 'triangle', 0.9);
-      } else if (variant === 3) {
-        // نغمة 3: أجراس بوهارمونيك
-        note(880, 0.0, 1.1, 'sine', 0.8);
-        note(1318, 0.0, 0.8, 'sine', 0.35);
-        note(1760, 0.12, 0.6, 'sine', 0.2);
-        note(988, 0.45, 1.0, 'sine', 0.6);
-      } else {
-        // نغمة 1: هادئة (نغمتان)
-        note(659, 0.0, 0.5, 'sine', 0.7);
-        note(880, 0.35, 0.7, 'sine', 0.6);
-      }
-      return true;
+      return NewTabAudioFiles.playChime(ensureAudioCtx(), variant, volume);
     }
 
-    // نبرة الساعة: نقرتان خفيفتان منخفضتان (مختلفة تماماً عن نغمات الربع)
     function playHourlyDing() {
-      const ctx = ensureAudioCtx();
-      if (!ctx) return false;
-      const master = ctx.createGain();
-      master.gain.value = Math.min(1, Math.max(0.001, (remindVolume / 100) * 0.7));
-      master.connect(ctx.destination);
-      const t0 = ctx.currentTime;
-      const stroke = (freq, start, duration, type, level) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, t0 + start);
-        gain.gain.exponentialRampToValueAtTime(level, t0 + start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + duration);
-        osc.connect(gain).connect(master);
-        osc.start(t0 + start);
-        osc.stop(t0 + start + duration + 0.05);
-      };
-      stroke(523, 0.0, 0.28, 'sine', 0.9);   // دوّ قصير
-      stroke(392, 0.32, 0.65, 'sine', 0.8);  // صدى منخفض أطول
-      return true;
+      return playToneChime('hourly', remindVolume);
     }
-
 
     let adhanEnabled = false;
     let adhanVolume = 80;
@@ -203,11 +145,7 @@
 
     function playAdhan(prayer) {
       const audio = getAdhanElement(prayer);
-      if (!audio) {
-        if (adhanSource === 'custom') return Promise.resolve(false);
-        // المصادر الجاهزة تحتاج الإنترنت فقط ولا ملفاً
-        return Promise.resolve(false);
-      }
+      if (!audio) return Promise.resolve(false);
       audio.volume = adhanVolume / 100;
       if (adhanSource === 'custom') {
         audio.currentTime = 0;
@@ -227,12 +165,27 @@
       }
       playAdhan().then((played) => {
         adhanAutoplayBlocked = !played;
-        renderAdhanStatus(played ? '' : 'تعذّر التشغيل؛ تأكد من الاتصال بالإنترنت أو من صحة الملف.');
+        renderAdhanStatus(played ? 'بدأ تشغيل الصوت. تأكد من مستوى صوت الجهاز إذا لم تسمعه.' : 'تعذّر التشغيل؛ تأكد من الاتصال بالإنترنت أو من صحة الملف.');
       });
     }
 
     // يُستدعى كل ثانية: يشغّل الصوت عند انتقال "الصلاة السابقة" إلى صلاة جديدة أثناء بقاء الصفحة مفتوحة
-    function checkAdhan(prev, nowTs) {
+    async function claimAudioEvent(key, marker) {
+      if (store.get(key) === marker) return false;
+      const claim = async () => {
+        if (hasChromeStorage && (await chrome.storage.local.get(key))[key] === marker) return false;
+        if (store.get(key) === marker) return false;
+        return store.set(key, marker);
+      };
+      try {
+        return await (navigator.locks ? navigator.locks.request(key, claim) : claim());
+      } catch (error) {
+        reportStorageFailure(error, 'audio marker');
+        return false;
+      }
+    }
+
+    async function checkAdhan(prev, nowTs) {
       const baseline = adhanBaseline;
       adhanBaseline = { city: activeCityKey, ts: prev.ts };
 
@@ -242,13 +195,12 @@
       if (prayer === 'sunrise' || !NewTabAlertTiming.isFresh(prev.ts, nowTs)) return;
 
       // يمنع تكرار التشغيل عند وجود أكثر من تبويب مفتوح
-      if (store.get(ADHAN_LAST_KEY) === String(prev.ts)) return;
-      store.set(ADHAN_LAST_KEY, String(prev.ts));
+      if (!await claimAudioEvent(ADHAN_LAST_KEY, String(prev.ts))) return;
 
       playAdhan(prayer).then((played) => {
         adhanAutoplayBlocked = !played;
         renderAdhanStatus();
-        if (!played) showNoticeToast(`حان الآن وقت صلاة ${PRAYERS[prev.index].name} (لم يعمل صوت الأذان)`, 'fa-mosque', 15000);
+        if (!played) showNoticeToast(`حان الآن وقت صلاة ${entryPrayerName(prev)} (لم يعمل صوت الأذان)`, 'fa-mosque', 15000);
       });
     }
 
@@ -306,6 +258,7 @@
       enabledToggle.addEventListener('change', () => {
         adhanEnabled = enabledToggle.checked;
         store.set(ADHAN_ENABLED_KEY, adhanEnabled ? '1' : '0');
+        syncBrowserAlertMode();
       });
       volumeInput.addEventListener('input', () => {
         adhanVolume = Number(volumeInput.value);
@@ -431,7 +384,7 @@
     function testRemind() {
       playReminderSound().then((played) => {
         adhanAutoplayBlocked = !played;
-        renderRemindStatus(played ? '' : 'تعذّر التشغيل؛ اضغط «تجربة» مرة أخرى أو تحقق من الملف/الاتصال.');
+        renderRemindStatus(played ? 'بدأ تشغيل الصوت. تأكد من مستوى صوت الجهاز إذا لم تسمعه.' : 'تعذّر التشغيل؛ اضغط «تجربة» مرة أخرى أو تحقق من الملف/الاتصال.');
       });
     }
 
@@ -506,6 +459,15 @@
       renderRemindStatus();
     }
 
+    function syncBrowserAlertMode() {
+      adhanEnabled = store.get(ADHAN_ENABLED_KEY, '1') === '1';
+      $('adhanEnabledToggle').checked = adhanEnabled;
+      $('browserAlertMode').value = String(Number(adhanEnabled)) + Number(alertsEnabled());
+      syncRemindControls();
+      syncAdhanNotifyButton();
+      if (!alertsEnabled()) dismissPrayerNotice();
+    }
+
     function setupReminders() {
       remindBeforeEnabled = store.get(REMIND_ENABLED_BEFORE_KEY, '1') === '1'; // مفعّل افتراضياً
       remindAfterEnabled = store.get(REMIND_ENABLED_AFTER_KEY, '1') === '1';
@@ -517,20 +479,20 @@
       const savedVolume = Number(store.get(REMIND_VOLUME_KEY, '70'));
       remindVolume = Number.isFinite(savedVolume) ? Math.min(100, Math.max(0, savedVolume)) : 70;
 
-      syncRemindControls();
-      $('alertsEnabledToggle').addEventListener('change', async (event) => {
-        const toggle = event.currentTarget;
-        const desired = toggle.checked ? '1' : '0';
-        try { await store.setMany({ [ALERTS_KEY]: desired }); } catch (_) { /* Storage notice is shown by the store. */ }
-        syncRemindControls();
-        syncAdhanNotifyButton();
-        if (!alertsEnabled()) dismissPrayerNotice();
+      syncBrowserAlertMode();
+      async function saveMode(changes) {
+        try { await store.setMany(changes); }
+        catch { /* The storage layer displays the failure. */ }
+        syncBrowserAlertMode();
+      }
+      $('browserAlertMode').addEventListener('change', event => {
+        const [adhan, alerts] = event.target.value;
+        saveMode({[ADHAN_ENABLED_KEY]: adhan, [ALERTS_KEY]: alerts});
       });
-      store.subscribe(ALERTS_KEY, () => {
-        syncRemindControls();
-        syncAdhanNotifyButton();
-        if (!alertsEnabled()) dismissPrayerNotice();
+      $('alertsEnabledToggle').addEventListener('change', event => {
+        saveMode({[ALERTS_KEY]: event.target.checked ? '1' : '0'});
       });
+      store.subscribe([ALERTS_KEY, ADHAN_ENABLED_KEY], syncBrowserAlertMode);
 
       const beforeToggle = $('remindBeforeToggle');
       const afterToggle = $('remindAfterToggle');
@@ -593,11 +555,10 @@
     }
 
     // يُستدعى كل ثانية بعد checkAdhan: يحرّق التنبيه مرة واحدة لكل صلاة لكل حدّ زمني
-    function fireReminderIfDue(kind, prayer, marker, due, text, iconName) {
+    async function fireReminderIfDue(kind, prayer, marker, due, text, iconName) {
       if (!due) return;
       const storeKey = kind === 'before' ? REMIND_LAST_BEFORE_KEY : REMIND_LAST_AFTER_KEY;
-      if (store.get(storeKey) === marker) return;
-      store.set(storeKey, marker);
+      if (!await claimAudioEvent(storeKey, marker)) return;
       showNoticeToast(text, iconName, 45000);
       playReminderSound(prayer).then((played) => {
         adhanAutoplayBlocked = !played;
@@ -607,13 +568,12 @@
     }
 
     // تنبيه كل ساعة: يشغّل النغمة المختارة (كالصلاة على النبي ﷺ) عند تمام الساعة
-    function checkHourlyReminder(nowTs) {
+    async function checkHourlyReminder(nowTs) {
       if (!remindHourlyEnabled) return;
       const now = new Date(nowTs);
       if (now.getMinutes() !== 0 || now.getSeconds() > 50) return;
       const marker = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}T${pad2(now.getHours())}`;
-      if (store.get(REMIND_HOURLY_LAST_KEY) === marker) return;
-      store.set(REMIND_HOURLY_LAST_KEY, marker);
+      if (!await claimAudioEvent(REMIND_HOURLY_LAST_KEY, marker)) return;
       const when = new Date(nowTs).toLocaleTimeString(I18N.lang() === 'ar' ? 'ar' : I18N.locale(), { hour: 'numeric', minute: '2-digit' });
       const msg = hourlyTone === 'salawat'
         ? `مرّت الساعة (${when}) — اللهم صلِّ وسلِّم على نبينا محمد ﷺ`
@@ -638,7 +598,7 @@
           PRAYERS[next.index].key,
           `${activeCityKey}|${next.ts}`,
           NewTabAlertTiming.isPrayerReminderFresh(next.ts - REMIND_LEAD_MS, nowTs),
-          `اقترب وقت صلاة ${PRAYERS[next.index].name} — بقيت ربع ساعة${salawatSuffix}`,
+          `اقترب وقت صلاة ${entryPrayerName(next)} — بقيت ربع ساعة${salawatSuffix}`,
           'fa-hourglass-half'
         );
       }
@@ -648,7 +608,7 @@
           PRAYERS[prev.index].key,
           `${activeCityKey}|${prev.ts}`,
           NewTabAlertTiming.isPrayerReminderFresh(prev.ts + REMIND_LEAD_MS, nowTs),
-          `مرّت ربع ساعة على أذان صلاة ${PRAYERS[prev.index].name}${salawatSuffix}`,
+          `مرّت ربع ساعة على أذان صلاة ${entryPrayerName(prev)}${salawatSuffix}`,
           'fa-bell'
         );
       }
@@ -659,15 +619,16 @@
     const BACKUP_MAX_BYTES = 512 * 1024;
     // النسخة الكاملة تشمل المهام والملاحظات والعدادات؛ التصدير يتم بطلب المستخدم فقط.
     const BACKUP_KEYS = [
-      LAYOUT_STORAGE_KEY, FONT_SCALES_KEY, DOCK_SETTINGS_KEY, 'tv_widget_visibility',
+      'tv_share_design', 'tv_share_ayah_size', 'tv_share_reflection', 'tv_previous_layout',
+      'tv_vibrate_enabled', 'tv_focus_task', ADHKAR_PROGRESS_KEY, LAYOUT_STORAGE_KEY, FONT_SCALES_KEY, DOCK_SETTINGS_KEY, 'tv_widget_visibility',
       'tv_theme_preset', 'tv_custom_color', 'tv_tasbih_reset_mode',
       'tv_active_city', 'tv_custom_city', 'tv_tasks_expanded', 'tv_tasks_height',
       'tv_tasks_data', 'tv_tasks_last_reset', 'tv_tasks_pinned', 'tv_scratchpad', 'tv_daily_tasbih', 'tv_big_tasbih', 'tv_ui_scale',
-      CLOCK_STYLE_KEY, CLOCK_NUMERALS_KEY, DATE_FOCUS_KEY, CLOCK_LITE_MARKS_KEY, CLOCK_ART_KEY, 'tv_compact_labels',
+      CLOCK_STYLE_KEY, CLOCK_NUMERALS_KEY, DATE_FOCUS_KEY, CLOCK_LITE_MARKS_KEY, CLOCK_ART_KEY, ...VIEW_KEYS,
       ADHAN_ENABLED_KEY, ADHAN_NOTIFY_KEY, ADHAN_VOLUME_KEY, ADHAN_SOURCE_KEY, ALERTS_KEY,
       REMIND_ENABLED_BEFORE_KEY, REMIND_ENABLED_AFTER_KEY, REMIND_TONE_KEY, REMIND_VOLUME_KEY,
       REMIND_HOURLY_KEY, REMIND_HOURLY_TONE_KEY, TASBIH_TARGET_KEY, TASBIH_ALERT_KEY, KAHF_KEY, KAHF_RECITER_KEY, 'tv_shortcut_hints',
-      'tv_view_mode', 'tv_shortcuts_enabled', 'tv_open_links_mode', 'tv_dock_hidden_v1', 'tv_dock_order_v1', 'tv_dock_usage_v1', 'tv_dock_smart_sort', 'tv_lang', 'tv_focus_v2', 'tv_prayer_adv'
+      'tv_shortcuts_enabled', 'tv_open_links_mode', 'tv_dock_hidden_v1', 'tv_dock_order_v1', 'tv_dock_usage_v1', 'tv_dock_smart_sort', 'tv_lang', 'tv_focus_v2', 'tv_prayer_adv'
     ];
 
     function setBackupStatus(text) {

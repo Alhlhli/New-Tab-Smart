@@ -52,6 +52,7 @@ body.offline-icons .fa-book-quran::before,
 body.offline-icons .fa-book-open::before,
 body.offline-icons .fa-book-open-reader::before { content: "📖"; }
 body.offline-icons .fa-sun::before { content: "☀"; }
+body.offline-icons .fa-spa::before { content: "☘"; font-size: 1.2rem; }
 body.offline-icons .fa-moon::before { content: "🌙"; }
 body.offline-icons .fa-cloud::before { content: "☁"; }
 body.offline-icons .fa-cloud-sun::before,
@@ -181,5 +182,6 @@ body.offline-icons .fa-google-drive::before { content: "△"; }
 body.offline-icons .fa-tv::before { content: "📺"; }
 body.offline-icons .fa-camera::before,
 body.offline-icons .fa-camera-retro::before { content: "📷"; }
+body.offline-icons .fa-cloud-arrow-down::before,
 body.offline-icons .fa-download::before { content: "⬇"; }
 body.offline-icons .fa-print::before { content: "🖨"; }

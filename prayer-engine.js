@@ -182,7 +182,16 @@
     return result;
   }
 
+  // Friday changes the label only. Dhuhr keeps its time, alarm ID, audio and storage key.
+  function prayerName(prayer, weekday, lang) {
+    if (prayer.key === 'dhuhr' && weekday === 5) {
+      return lang === 'en' ? 'Jumu’ah' : lang === 'fr' ? 'Joumou’a' : 'الجمعة';
+    }
+    return prayer[lang] || prayer.name;
+  }
+
   root.NEW_TAB_PRAYER_ENGINE = Object.freeze({
+    prayerName,
     prayerKeys: PRAYER_KEYS,
     defaultAdvancedSettings: DEFAULT_ADVANCED_SETTINGS,
     sanitizePrayerAdv,

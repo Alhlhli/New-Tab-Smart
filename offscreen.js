@@ -56,76 +56,12 @@ function stopActiveAudio() {
 
 // نغمات مولّدة محلياً عبر WebAudio API (100% أوفلاين)
 async function playToneChime(variant = 1, volume = 80) {
-  const ctx = await getAudioCtx();
-  if (!ctx) return false;
-  const master = ctx.createGain();
-  master.gain.value = Math.min(1, Math.max(0.01, volume / 100));
-  master.connect(ctx.destination);
-  const t0 = ctx.currentTime;
-
-  const note = (freq, start, duration, type, level) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    activeToneNodes.add(osc);
-    osc.addEventListener('ended', () => activeToneNodes.delete(osc), { once: true });
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.0001, t0 + start);
-    gain.gain.exponentialRampToValueAtTime(level, t0 + start + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + duration);
-    osc.connect(gain).connect(master);
-    osc.start(t0 + start);
-    osc.stop(t0 + start + duration + 0.05);
-  };
-
-  if (variant === 2) {
-    note(494, 0.0, 0.22, 'triangle', 0.9);
-    note(622, 0.3, 0.22, 'triangle', 0.9);
-    note(494, 0.6, 0.3, 'triangle', 0.9);
-  } else if (variant === 3) {
-    note(880, 0.0, 1.1, 'sine', 0.8);
-    note(1318, 0.0, 0.8, 'sine', 0.35);
-    note(1760, 0.12, 0.6, 'sine', 0.2);
-    note(988, 0.45, 1.0, 'sine', 0.6);
-  } else if (variant === 4) {
-    // نغمة روحانية هادئة خاصة بالأذان عند انقطاع الإنترنت
-    note(440, 0.0, 0.9, 'sine', 0.75);
-    note(554.37, 0.4, 0.9, 'sine', 0.65);
-    note(659.25, 0.8, 1.4, 'sine', 0.8);
-    note(880, 1.5, 1.8, 'sine', 0.7);
-  } else {
-    note(659, 0.0, 0.5, 'sine', 0.7);
-    note(880, 0.35, 0.7, 'sine', 0.6);
-  }
-  return true;
+  return NewTabAudioFiles.playChime(await getAudioCtx(), variant, volume, activeToneNodes);
 }
 
-async function playHourlyDing(volume = 70) {
-  const ctx = await getAudioCtx();
-  if (!ctx) return false;
-  const master = ctx.createGain();
-  master.gain.value = Math.min(1, Math.max(0.01, (volume / 100) * 0.7));
-  master.connect(ctx.destination);
-  const t0 = ctx.currentTime;
-  const stroke = (freq, start, duration, type, level) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    activeToneNodes.add(osc);
-    osc.addEventListener('ended', () => activeToneNodes.delete(osc), { once: true });
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.0001, t0 + start);
-    gain.gain.exponentialRampToValueAtTime(level, t0 + start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + duration);
-    osc.connect(gain).connect(master);
-    osc.start(t0 + start);
-    osc.stop(t0 + start + duration + 0.05);
-  };
-  stroke(523, 0.0, 0.28, 'sine', 0.9);
-  stroke(392, 0.32, 0.65, 'sine', 0.8);
-  return true;
+function playHourlyDing(volume = 70) {
+  return playToneChime('hourly', volume);
 }
-
 
 async function playUrlWithFallback(url, volume, fallbackVariant = 4, release = () => {}) {
   stopActiveAudio();

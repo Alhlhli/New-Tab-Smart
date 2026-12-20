@@ -41,6 +41,10 @@
       <i class="fa-solid fa-camera text-sm text-accent"></i>
       <span class="font-bold text-xs hidden sm:inline">مشاركة كصورة</span>
     </button>
+    <button id="shareExtension" type="button" data-action="shareExtension" title="مشاركة الأداة" class="corner-btn px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-lg">
+      <i class="fa-solid fa-share-nodes text-sm text-accent"></i>
+      <span class="font-bold text-xs hidden sm:inline">مشاركة الأداة</span>
+    </button>
     <button id="storeLinksBtn" type="button" data-action="openSmartStoreModal" title="روابط التحميل الرسمية للمتصفحات (Chrome / Edge / Firefox)" class="corner-btn px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-lg">
       <i class="fa-solid fa-cloud-arrow-down text-sm text-accent"></i>
       <span class="font-bold text-xs hidden lg:inline">متاجر الإضافة</span>
@@ -126,10 +130,11 @@
       </div>
 
       <!-- Hijri & Gregorian Calendar (5 Cols) -->
-      <div id="widgetDatesCalendar" class="widget-card col-span-5 tv-panel rounded-2xl px-4 lg:px-5 py-2 flex items-center justify-between gap-3 border-r-4 border-r-accent">
+      <div id="widgetDatesCalendar" data-action="copyCalendarDate" title="نسخ اليوم والتاريخين إلى الحافظة" class="widget-card col-span-5 tv-panel rounded-2xl px-4 lg:px-5 py-2 flex items-center justify-between gap-3 border-r-4 border-r-accent">
         <div class="dates-day-col flex-shrink-0">
+          <span id="occasionNotice" role="status" hidden></span>
           <span class="dates-day-label text-xs opacity-70 font-tajawal block leading-tight">اليوم</span>
-          <span id="dayOfWeekName" class="font-black leading-none block mt-0.5">--</span>
+          <button type="button" id="dayOfWeekName" aria-label="نسخ اليوم والتاريخين إلى الحافظة" class="font-black leading-none block mt-0.5">--</button>
         </div>
         <div class="dates-divider h-10 w-[1px] bg-accent/25 flex-shrink-0"></div>
         <div id="fastingReminderBadge" class="hidden items-center justify-center gap-1.5 text-[11px] font-bold font-tajawal px-2.5 py-1 rounded-xl bg-accent-subtle text-accent border border-accent/35 text-center leading-tight max-w-[180px] flex-shrink-0">
@@ -185,7 +190,7 @@
         <!-- Next Prayer Card -->
         <div class="next-prayer-panel tv-accent-panel rounded-2xl p-3 flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-accent-subtle flex items-center justify-center text-accent text-xl border border-accent">
+            <div aria-hidden="true" class="prayer-symbol w-11 h-11 rounded-xl bg-accent-subtle flex items-center justify-center text-accent text-xl border border-accent">
               <i class="fa-solid fa-kaaba"></i>
             </div>
             <div>
@@ -206,7 +211,7 @@
         <!-- Elapsed Prayer Card -->
         <div class="tv-panel rounded-2xl p-3 flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-accent-subtle flex items-center justify-center text-accent text-xl border border-accent/30">
+            <div aria-hidden="true" class="prayer-symbol w-11 h-11 rounded-xl bg-accent-subtle flex items-center justify-center text-accent text-xl border border-accent/30">
               <i class="fa-solid fa-clock-rotate-left"></i>
             </div>
             <div>
@@ -298,6 +303,7 @@
             <button type="button" data-action="shareCardImage" data-arg="prayers" title="مشاركة بطاقة مواقيت الصلاة كصورة" class="share-card-btn">
               <i class="fa-solid fa-share-nodes"></i>
             </button>
+            <button id="openPrayerLog" type="button" hidden class="theme-pill-btn" title="متابعة الصلوات"><i class="fa-solid fa-calendar-check"></i><b id="todayPoints" dir="ltr"></b></button>
             <button id="openPrayerScheduleBtn" type="button" data-action="togglePopover" data-arg="prayerScheduleModal" class="flex items-center gap-1.5 text-[11px] font-bold text-accent hover:text-white bg-accent-subtle hover:bg-accent/40 border border-accent/30 px-2.5 py-1 rounded-xl transition cursor-pointer" title="عرض جدول مواقيت الصلاة (30 يوماً / شهري)">
               <i class="fa-regular fa-calendar-days text-xs"></i>
               <span>جدول المواقيت</span>
@@ -708,6 +714,7 @@
       <i class="fa-solid fa-floppy-disk"></i>
       <span class="hidden sm:inline">حفظ في ملف</span>
     </button>
+    <button data-action="undoLayoutChange" disabled class="theme-pill-btn">تراجع عن التعديل</button>
     <button data-action="resetCustomLayout" title="إعادة البطاقات لترتيبها الأصلي" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center gap-1.5 transition">
       <i class="fa-solid fa-rotate-left"></i>
       <span class="hidden sm:inline">إعادة ضبط</span>
@@ -873,6 +880,8 @@
       </button>
     </div>
 
+    <input type="search" id="settingsSearch" class="theme-select w-full mb-2" placeholder="بحث في الإعدادات" aria-label="بحث في الإعدادات" aria-controls="settingsMatches">
+    <div id="settingsMatches" aria-live="polite"></div>
     <div id="settingsTabs" role="tablist" aria-labelledby="settingsTitle" class="settings-tabs grid gap-1 p-1 rounded-2xl bg-white/5 border border-white/10 text-[11px] font-tajawal">
       <button data-action="switchSettingsTab" data-arg="widgets" data-settings-tab="widgets" class="settings-tab is-active py-2 rounded-xl font-bold transition">
         <i class="fa-solid fa-layer-group block mb-0.5 text-xs"></i>العناصر
@@ -995,6 +1004,7 @@
         <button data-action="applyLayoutPreset" data-arg="quiet-reading">قراءة هادئة</button>
       </div>
       <p class="text-xs">في التقسيم الهادئ تظهر التفاصيل عند المرور أو التركيز بلوحة المفاتيح.</p>
+      <button data-action="undoLayoutChange" disabled class="theme-pill-btn">تراجع عن التعديل</button>
       <button data-action="resetCustomLayout" class="mt-2.5 w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-[11px] flex items-center justify-center gap-2 transition">
         <i class="fa-solid fa-rotate-left"></i>
         <span>إعادة ضبط التخطيط الأصلي</span>
@@ -1016,6 +1026,11 @@
           </button>
         </div>
         <input type="file" id="backupFileInput" accept="application/json,.json" class="hidden">
+        <div class="reset-options">
+          <button data-action="resetPreferences" data-arg="appearance">استعادة المظهر</button>
+          <button data-action="resetPreferences" data-arg="alerts">استعادة التنبيهات</button>
+          <button data-action="resetPreferences" data-arg="preferences">استعادة التفضيلات مع حفظ البيانات</button>
+        </div>
         <button data-action="resetAllSettings" id="resetAllBtn" class="mt-2 w-full py-2 rounded-xl bg-red-500/10 hover:bg-red-500/25 text-red-500 border border-red-500/40 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
           <i class="fa-solid fa-rotate-left"></i> <span id="resetAllBtnLabel">إرجاع كل الإعدادات الافتراضية</span>
         </button>
@@ -1156,7 +1171,7 @@
         <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 cursor-pointer">
           <div>
             <span class="font-bold block text-accent">الوضع الهادئ (إخفاء البطاقات الثانوية)</span>
-            <span class="opacity-60 text-[10px]">إبقاء الساعة والصلاة والآية والبحث فقط لصفحة أكثر هدوءاً</span>
+            <span class="opacity-60 text-[10px]">يُفعّل تلقائياً على الجوال. يمكنك تغيير وضع الجوال دون التأثير على عرض الكمبيوتر.</span>
           </div>
           <input type="checkbox" id="calmModeToggle" class="w-4 h-4 accent-accent">
         </label>
@@ -1218,6 +1233,15 @@
     <!-- ===== TAB 4: ADHAN TAKBEER SOUND ===== -->
     <!-- ===== TAB: PRAYER (advanced calculation settings) ===== -->
     <div data-settings-panel="prayer" class="hidden text-xs font-tajawal">
+      <label class="daily-option"><span>متابعة الصلوات</span><input type="checkbox" id="enablePrayerLog"></label>
+      <p class="text-xs mb-2">سجل آخر سبعة أيام محفوظ على هذا الجهاز فقط، ولا يدخل في النسخ الاحتياطية أو المزامنة.</p>
+      <div id="logOptions" hidden>
+        <label class="daily-option"><span>مهلة التذكير بالدقائق</span><input type="number" inputmode="numeric" step="1" dir="ltr" id="logDelay" min="0" max="180" required value="30" class="theme-select"></label>
+        <label class="daily-option"><span>فقاعة تذكير بعد المهلة</span><input type="checkbox" id="logPrompt"></label>
+        <p>يمكنك التسجيل فور دخول الوقت. المهلة للتذكير فقط، من ٠ إلى ١٨٠ دقيقة.</p>
+      </div>
+      <label class="daily-option"><span>تذكيرات المناسبات في اللوحة</span><input type="checkbox" id="enableOccasions"></label>
+      <p class="text-xs mb-3">الأيام البيض، وعرفة، وعاشوراء، والعيدان، والعشر من ذي الحجة.</p>
       <span class="font-black text-accent block text-sm mb-1"><i class="fa-solid fa-mosque ml-1"></i> <span>إعدادات الصلاة المتقدمة</span></span>
       <div class="p-2.5 rounded-xl bg-accent-subtle border border-accent/30 mb-3 leading-relaxed">
         <div><span class="opacity-75">المدينة الحالية:</span> <b id="prayerAdvCity" class="text-accent"></b></div>
@@ -1302,6 +1326,13 @@
     </div>
 
     <div data-settings-panel="adhan" class="hidden text-xs font-tajawal">
+      <label for="browserAlertMode" class="font-black block mb-2">وضع التنبيه في هذا المتصفح</label>
+      <select id="browserAlertMode" class="theme-select w-full mb-3">
+        <option value="11">الأذان والتنبيهات</option>
+        <option value="10">الأذان فقط</option>
+        <option value="01">التنبيهات فقط</option>
+        <option value="00">صامت</option>
+      </select>
       <span class="font-black text-accent block text-sm mb-1.5">
         <i class="fa-solid fa-volume-high ml-1"></i> صوت التكبير عند الأذان
       </span>
@@ -1993,12 +2024,12 @@
 
       <!-- Month/Year picker (Visible only in 'month' mode) -->
       <div id="scheduleMonthPicker" class="hidden items-center gap-2 text-xs">
-        <select id="scheduleMonthSelect" class="bg-[var(--dock-pill-bg)] text-[var(--text-main)] border border-[var(--dock-pill-border)] rounded-xl px-2.5 py-1 font-bold outline-none focus:border-accent">
-          <!-- Populated dynamically: 1 - 12 -->
+        <select id="scheduleCalendar" aria-label="التقويم">
+          <option value="gregorian">الميلادي</option>
+          <option value="hijri">الهجري</option>
         </select>
-        <select id="scheduleYearSelect" class="bg-[var(--dock-pill-bg)] text-[var(--text-main)] border border-[var(--dock-pill-border)] rounded-xl px-2.5 py-1 font-bold outline-none focus:border-accent">
-          <!-- Populated dynamically -->
-        </select>
+        <select id="scheduleMonthSelect" aria-label="الشهر"></select>
+        <select id="scheduleYearSelect" aria-label="السنة"></select>
       </div>
     </div>
 
@@ -2012,7 +2043,7 @@
             <th class="py-2.5 px-3">التاريخ الهجري</th>
             <th class="py-2.5 px-3 font-mono">الفجر</th>
             <th class="py-2.5 px-3 font-mono opacity-80">الشروق</th>
-            <th class="py-2.5 px-3 font-mono">الظهر</th>
+            <th class="py-2.5 px-3 font-mono">الظهر / الجمعة</th>
             <th class="py-2.5 px-3 font-mono">العصر</th>
             <th class="py-2.5 px-3 font-mono">المغرب</th>
             <th class="py-2.5 px-3 font-mono">العشاء</th>
@@ -2232,6 +2263,10 @@
       </div>
 
       <!-- 1. البطاقة الكبيرة والبارزة للمتصفح المكتشف -->
+      <div class="share-extension">
+        <p id="storeIntro">اللوحة الذكية تجمع مواقيت الصلاة والأذان والقرآن والمهام والطقس في كل تبويب جديد.</p>
+        <textarea id="storeLinks" hidden readonly rows="6" aria-label="روابط المتاجر"></textarea>
+      </div>
       <div class="store-primary-card rounded-2xl p-4 mb-4">
         <div class="flex items-center gap-3.5 mb-3">
           <div class="w-14 h-14 rounded-2xl bg-accent-subtle border border-accent/40 flex items-center justify-center text-accent text-3xl flex-shrink-0">
@@ -2351,6 +2386,31 @@
     <form method="dialog"><button aria-label="إغلاق">إغلاق</button></form>
     <h2 id="tafsirTitle">التفسير الميسّر</h2><strong id="tafsirRef"></strong><p id="tafsirBody"></p>
   </dialog>
+  <aside id="prayerPrompt" class="daily-prompt" hidden aria-live="polite">
+    <button type="button" id="promptPrayer" class="theme-pill-btn"></button><button type="button" id="dismissPrayer" aria-label="إغلاق">×</button>
+  </aside>
+  <dialog id="prayerEditor" class="journal" aria-labelledby="editorPrayer">
+    <form method="dialog" class="journal-actions"><strong id="editorPrayer"></strong><button class="theme-pill-btn" aria-label="إغلاق">×</button></form>
+    <p class="journal-muted" id="editorHint">اختر خياراً واحداً من كل صف لتسجيل الصلاة.</p>
+    <form id="prayerChoices">
+      <div id="markGroups"></div>
+      <div class="score-line" id="scorePreview"><span>نقاط الصلاة</span><output dir="ltr" id="prayerScore"></output></div>
+      <div class="journal-actions">
+        <button type="submit" class="journal-main" id="markDone" disabled>تم أداؤها</button>
+        <button type="button" class="theme-pill-btn" id="markMissed">فاتت</button>
+        <button type="button" class="theme-pill-btn" id="markClear">إلغاء التسجيل</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="prayerLog" aria-labelledby="logTitle">
+    <form method="dialog"><strong id="logTitle">متابعة الصلوات</strong><button class="theme-pill-btn">إغلاق</button></form>
+    <select id="logDate" class="theme-select" aria-label="اختر اليوم"></select>
+    <div id="logPrayers"></div>
+    <div class="score-line" id="logScore"><strong>نتيجة اليوم</strong><div dir="ltr"><output id="dayScore"></output> / <span id="dayMax"></span></div></div>
+    <p class="journal-muted" id="scoreNote">تُحسب نقاط الفرائض المسجلة بالتفصيل فقط. الضحى متابعة مستقلة.</p>
+    <strong>آخر سبعة أيام</strong>
+    <div id="logTotals" role="status"></div>
+  </dialog>
   <dialog id="quickGuide" aria-labelledby="guideTitle">
     <form method="dialog">
       <h2 id="guideTitle">مرحباً بك في اللوحة الذكية</h2>
@@ -2368,8 +2428,12 @@
       <p>اختر مدينتك لضبط مواقيت الصلاة والطقس، ثم خصّص تنبيهاتك ومظهر اللوحة.</p>
       <label>المدينة <select id="guideCity" class="theme-select"></select></label>
       <label>الثيم <select id="guideTheme" class="theme-select"></select></label>
-      <label>تنبيهات سطح المكتب <input id="guideAlerts" type="checkbox"></label>
+      <label>تشغيل التنبيهات <input id="guideAlerts" type="checkbox"></label>
       <label>صوت الأذان <input id="guideAdhan" type="checkbox"></label>
+      <label>متابعة الصلوات <input id="guideLog" type="checkbox"></label>
+      <label>تذكيرات المناسبات في اللوحة <input id="guideEvents" type="checkbox"></label>
+      <label>تخفيف تفاصيل الواجهة <input id="guideCompact" type="checkbox"></label>
+      <label>وضع هادئ <input id="guideCalm" type="checkbox"></label>
       <label>خلفية الساعة الرقمية <input id="guideClockArt" type="checkbox"></label>
       <p>اضغط مسافة للتسبيح، و / للبحث، و ? لعرض الاختصارات. يمكنك تغيير اختياراتك لاحقاً من الإعدادات.</p>
       <button class="theme-pill-btn" type="submit">الانتقال إلى اللوحة</button>
@@ -2391,6 +2455,7 @@
   <script src="app/audio-settings.js"></script>
   <script src="tafsir-muyassar.js"></script>
   <script src="app/focus-extras.js"></script>
+  <script src="app/daily.js"></script>
   <script src="app/lifecycle.js"></script>
 </body>
 </html>

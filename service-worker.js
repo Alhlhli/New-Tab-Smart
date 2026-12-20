@@ -41,12 +41,11 @@ function zonedDate(timeZone, timestamp) {
   return globalThis.NEW_TAB_PRAYER_ENGINE.zonedDate(timeZone, timestamp);
 }
 
-function formatClockTime(timestamp, timeZone, use24h = false, lang = 'ar') {
+function formatClockTime(timestamp, timeZone, lang = 'ar') {
   try {
     const fmt = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const [h, m] = fmt.format(new Date(timestamp)).split(':').map(Number);
     const pad2 = (n) => String(n).padStart(2, '0');
-    if (use24h) return `${pad2(h)}:${pad2(m)}`;
     const suffix = lang === 'ar' ? (h >= 12 ? 'م' : 'ص') : (h >= 12 ? 'PM' : 'AM');
     const time = `${h % 12 || 12}:${pad2(m)} ${suffix}`;
     return lang === 'ar' ? `\u2067${time}\u2069` : time;
@@ -113,11 +112,14 @@ function buildTimeline(city, adv, nowTs) {
   return timeline;
 }
 
-function localizedPrayerName(prayerObj, lang) {
-  if (!prayerObj) return '';
-  if (lang === 'en') return prayerObj.en || prayerObj.name;
-  if (lang === 'fr') return prayerObj.fr || prayerObj.name;
-  return prayerObj.name;
+function localizedPrayerName(prayer, lang, timeZone, timestamp) {
+  if (!prayer) return '';
+  let weekday;
+  if (prayer.key === 'dhuhr') {
+    const {year, month, day} = zonedDate(timeZone, timestamp);
+    weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  }
+  return globalThis.NEW_TAB_PRAYER_ENGINE.prayerName(prayer, weekday, lang);
 }
 
 async function hasVisibleNewTabClient() {
@@ -232,7 +234,6 @@ async function updateExtensionBadge(stateInput) {
   try {
     const state = stateInput || await getStateFromStorage();
     const lang = ['ar', 'en', 'fr'].includes(state.tv_lang) ? state.tv_lang : 'ar';
-    const use24h = state.tv_clock_24h === '1';
     const { city } = resolveActiveCity(state);
     const adv = globalThis.NEW_TAB_PRAYER_ENGINE.sanitizePrayerAdv(parseJsonSafe(state.tv_prayer_adv, {}), PRAYER_METHODS);
     const nowTs = Date.now();
@@ -244,8 +245,8 @@ async function updateExtensionBadge(stateInput) {
     }
     const diffMins = Math.max(1, Math.ceil((next.ts - nowTs) / 60000));
     const badgeText = diffMins >= 60 ? `${Math.floor(diffMins / 60)}h` : `${diffMins}m`;
-    const pName = localizedPrayerName(next, lang);
-    const tFormatted = formatClockTime(next.ts, city.tz, use24h, lang);
+    const pName = localizedPrayerName(next, lang, city.tz, next.ts);
+    const tFormatted = formatClockTime(next.ts, city.tz, lang);
 
     chrome.action.setBadgeBackgroundColor({ color: '#d97706' });
     if (chrome.action.setBadgeTextColor) {
@@ -414,20 +415,19 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
         || !desiredAlarms(state, due - 1).has(name)) return;
 
     const lang = ['ar', 'en', 'fr'].includes(state.tv_lang) ? state.tv_lang : 'ar';
-    const use24h = state.tv_clock_24h === '1';
     const visibleTab = await hasVisibleNewTabClient();
     const { city } = resolveActiveCity(state);
 
     if (name.startsWith('PRAYER|')) {
       const [, , prayerKey, tsStr] = name.split('|');
       const prayerObj = PRAYERS.find((p) => p.key === prayerKey);
-      const pName = localizedPrayerName(prayerObj, lang) || prayerKey;
-      const tStr = formatClockTime(Number(tsStr), city.tz, use24h, lang);
+      const pName = localizedPrayerName(prayerObj, lang, city.tz, Number(tsStr)) || prayerKey;
+      const tStr = formatClockTime(Number(tsStr), city.tz, lang);
 
       const notify = alertsEnabled && state.tv_adhan_notify === '1';
       if (!visibleTab || notify) {
         const title = lang === 'en' ? `It is time for ${pName} prayer 🕋`
-          : (lang === 'fr' ? `C’est l’heure de la prière d’${pName} 🕋` : `حان الآن وقت صلاة ${pName} 🕋`);
+          : (lang === 'fr' ? `C’est l’heure de la prière de ${pName} 🕋` : `حان الآن وقت صلاة ${pName} 🕋`);
         const body = lang === 'en' ? `Hayya 'ala-s-Salah — ${city.name} (${tStr})`
           : (lang === 'fr' ? `Hayya 'ala-s-Salah — ${city.name} (${tStr})` : `حي على الصلاة — توقيت ${city.name} (${tStr})`);
 
@@ -447,16 +447,17 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     }
 
     if (name.startsWith('PRE5|')) {
+      if (!alertsEnabled || state.tv_adhan_notify !== '1') return;
       const [, cityKey, prayerKey, tsStr] = name.split('|');
       const marker = `${cityKey}|n5|${tsStr}`;
       const prayerObj = PRAYERS.find((p) => p.key === prayerKey);
-      const pName = localizedPrayerName(prayerObj, lang) || prayerKey;
-      const tStr = formatClockTime(Number(tsStr), city.tz, use24h, lang);
+      const pName = localizedPrayerName(prayerObj, lang, city.tz, Number(tsStr)) || prayerKey;
+      const tStr = formatClockTime(Number(tsStr), city.tz, lang);
 
       if (state.tv_notify_before_5m_last !== marker) {
         await chrome.storage.local.set({ tv_notify_before_5m_last: marker });
         const title = lang === 'en' ? `5 minutes left for ${pName} prayer`
-          : (lang === 'fr' ? `Plus que 5 minutes avant la prière d’${pName}` : `بقيت 5 دقائق لصلاة ${pName}`);
+          : (lang === 'fr' ? `Plus que 5 minutes avant la prière de ${pName}` : `بقيت 5 دقائق لصلاة ${pName}`);
         const body = lang === 'en' ? `Adhan at ${tStr} — Prepare for prayer.`
           : (lang === 'fr' ? `Adhan à ${tStr} — Préparez-vous pour la prière.` : `الأذان عند ${tStr} — استعد للصلاة.`);
         showSystemNotification(`pre5-${tsStr}`, title, body);
@@ -471,7 +472,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
       const marker = `${cityKey}|${tsStr}`;
       const storageKey = isBefore ? 'tv_remind_before_last' : 'tv_remind_after_last';
       const prayerObj = PRAYERS.find((p) => p.key === prayerKey);
-      const pName = localizedPrayerName(prayerObj, lang) || prayerKey;
+      const pName = localizedPrayerName(prayerObj, lang, city.tz, Number(tsStr)) || prayerKey;
 
       if (state[storageKey] !== marker) {
         await chrome.storage.local.set({ [storageKey]: marker });
@@ -479,7 +480,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
         if (lang === 'en') {
           title = isBefore ? `${pName} prayer is in 15 minutes` : `15 minutes passed since ${pName} Adhan`;
         } else if (lang === 'fr') {
-          title = isBefore ? `15 minutes avant la prière d’${pName}` : `15 minutes après l’Adhan d’${pName}`;
+          title = isBefore ? `15 minutes avant la prière de ${pName}` : `15 minutes après l’Adhan de ${pName}`;
         } else {
           title = isBefore ? `اقترب وقت صلاة ${pName} (ربع ساعة)` : `مرّت ربع ساعة على أذان ${pName}`;
         }
@@ -564,7 +565,7 @@ const ALARM_TRIGGER_KEYS = new Set([
   'tv_active_city', 'tv_custom_city', 'tv_prayer_adv',
   'tv_adhan_enabled', 'tv_adhan_notify',
   'tv_remind_before', 'tv_remind_after', 'tv_remind_hourly',
-  'tv_focus_v2', 'tv_lang', 'tv_clock_24h'
+  'tv_focus_v2', 'tv_lang'
 ]);
 
 chrome.storage.onChanged.addListener((changes, areaName) => {

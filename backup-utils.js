@@ -23,6 +23,16 @@
       const value = payload.data[key];
       if (typeof value !== 'string') throw new Error(`invalid-value:${key}`);
       if (byteLength(value) > maxItemBytes) throw new Error(`oversize-value:${key}`);
+      if (key === 'tv_tasks_data') {
+        const tasks = JSON.parse(value);
+        if (!Array.isArray(tasks) || tasks.some(task => !task || typeof task.text !== 'string' || !task.text.trim())) {
+          throw new Error('invalid-tasks');
+        }
+      }
+      if (['tv_custom_layout_v1', 'tv_custom_city', 'tv_focus_v2', 'tv_share_design'].includes(key)) {
+        const record = JSON.parse(value);
+        if (!record || typeof record !== 'object' || Array.isArray(record)) throw new Error('invalid-record');
+      }
       updates[key] = value;
     }
     if (Object.keys(updates).length === 0) throw new Error('empty-backup');

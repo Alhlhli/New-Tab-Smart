@@ -2,21 +2,24 @@
     let renderedDateKey = '';
     let mainTickTimer = null;
 
-    // ينفّذ كل ثانية عندما يكون التبويب مرئياً، وكل 5 ثوانٍ في الخلفية لفحص الأذان والتنبيهات فقط
+    // Extension alarms handle hidden tabs. Standalone pages retain the fallback timer.
     function tick() {
       if (mainTickTimer) {
         clearTimeout(mainTickTimer);
         mainTickTimer = null;
       }
+      const hidden = document.hidden;
+      if (hidden && hasChromeStorage) return;
       try {
         const now = new Date();
-        const hidden = document.hidden;
         if (!hidden) {
           renderClock(now);
         }
         renderPrayers(now);
+        if (hidden) return;
         syncTimeAdhkar(now);
-        if (!hidden) renderFastingBadge(now);
+        renderFastingBadge(now);
+        dailyTools.refresh(now);
 
         const dateKey = localDateKey(now);
         if (dateKey !== renderedDateKey) {
@@ -32,13 +35,14 @@
           }
         }
       } finally {
-        const delay = document.hidden ? 5000 : (1000 - (Date.now() % 1000) + 5);
+        const delay = hidden ? 5000 : (1000 - (Date.now() % 1000) + 5);
         mainTickTimer = setTimeout(tick, delay);
       }
     }
 
     document.addEventListener('visibilitychange', () => {
       document.body.classList.toggle('tab-hidden', document.hidden);
+      if (document.hidden && hasChromeStorage) clearTimeout(mainTickTimer);
       if (!document.hidden) {
         tick();
         // حدّث حالة سورة الكهف والطقس عند العودة من الخلفية؛ جلب الطقس
@@ -59,15 +63,15 @@
       toggleTaskSubtasks, addSubtask, toggleSubtask, deleteSubtask, clearCompletedTasks,
       startLayoutEditing: () => setLayoutEditing(true),
       finishLayoutEditing: () => setLayoutEditing(false),
-      resetCustomLayout, switchSettingsTab, applyLayoutPreset, swapDocks,
+      undoLayoutChange, resetCustomLayout, switchSettingsTab, applyLayoutPreset, swapDocks,
       searchCityOnline, nextClockStyle, exportSettings, importSettings,
       chooseAdhanFile, testAdhan, removeAdhanFile,
       toggleAyahAudio, chooseRemindFile, testRemind, removeRemindFile,
       showAllDockItems, resetDockOrder, dismissPrayerNotice,
-      resetAllSettings, uiScaleUp, uiScaleDown, togglePomodoro, pomodoroNext, pomodoroReset, openFocus, closeFocus, focusRingClick, resetTasbihWird, resetPrayerAdvanced, focusFullscreen,
+      resetPreferences, resetAllSettings, uiScaleUp, uiScaleDown, togglePomodoro, pomodoroNext, pomodoroReset, openFocus, closeFocus, focusRingClick, resetTasbihWird, resetPrayerAdvanced, focusFullscreen,
       focusSetMode, focusAdjust, clearScratchpad,
       toggleAdhanNotify, setRamadanOffset, kahfToggle, kahfPlayReciter, toggleViewMode,
-      shareCardImage, downloadSharedCard, copySharedCard, triggerNativeShareCard, detectUserLocationGps, openSmartStoreModal
+      shareCardImage, downloadSharedCard, copySharedCard, triggerNativeShareCard, detectUserLocationGps, openSmartStoreModal, shareExtension, copyCalendarDate
     };
 
     // --- 18. بحث قوقل العلوي (بين الزرّين) ---
@@ -283,7 +287,7 @@
     }
 
     function ensureFocusTimer() {
-      if (focusRun && focusRun.status === 'running') {
+      if (!document.hidden && focusRun && focusRun.status === 'running') {
         if (!focusTimerId) focusTimerId = setInterval(focusTick, 1000);
       } else if (focusTimerId) {
         clearInterval(focusTimerId);
@@ -484,7 +488,10 @@
         if (e.key === 'Escape' && focusDimOn) setFocusDim(false);
       });
       o_backdropClose();
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) focusTick(); });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) focusTick();
+        ensureFocusTimer();
+      });
     }
 
     function o_backdropClose() {
@@ -511,6 +518,19 @@
 
     // --- 22. إرجاع الإعدادات الافتراضية لكل شيء ---
     let resetArmTimer = null;
+
+    async function resetPreferences(group) {
+      const appearance = ['tv_theme_preset', 'tv_custom_color', CLOCK_STYLE_KEY, CLOCK_NUMERALS_KEY,
+        CLOCK_ART_KEY, CLOCK_LITE_MARKS_KEY, DATE_FOCUS_KEY, ...VIEW_KEYS, 'tv_ui_scale', FONT_SCALES_KEY];
+      const alerts = [ADHAN_ENABLED_KEY, ADHAN_NOTIFY_KEY, ADHAN_VOLUME_KEY, ADHAN_SOURCE_KEY, ALERTS_KEY,
+        REMIND_ENABLED_BEFORE_KEY, REMIND_ENABLED_AFTER_KEY, REMIND_TONE_KEY, REMIND_VOLUME_KEY,
+        REMIND_HOURLY_KEY, REMIND_HOURLY_TONE_KEY];
+      const personal = new Set(['tv_tasks_data', 'tv_scratchpad', 'tv_tasks_last_reset', 'tv_daily_tasbih',
+        'tv_big_tasbih', 'tv_tasbih_reset_mode', 'tv_focus_task', ADHKAR_PROGRESS_KEY, 'tv_custom_city', 'tv_active_city', 'tv_focus_v2', 'tv_lang']);
+      const choices = { appearance, alerts, preferences: [...BACKUP_KEYS.filter(key => !personal.has(key)), ...dailyTools.preferenceKeys] };
+      if (!Object.hasOwn(choices, group) || !confirm(tr('تأكيد استعادة الخيارات المحددة؟'))) return;
+      if (await store.removeMany(choices[group])) location.reload();
+    }
 
     async function resetAllSettings() {
       const btn = $('resetAllBtn');
@@ -628,19 +648,18 @@
 
     // تنبيه 5 دقائق كخطوة إضافية داخل حلقة التذكير (تعمل والإشعارات مفعّلة فقط)
     function checkAdhanNotify5min(next, nowTs) {
-      if (!adhanNotifyEnabled || !next || PRAYERS[next.index].key === 'sunrise') return;
+      if (hasChromeStorage || !adhanNotifyEnabled || !next || PRAYERS[next.index].key === 'sunrise') return;
       const marker = `${activeCityKey}|n5|${next.ts}`;
       const due = NewTabAlertTiming.isPrayerReminderFresh(next.ts - 5 * 60 * 1000, nowTs);
       if (!due || store.get(NOTIFY_5MIN_KEY) === marker) return;
       store.set(NOTIFY_5MIN_KEY, marker);
       const when = new Date(next.ts).toLocaleTimeString(I18N.lang() === 'ar' ? 'ar-SA' : I18N.locale(), { hour: '2-digit', minute: '2-digit' });
-      showDesktopNotification(`بقيت 5 دقائق لصلاة ${PRAYERS[next.index].name}`, `الأذان عند ${when} — استعد للصلاة.`, `pre5-${next.ts}`);
+      showDesktopNotification(`بقيت 5 دقائق لصلاة ${entryPrayerName(next)}`, `الأذان عند ${when} — استعد للصلاة.`, `pre5-${next.ts}`);
     }
 
     // --- 24. اختصارات لوحة المفاتيح وتلميحاتها ---
     const SHORTCUT_HINTS_KEY = 'tv_shortcut_hints';
     const SHORTCUTS_ENABLED_KEY = 'tv_shortcuts_enabled';
-    const VIEW_MODE_KEY = 'tv_view_mode';
 
     function isShortcutsEnabled() {
       return store.get(SHORTCUTS_ENABLED_KEY, '1') === '1';
@@ -653,37 +672,48 @@
       if (pToggle && pToggle.checked !== enabled) pToggle.checked = enabled;
     }
 
-    function applyViewMode(mode, { persist = true } = {}) {
-      const isCalm = mode === 'calm';
-      document.body.classList.toggle('view-mode-calm', isCalm);
-      const btn = $('viewModeBtn');
-      if (btn) {
-        btn.title = isCalm ? 'التبديل إلى الوضع الكامل' : 'التبديل إلى الوضع الهادئ (إخفاء البطاقات الثانوية)';
-        const label = btn.querySelector('.vm-label');
-        if (label) label.textContent = isCalm ? 'الوضع الكامل' : 'وضع هادئ';
-      }
-      const toggle = $('calmModeToggle');
-      if (toggle && toggle.checked !== isCalm) toggle.checked = isCalm;
-      if (persist) store.set(VIEW_MODE_KEY, isCalm ? 'calm' : 'full');
-    }
-
     function toggleViewMode() {
-      const isCalm = document.body.classList.contains('view-mode-calm');
-      applyViewMode(isCalm ? 'full' : 'calm');
-      try { triggerHaptic(25); } catch (e) {}
+      $('calmModeToggle').click();
+      triggerHaptic(25);
     }
 
     function setupViewMode() {
-      const saved = store.get(VIEW_MODE_KEY, 'full');
-      applyViewMode(saved === 'calm' ? 'calm' : 'full', { persist: false });
-      const toggle = $('calmModeToggle');
-      if (toggle) {
-        toggle.addEventListener('change', () => applyViewMode(toggle.checked ? 'calm' : 'full'));
+      const mobile = matchMedia('(max-width: 640px), (max-width: 960px) and (pointer: coarse)');
+      const preferences = () => mobile.matches ? MOBILE_VIEW : DESKTOP_VIEW;
+      const compact = $('compactLabelsToggle');
+      const calm = $('calmModeToggle');
+      const button = $('viewModeBtn');
+      const label = button.querySelector('.vm-label');
+
+      function apply() {
+        const keys = preferences();
+        compact.checked = store.get(keys.compact, mobile.matches ? '1' : '0') === '1';
+        calm.checked = store.get(keys.mode, mobile.matches ? 'calm' : 'full') === 'calm';
+        document.body.classList.toggle('compact-labels', compact.checked);
+        document.body.classList.toggle('view-mode-calm', calm.checked);
+        $('guideCompact').checked = compact.checked;
+        $('guideCalm').checked = calm.checked;
+        button.title = tr(calm.checked ? 'التبديل إلى الوضع الكامل' : 'التبديل إلى الوضع الهادئ (إخفاء البطاقات الثانوية)');
+        button.setAttribute('aria-label', button.title);
+        label.textContent = tr(calm.checked ? 'الوضع الكامل' : 'وضع هادئ');
       }
+
+      compact.addEventListener('change', () => {
+        store.set(preferences().compact, compact.checked ? '1' : '0');
+        apply();
+      });
+      calm.addEventListener('change', () => {
+        store.set(preferences().mode, calm.checked ? 'calm' : 'full');
+        apply();
+      });
+      mobile.addEventListener('change', apply);
+      document.addEventListener('tv-lang-change', apply);
+      store.subscribe(VIEW_KEYS, apply);
+      apply();
     }
 
     function hasOpenModalOrPopover() {
-      if (document.querySelector('.popover-card:not(.hidden)')) return true;
+      if (document.querySelector('dialog[open], .popover-card:not(.hidden)')) return true;
       for (const id of ['shareCardModal', 'smartStoreModal', 'focusOverlay']) {
         const el = $(id);
         if (el && !el.classList.contains('hidden')) return true;
@@ -826,6 +856,8 @@
         const code = e.code || '';
         const key = e.key || '';
 
+        if (target === $('dayOfWeekName') && (code === 'Space' || key === ' ')) return;
+        if (document.querySelector('dialog[open]')) return;
         if (key === '?' || key === '؟') {
           e.preventDefault();
           togglePopover('shortcutsPopover');
@@ -1020,7 +1052,7 @@
     function setupLanguage() {
       document.addEventListener('tv-lang-change', () => {
         renderedDateKey = '';
-        try { renderDates(new Date()); } catch (e) { /* تُحدَّث عند النبضة التالية */ }
+        try { renderDates(new Date()); renderPrayers(new Date()); } catch (e) { /* تُحدَّث عند النبضة التالية */ }
         lastFocusDotsKey = '';
         const ml = $('pomodoroModeLabel'); if (ml) ml.dataset.mode = '';
         renderPomodoro();
@@ -1618,9 +1650,6 @@
       store.subscribe(['tv_shortcuts_enabled'], () => {
         try { applyShortcutsEnabledPref(isShortcutsEnabled()); } catch (e) {}
       });
-      store.subscribe(['tv_view_mode'], () => {
-        try { applyViewMode(store.get(VIEW_MODE_KEY, 'full'), { persist: false }); } catch (e) {}
-      });
       store.subscribe(['tv_scratchpad'], () => {
         const area = $('scratchArea');
         if (area && document.activeElement !== area) {
@@ -1657,7 +1686,8 @@
       theme.value = $('themePresetSelect').value;
       theme.onchange = () => setThemePreset(theme.value, false);
       for (const [guideId, settingId] of [['guideAlerts', 'alertsEnabledToggle'], ['guideAdhan', 'adhanEnabledToggle'],
-        ['guideClockArt', 'digitalClockArtToggle']]) {
+        ['guideLog', 'enablePrayerLog'], ['guideEvents', 'enableOccasions'], ['guideCompact', 'compactLabelsToggle'],
+        ['guideCalm', 'calmModeToggle'], ['guideClockArt', 'digitalClockArtToggle']]) {
         const control = $(guideId);
         const setting = $(settingId);
         control.checked = setting.checked;
@@ -1750,6 +1780,7 @@
         }
       });
       runStep(() => { if (hasChromeStorage && chrome.runtime && chrome.runtime.sendMessage) chrome.runtime.sendMessage({ action: 'SYNC_ALARMS' }).catch(() => {}); });
+      runStep(dailyTools.setup);
       await setupQuickGuide();
       runStep(tick);
       setInterval(() => { if (!document.hidden && !ayahPlaying) displayRandomAyah(); }, 300000);

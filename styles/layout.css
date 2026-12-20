@@ -558,11 +558,11 @@
     }
     body.view-mode-calm #viewModeBtn {
       background: var(--accent-color);
-      color: #0f172a;
+      color: var(--dashboard-action-ink);
       border-color: transparent;
     }
     body.view-mode-calm #viewModeBtn i {
-      color: #0f172a !important;
+      color: var(--dashboard-action-ink) !important;
     }
 
 .layout-shape-handle { bottom: 6px; right: 6px; cursor: nwse-resize; }

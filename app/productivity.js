@@ -1219,7 +1219,43 @@
       if (tab === 'prayer') renderPrayerAdvUI();
     }
 
+    function setupSettingsSearch() {
+      const input = $('settingsSearch');
+      const results = $('settingsMatches');
+      const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+      function search() {
+        results.replaceChildren();
+        const query = normalize(input.value);
+        if (!query) return;
+        const seen = new Set();
+        const walker = document.createTreeWalker($('settingsPopover'), NodeFilter.SHOW_TEXT);
+        while (walker.nextNode() && seen.size < 8) {
+          const node = walker.currentNode;
+          const panel = node.parentElement.closest('[data-settings-panel]');
+          const label = node.textContent.trim();
+          if (!panel || !normalize(label).includes(query) || seen.has(label)) continue;
+          seen.add(label);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = $(panel.getAttribute('aria-labelledby')).textContent.trim() + ' · ' + label;
+          button.onclick = () => {
+            switchSettingsTab(panel.dataset.settingsPanel);
+            input.value = '';
+            results.replaceChildren();
+            const target = node.parentElement.closest('select, button, label') || node.parentElement;
+            target.scrollIntoView({ block: 'center' });
+            target.animate([{ backgroundColor: 'var(--card-subtle-bg)' }, { backgroundColor: 'transparent' }], 900);
+          };
+          results.append(button);
+        }
+        if (!seen.size) results.textContent = tr('لا توجد نتائج مطابقة');
+      }
+      input.addEventListener('input', search);
+      document.addEventListener('tv-lang-change', search);
+    }
+
     function setupSettingsNavigation() {
+      setupSettingsSearch();
       const tablist = $('settingsTabs');
       const tabs = Array.from(tablist.children);
       for (const button of tabs) {
@@ -1291,6 +1327,28 @@
       return result;
     }
 
+    let previousLayout = null;
+    function rememberLayout() {
+      previousLayout = { data: structuredClone(layoutData), wide: layoutDashboard().classList.contains('previous-layout') };
+      document.querySelectorAll('[data-action="undoLayoutChange"]').forEach(button => button.disabled = false);
+    }
+
+    function undoLayoutChange() {
+      if (!previousLayout || layoutDrag) return;
+      const saved = previousLayout;
+      resetCustomLayout();
+      if (saved.wide) {
+        layoutDashboard().classList.add('previous-layout');
+        store.set('tv_previous_layout', '1');
+      }
+      layoutData = saved.data;
+      saveLayoutData();
+      syncLayoutState();
+      syncScaleControls();
+      previousLayout = null;
+      document.querySelectorAll('[data-action="undoLayoutChange"]').forEach(button => button.disabled = true);
+    }
+
     function applyLayoutPreset(preset) {
       if (!layoutIsAllowed()) return;
       if (preset === 'classic' || preset === 'previous') {
@@ -1308,6 +1366,9 @@
       const generated = generateSmartPresetGeometry(preset);
       if (!generated) return;
 
+      rememberLayout();
+      layoutDashboard().classList.remove('previous-layout');
+      store.remove('tv_previous_layout');
       layoutData = { v: 1, widgets: {}, base: {}, scale: {}, preset, relativeToHeight: true };
       LAYOUT_WIDGETS.forEach(({ id }) => {
         const rect = generated[id];
@@ -1424,6 +1485,7 @@
       }
       if (!ensureCustomLayout() || !layoutData || !layoutData.base[id]) return;
 
+      rememberLayout();
       layoutData.scale[id] = scale;
       layoutData.widgets[id] = scaledLayoutRect(layoutData.base[id], scale);
       saveLayoutData();
@@ -1523,6 +1585,7 @@
       const dash = layoutDashboard();
       if (!rect || !dash) return;
 
+      rememberLayout();
       layoutDrag = {
         id: widget.id,
         mode,
@@ -1634,6 +1697,7 @@
     }
 
     function resetCustomLayout() {
+      rememberLayout();
       setLayoutEditing(false);
       layoutData = null;
       layoutDrag = null;
@@ -1653,6 +1717,22 @@
     function setupLayoutCustomization() {
       layoutDashboard().classList.toggle('previous-layout', store.get('tv_previous_layout') === '1');
       loadLayoutData();
+      for (const button of document.querySelectorAll('[data-action="applyLayoutPreset"]')) {
+        const geometry = generateSmartPresetGeometry(button.dataset.arg);
+        if (!geometry) continue;
+        const preview = document.createElement('span');
+        preview.className = 'layout-preview';
+        preview.setAttribute('aria-hidden', 'true');
+        for (const rect of Object.values(geometry)) {
+          const cell = document.createElement('i');
+          cell.style.left = rect.x * 100 + '%';
+          cell.style.top = rect.y * 100 + '%';
+          cell.style.width = rect.w * 100 + '%';
+          cell.style.height = rect.h * 100 + '%';
+          preview.append(cell);
+        }
+        button.prepend(preview);
+      }
       syncLayoutControlsAvailability();
       syncLayoutState();
       syncScaleControls();

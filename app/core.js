@@ -53,12 +53,16 @@
     // - chrome.storage.sync: للإعدادات الخفيفة فقط (< 4KB) لمزامنتها تلقائياً عبر حساب المتصفح
     // - chrome.storage.local: للمهام والمفكرة والعدادات والمدن المخصصة
     // - IndexedDB: للملفات الصوتية المخصصة
+    // A narrow window can have its own overrides without changing synced desktop preferences.
+    const DESKTOP_VIEW = { compact: 'tv_compact_labels', mode: 'tv_view_mode' };
+    const MOBILE_VIEW = { compact: 'tv_mobile_compact_labels', mode: 'tv_mobile_view_mode' };
+    const VIEW_KEYS = [...Object.values(DESKTOP_VIEW), ...Object.values(MOBILE_VIEW)];
     const SYNC_KEYS = new Set([
       'tv_active_city', 'tv_theme_preset', 'tv_custom_color', 'tv_lang',
       'tv_clock_style', 'tv_clock_numerals', 'tv_date_focus',
-      'tv_clock_lite_marks', 'tv_digital_clock_art', 'tv_compact_labels', 'tv_ui_scale', 'tv_shortcut_hints', 'tv_open_links_mode',
+      'tv_clock_lite_marks', 'tv_digital_clock_art', ...Object.values(DESKTOP_VIEW), 'tv_ui_scale', 'tv_shortcut_hints', 'tv_open_links_mode',
       'tv_vibrate_enabled', 'tv_tasbih_reset_mode', 'tv_prayer_adv', 'tv_kahf',
-      'tv_tasks_pinned', 'tv_dock_smart_sort', 'tv_view_mode', 'tv_shortcuts_enabled'
+      'tv_tasks_pinned', 'tv_dock_smart_sort', 'tv_shortcuts_enabled'
     ]);
     const SYNC_MAX_ITEM_BYTES = 7500;
     const hasChromeStorage = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
@@ -281,7 +285,8 @@
         if (area !== 'local' && area !== 'sync') return;
         const changedKeys = [];
         Object.keys(changes).forEach((key) => {
-          if (area === 'sync' && !SYNC_KEYS.has(key)) return;
+          // Sync may fill missing preferences but must not replace a local choice.
+          if (area === 'sync' && (!SYNC_KEYS.has(key) || memStoreCache.has(key))) return;
           const change = changes[key];
           const value = change && change.newValue;
           if (typeof value === 'string') {
@@ -289,7 +294,7 @@
             memStoreCache.set(key, value);
             try { localStorage.setItem(key, value); } catch (e) {}
             changedKeys.push(key);
-          } else if (change && Object.prototype.hasOwnProperty.call(change, 'newValue') && change.newValue === undefined) {
+          } else if (change && change.newValue === undefined) {
             if (!memStoreCache.has(key)) return;
             memStoreCache.delete(key);
             try { localStorage.removeItem(key); } catch (e) {}

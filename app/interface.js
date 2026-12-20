@@ -582,61 +582,6 @@
       ctx.closePath();
     }
 
-    function buildScheduleRowsForShare(city) {
-      const now = new Date();
-      const { year: curYear, month: curMonth, day: curDay } = zonedDate(city.tz, now.getTime());
-      const todayStr = `${curYear}-${pad2(curMonth)}-${pad2(curDay)}`;
-      const daysList = [];
-
-      if (prayerScheduleMode === 'past15_next15') {
-        for (let i = -15; i <= 15; i++) {
-          const d = new Date(Date.UTC(curYear, curMonth - 1, curDay + i));
-          daysList.push({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() });
-        }
-      } else if (prayerScheduleMode === 'month') {
-        const y = prayerScheduleYear;
-        const m = prayerScheduleMonth;
-        const totalDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
-        for (let day = 1; day <= totalDays; day++) {
-          daysList.push({ year: y, month: m, day });
-        }
-      } else {
-        for (let i = 0; i < 30; i++) {
-          const d = new Date(Date.UTC(curYear, curMonth - 1, curDay + i));
-          daysList.push({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() });
-        }
-      }
-
-      const hijriLocale = (window.I18N && window.I18N.hijriLocale) ? window.I18N.hijriLocale() : 'ar-SA';
-      let hijriFmt = null;
-      try {
-        hijriFmt = new Intl.DateTimeFormat(`${hijriLocale}-u-ca-islamic-umalqura`, {
-          day: 'numeric', month: 'short', year: 'numeric'
-        });
-      } catch (e) {}
-
-      return daysList.map(({ year, month, day }) => {
-        const dateUtc = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
-        const dayOfWeek = ARABIC_DAYS[dateUtc.getUTCDay()];
-        const dateStr = `${year}-${pad2(month)}-${pad2(day)}`;
-        let hijriStr = '--';
-        try { if (hijriFmt) hijriStr = hijriFmt.format(dateUtc); } catch (e) {}
-        const times = computePrayerTimes(year, month, day, city);
-        return {
-          isToday: dateStr === todayStr,
-          dayOfWeek,
-          greg: `${year}/${pad2(month)}/${pad2(day)}`,
-          hijri: hijriStr,
-          fajr: formatClockTime(times.fajr, city.tz),
-          sunrise: formatClockTime(times.sunrise, city.tz),
-          dhuhr: formatClockTime(times.dhuhr, city.tz),
-          asr: formatClockTime(times.asr, city.tz),
-          maghrib: formatClockTime(times.maghrib, city.tz),
-          isha: formatClockTime(times.isha, city.tz)
-        };
-      });
-    }
-
     function renderShareCardCanvas(cardType) {
       const canvas = $('shareCardCanvas');
       if (!canvas) return;
@@ -704,14 +649,11 @@
       };
 
       if (isSchedule) {
-        const rows = buildScheduleRowsForShare(city);
-        const modeTitle = prayerScheduleMode === 'month'
-          ? `جدول شهر ${ARABIC_MONTHS[prayerScheduleMonth - 1]} ${prayerScheduleYear}`
-          : (prayerScheduleMode === 'past15_next15' ? 'جدول 15 يوماً ماضية و15 قادمة' : 'جدول مواقيت الصلاة لـ 30 يوماً');
+        const rows = buildScheduleRows(city);
 
         ctx.fillStyle = accent;
         ctx.font = '900 38px Cairo, Tajawal, sans-serif';
-        ctx.fillText(`🕋 ${tr(modeTitle)}`, W / 2, 92);
+        ctx.fillText(`🕋 ${scheduleTitle()}`, W / 2, 92, W - 110);
 
         ctx.fillStyle = textMain;
         ctx.font = '700 22px Tajawal, Cairo, sans-serif';
@@ -730,7 +672,7 @@
           { label: 'الهجري', w: 0.15, key: 'hijri' },
           { label: 'الفجر', w: 0.106, key: 'fajr' },
           { label: 'الشروق', w: 0.106, key: 'sunrise' },
-          { label: 'الظهر', w: 0.106, key: 'dhuhr' },
+          { label: 'الظهر / الجمعة', w: 0.106, key: 'dhuhr' },
           { label: 'العصر', w: 0.106, key: 'asr' },
           { label: 'المغرب', w: 0.108, key: 'maghrib' },
           { label: 'العشاء', w: 0.108, key: 'isha' }
@@ -747,7 +689,7 @@
         cols.forEach((col) => {
           const cw = tableW * col.w;
           const cx = curRight - cw / 2;
-          ctx.fillText(tr(col.label), cx, tableY + 35);
+          ctx.fillText(tr(col.label), cx, tableY + 35, cw - 6);
           curRight -= cw;
         });
 
@@ -1054,7 +996,39 @@
       }
     }
 
+    async function copyDashboardText(text, confirmation) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        showNoticeToast(tr('تعذر النسخ إلى الحافظة. تحقق من إذن النسخ وحاول مجدداً.'), 'fa-triangle-exclamation');
+        return false;
+      }
+      showNoticeToast(tr(confirmation), 'fa-check');
+      return true;
+    }
+
+    function copyCalendarDate() {
+      if ($('dashboardMain').classList.contains('layout-editing')) return;
+      const text = [
+        $('dayOfWeekName').textContent.trim(),
+        $('hijriDateFull').textContent.trim(),
+        tr('الموافق:') + ' ' + $('gregorianDateFull').textContent.trim()
+      ].join('\n');
+      return copyDashboardText(text, 'تم نسخ اليوم والتاريخين إلى الحافظة');
+    }
+
+    async function shareExtension() {
+      const links = Object.values(OFFICIAL_BROWSER_STORES).map(store => store.name + '\n' + store.url);
+      const text = [$('storeIntro').textContent.trim(), ...links].join('\n\n');
+      if (await copyDashboardText(text, 'تم نسخ النبذة وروابط المتاجر إلى الحافظة')) return;
+      openSmartStoreModal();
+      $('storeLinks').value = text;
+      $('storeLinks').hidden = false;
+      $('storeLinks').select();
+    }
+
     function openSmartStoreModal() {
+      $('storeLinks').hidden = true;
       triggerHaptic(25);
       populateSmartStoreUI();
       dismissPrayerNotice();
